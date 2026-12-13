@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import {
+  catalog,
+  findBinaryByHash,
+  isVariantAllowed,
+  latestRelease,
+  latestValidatedRelease,
+  validateCatalog,
+  variantsForHardware,
+  type Catalog,
+} from "../../src/firmware/catalog";
+
+const clone = (): Catalog => JSON.parse(JSON.stringify(catalog));
+
+describe("catalog.json (single source of truth)", () => {
+  it("is consistent", () => {
+    expect(validateCatalog(catalog)).toEqual([]);
+  });
+  it("never offers the Bluetooth build for the ATS Mini V4", () => {
+    expect(isVariantAllowed(catalog, "ats-mini-v4", "ble")).toBe(false);
+    expect(variantsForHardware(catalog, "ats-mini-v4").map((v) => v.id)).toEqual(["no-ble"]);
+  });
+  it("offers BLE only on the hardware the author tested it on (V1, V3)", () => {
+    const withBle = catalog.hardware.filter((h) => "ble" in h.variants).map((h) => h.id);
+    expect(withBle.sort()).toEqual(["ats-mini-v1", "ats-mini-v3"]);
+    for (const h of catalog.hardware.filter((x) => "ble" in x.variants)) expect(h.variants.ble.status).toBe("author-tested");
+  });
+  it("offers only the no-BLE build for unknown hardware", () => {
+    expect(variantsForHardware(catalog, "other").map((v) => v.id)).toEqual(["no-ble"]);
+    expect(variantsForHardware(catalog, "does-not-exist")).toEqual([]);
+  });
+  it("records the verified November 2026 hashes, at 0x0, pending validation", () => {
+    const noble = catalog.variants.find((v) => v.id === "no-ble")!;
+    const ble = catalog.variants.find((v) => v.id === "ble")!;
+    expect(latestRelease(noble)!.binary.sha256).toBe("7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906");
+    expect(latestRelease(ble)!.binary.sha256).toBe("523048234e9f77b7c70a17e0f1be704156c9a7024bf550ade066533b76db1529");
+    expect(noble.flashAddress).toBe(0);
+    expect(ble.flashAddress).toBe(0);
+    expect(latestValidatedRelease(noble)).toBeUndefined();
+    expect(findBinaryByHash(catalog, latestRelease(ble)!.binary.sha256)?.variant.id).toBe("ble");
+  });
+  it("does not invent version numbers", () => {
+    for (const v of catalog.variants) for (const r of v.releases) expect(r.label).not.toMatch(/^v?\d+\.\d+/);
+  });
+  it("catches publication-policy violations", () => {
+    const c = clone();
+    c.variants[0].releases[0].status = "validated";
+    expect(validateCatalog(c).join()).toMatch(/needs validatedAt/);
+    const d = clone();
+    d.variants[0].releases[0].validatedAt = "2026-12-14";
+    expect(validateCatalog(d).join()).toMatch(/non-validated/);
+    const e = clone();
+    e.variants[1].flashAddress = 0x10000;
+    expect(validateCatalog(e).join()).toMatch(/0x0/);
+    const f = clone();
+    f.variants[1].releases[0].binary.sha256 = f.variants[0].releases[0].binary.sha256;
+    expect(validateCatalog(f).join()).toMatch(/already used/);
+    const g = clone();
+    g.hardware[0].variants["ghost"] = { status: "validated", source: "" };
+    expect(validateCatalog(g).join()).toMatch(/unknown variant/);
+  });
+});

@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "distribution": "user-supplied",
+  "upstream": {
+    "author": "H. J. Berndt",
+    "pageUrl": "http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html",
+    "pageEncoding": "windows-1252",
+    "lastChecked": null,
+    "licence": "No licence stated by the author. All rights reserved. Not redistributed by this project."
+  },
+  "hardware": [
+    {
+      "id": "ats-mini-v1",
+      "name": "ATS Mini V1",
+      "notes": "Original open hardware. Reference platform of the author, including the I2S microphone modification.",
+      "variants": {
+        "no-ble": {
+          "status": "author-tested",
+          "source": "Author's page: tested for ATS-Mini V1/V3"
+        },
+        "ble": {
+          "status": "author-tested",
+          "source": "Author's page: BLE test build developed and tested on hardware V1 and V3"
+        }
+      }
+    },
+    {
+      "id": "ats-mini-v3",
+      "name": "ATS Mini V3",
+      "notes": "Includes AMNVOLT V3 units. BLE was confirmed by the author on an AMNVOLT V3 with a faulty encoder.",
+      "variants": {
+        "no-ble": {
+          "status": "author-tested",
+          "source": "Author's page: tested for ATS-Mini V1/V3"
+        },
+        "ble": {
+          "status": "author-tested",
+          "source": "Author's page: BLE test build developed and tested on hardware V1 and V3"
+        }
+      }
+    },
+    {
+      "id": "ats-mini-v4",
+      "name": "ATS Mini V4",
+      "notes": "Not available to the author, who makes no statement about V4. The Bluetooth build is deliberately not offered for V4.",
+      "variants": {
+        "no-ble": {
+          "status": "user-reported",
+          "source": "Project maintainer runs the November 2026 build on a V4 (installed manually, before this flasher existed)"
+        }
+      }
+    },
+    {
+      "id": "other",
+      "name": "Other or unknown",
+      "notes": "Any other ESP32-S3 + SI4732/SI4735 receiver, or an ATS Mini whose revision is unknown. Only the build without Bluetooth is offered, untested.",
+      "variants": {
+        "no-ble": {
+          "status": "untested",
+          "source": "No information"
+        }
+      }
+    }
+  ],
+  "variants": [
+    {
+      "id": "no-ble",
+      "channel": "recommended",
+      "name": "Without Bluetooth",
+      "upstreamAnchor": "download",
+      "archiveName": "targetTinySA.zip",
+      "binaryName": "targetRemoteNoBLE.bin",
+      "chipFamily": "ESP32-S3",
+      "flashAddress": 0,
+      "features": [
+        "cw",
+        "rtty",
+        "sstv_i2s",
+        "wefax_i2s",
+        "audio_spectrum",
+        "usb_serial",
+        "tinysa"
+      ],
+      "requirements": [
+        "esp32s3",
+        "flash_4mb",
+        "i2s_mod_for_sstv"
+      ],
+      "releases": [
+        {
+          "id": "2026-11-19",
+          "label": "nov 26 TinySA support",
+          "buildDate": "2026-11-19",
+          "detectedAt": "2026-12-13",
+          "validatedAt": null,
+          "status": "pending_validation",
+          "archive": {
+            "name": "targetTinySA.zip",
+            "url": "http://www.hjberndt.de/dvb/targetTinySA.zip",
+            "size": 426182,
+            "sha256": "c57871fe8e2e9eb9e3a796c0309ab8072a477c2d2401b0ee50eb7ee193b8093c"
+          },
+          "binary": {
+            "name": "targetRemoteNoBLE.bin",
+            "size": 834352,
+            "sha256": "7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906"
+          },
+          "changelog": "November 2026 – Modification III: TinySA meets Mini-Radio (serial link to a TinySA Basic). See the author's page, section \"latest\"."
+        }
+      ]
+    },
+    {
+      "id": "ble",
+      "channel": "experimental",
+      "name": "With Bluetooth",
+      "upstreamAnchor": "downloadble",
+      "archiveName": "targetBLEtest.zip",
+      "binaryName": "targetBLEtest.bin",
+      "chipFamily": "ESP32-S3",
+      "flashAddress": 0,
+      "features": [
+        "cw",
+        "rtty",
+        "audio_spectrum",
+        "usb_serial",
+        "ble_serial",
+        "tinysa"
+      ],
+      "requirements": [
+        "esp32s3",
+        "flash_4mb"
+      ],
+      "limitations": [
+        "no_i2s",
+        "no_sstv_wefax",
+        "low_ram",
+        "higher_power",
+        "may_be_discontinued"
+      ],
+      "releases": [
+        {
+          "id": "2026-11-19",
+          "label": "nov 26 TinySA support",
+          "buildDate": "2026-11-19",
+          "detectedAt": "2026-12-13",
+          "validatedAt": null,
+          "status": "pending_validation",
+          "archive": {
+            "name": "targetBLEtest.zip",
+            "url": "https://www.dropbox.com/scl/fi/9jzw44agnfcylkmpd4lkh/targetBLEtest.zip?rlkey=0lvboxi15v318c4qoag5wp7ob&dl=1",
+            "size": 547776,
+            "sha256": "d1429195f493dd73a4dedc7da6eb7cb034bda023568e237b9c20d30a9b1446e4"
+          },
+          "binary": {
+            "name": "targetBLEtest.bin",
+            "size": 1014800,
+            "sha256": "523048234e9f77b7c70a17e0f1be704156c9a7024bf550ade066533b76db1529"
+          },
+          "changelog": "November 2026 build of the BLE test version (no I2S). The author describes it as an emergency build for radios with a failing encoder."
+        }
+      ]
+    }
+  ]
+}

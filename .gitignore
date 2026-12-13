@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Upstream firmware is NOT redistributed (no permission from the author yet)
+firmware-local/
+*.bin
+*.zip
+!tests/fixtures/**/*.synthetic.zip
+
+# Personal flash backups must never be committed
+backups/
+*backup*.bin
+*.dump
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

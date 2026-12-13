@@ -1,0 +1,245 @@
+/**
+ * Thin, safety-first wrapper around esptool-js.
+ *
+ * Every write goes through `install()`, which:
+ *  - refuses anything but an analysed merged image at 0x0,
+ *  - refuses non ESP32-S3 chips and flash smaller than the image requires,
+ *  - writes with flash mode/frequency/size set to "keep" (the binary is never patched),
+ *  - verifies the written range with the ROM/stub MD5 command.
+ */
+import { ESPLoader, Transport, type IEspLoaderTerminal } from "esptool-js";
+import type { MergedImageReport } from "../firmware/image";
+import { md5Hex } from "../firmware/image";
+
+export const FLASH_BAUDRATE = 921600;
+export const ROM_BAUDRATE = 115200;
+
+export type FlashErrorCode =
+  | "port_open_failed"
+  | "no_sync"
+  | "not_esp32s3"
+  | "flash_size_unknown"
+  | "flash_too_small"
+  | "image_not_checked"
+  | "wrong_address"
+  | "verify_failed"
+  | "disconnected"
+  | "aborted"
+  | "unknown";
+
+export class FlashError extends Error {
+  constructor(
+    public readonly code: FlashErrorCode,
+    message: string,
+    public readonly cause?: unknown,
+  ) {
+    super(message);
+    this.name = "FlashError";
+  }
+}
+
+export interface DeviceInfo {
+  chipName: string;
+  description: string;
+  features: string[];
+  mac: string;
+  flashSize: string | undefined;
+  flashSizeBytes: number | undefined;
+}
+
+export interface ProgressEvent {
+  phase: "erasing" | "writing" | "verifying" | "reading";
+  done: number;
+  total: number;
+}
+
+/** The subset of ESPLoader this module relies on (lets tests use a fake). */
+export interface LoaderLike {
+  chip: { CHIP_NAME: string; getChipDescription(l: never): Promise<string>; getChipFeatures(l: never): Promise<string[]>; readMac(l: never): Promise<string> };
+  main(mode?: string): Promise<string>;
+  detectFlashSize(): Promise<string | undefined>;
+  eraseFlash(): Promise<unknown>;
+  writeFlash(options: {
+    fileArray: { data: Uint8Array; address: number }[];
+    flashMode: "keep";
+    flashFreq: "keep";
+    flashSize: "keep";
+    eraseAll: boolean;
+    compress: boolean;
+    reportProgress?: (fileIndex: number, written: number, total: number) => void;
+    calculateMD5Hash?: (image: Uint8Array) => string;
+  }): Promise<void>;
+  flashMd5sum(addr: number, size: number): Promise<string>;
+  readFlash(addr: number, size: number, onPacketReceived?: (packet: Uint8Array, progress: number, totalSize: number) => void): Promise<Uint8Array>;
+  after(mode?: string, usingUsbOtg?: boolean): Promise<void>;
+}
+
+export interface TransportLike {
+  disconnect(): Promise<void>;
+}
+
+const SIZE_RE = /^(\d+)(KB|MB)$/;
+export function flashSizeToBytes(size: string | undefined): number | undefined {
+  const m = size ? SIZE_RE.exec(size) : null;
+  if (!m) return undefined;
+  return Number(m[1]) * (m[2] === "MB" ? 1024 * 1024 : 1024);
+}
+
+function classify(e: unknown): FlashError {
+  if (e instanceof FlashError) return e;
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/Failed to open|already open|NetworkError|InvalidStateError/i.test(msg)) return new FlashError("port_open_failed", msg, e);
+  if (/Failed to connect|Wrong boot mode|sync/i.test(msg)) return new FlashError("no_sync", msg, e);
+  if (/device has been lost|disconnected|The device has been lost|NotFoundError|BreakError/i.test(msg)) return new FlashError("disconnected", msg, e);
+  if (/MD5 of file does not match/i.test(msg)) return new FlashError("verify_failed", msg, e);
+  return new FlashError("unknown", msg, e);
+}
+
+export class FlasherSession {
+  private lost = false;
+  private onSerialDisconnect = (ev: Event) => {
+    if ((ev.target as SerialPort | null) === this.port) this.lost = true;
+  };
+
+  private constructor(
+    private readonly loader: LoaderLike,
+    private readonly transport: TransportLike,
+    private readonly port: SerialPort | null,
+    public readonly device: DeviceInfo,
+  ) {
+    if (typeof navigator !== "undefined" && navigator.serial) {
+      navigator.serial.addEventListener("disconnect", this.onSerialDisconnect);
+    }
+  }
+
+  /** Open the port chosen by the user, sync with the ROM bootloader, load the stub and identify the chip. */
+  static async connect(port: SerialPort, terminal?: IEspLoaderTerminal): Promise<FlasherSession> {
+    const transport = new Transport(port, false);
+    const loader = new ESPLoader({ transport, baudrate: FLASH_BAUDRATE, romBaudrate: ROM_BAUDRATE, terminal });
+    try {
+      return await FlasherSession.fromLoader(loader as unknown as LoaderLike, transport, port);
+    } catch (e) {
+      await transport.disconnect().catch(() => undefined);
+      throw classify(e);
+    }
+  }
+
+  /** Exposed for tests: build a session from an already constructed loader. */
+  static async fromLoader(loader: LoaderLike, transport: TransportLike, port: SerialPort | null): Promise<FlasherSession> {
+    await loader.main("default_reset");
+    const chip = loader.chip;
+    const l = loader as never;
+    const flashSize = await loader.detectFlashSize();
+    const device: DeviceInfo = {
+      chipName: chip.CHIP_NAME,
+      description: await chip.getChipDescription(l),
+      features: await chip.getChipFeatures(l),
+      mac: await chip.readMac(l),
+      flashSize,
+      flashSizeBytes: flashSizeToBytes(flashSize),
+    };
+    return new FlasherSession(loader, transport, port, device);
+  }
+
+  /** Throws when the connected device cannot receive this image. */
+  assertCompatible(report: MergedImageReport): void {
+    if (this.device.chipName !== "ESP32-S3") {
+      throw new FlashError("not_esp32s3", `Connected chip is ${this.device.chipName}, not ESP32-S3`);
+    }
+    if (this.device.flashSizeBytes === undefined) {
+      throw new FlashError("flash_size_unknown", "The flash size could not be detected");
+    }
+    const needed = Math.max(report.bootloader.flashSizeBytes, ...report.partitionTable.entries.map((p) => p.offset + p.size));
+    if (this.device.flashSizeBytes < needed) {
+      throw new FlashError("flash_too_small", `Flash is ${this.device.flashSize}, image needs ${needed / 1048576} MB`);
+    }
+  }
+
+  private checkAlive(): void {
+    if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected");
+  }
+
+  /**
+   * Write a merged image at 0x0 and verify it.
+   * `cleanInstall` erases the whole flash first (including the FAT drive with the user's files).
+   */
+  async install(
+    report: MergedImageReport,
+    data: Uint8Array,
+    opts: { cleanInstall: boolean; onProgress?: (p: ProgressEvent) => void },
+  ): Promise<{ md5: string }> {
+    if (report.flashAddress !== 0) throw new FlashError("wrong_address", "Merged images are only written at 0x0");
+    if (data.length !== report.size || md5Hex(data) !== report.md5) {
+      throw new FlashError("image_not_checked", "The data to write is not the analysed image");
+    }
+    this.assertCompatible(report);
+    this.checkAlive();
+    try {
+      if (opts.cleanInstall) {
+        opts.onProgress?.({ phase: "erasing", done: 0, total: 1 });
+        await this.loader.eraseFlash();
+        opts.onProgress?.({ phase: "erasing", done: 1, total: 1 });
+        this.checkAlive();
+      }
+      const expectedMd5 = report.md5;
+      await this.loader.writeFlash({
+        fileArray: [{ data, address: 0x0 }],
+        flashMode: "keep",
+        flashFreq: "keep",
+        flashSize: "keep",
+        eraseAll: false,
+        compress: true,
+        reportProgress: (_i, written, total) => opts.onProgress?.({ phase: "writing", done: written, total }),
+        // esptool-js compares this with the MD5 computed by the stub over the written range.
+        calculateMD5Hash: (image) => md5Hex(image),
+      });
+      this.checkAlive();
+      // Independent second check against the hash of the analysed, unmodified file.
+      opts.onProgress?.({ phase: "verifying", done: 0, total: 1 });
+      const flashMd5 = await this.loader.flashMd5sum(0x0, data.length);
+      opts.onProgress?.({ phase: "verifying", done: 1, total: 1 });
+      if (flashMd5 !== expectedMd5) {
+        throw new FlashError("verify_failed", `Flash MD5 ${flashMd5} does not match file MD5 ${expectedMd5}`);
+      }
+      return { md5: flashMd5 };
+    } catch (e) {
+      if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
+      throw classify(e);
+    }
+  }
+
+  /** Read the whole detected flash (experimental; not yet validated on hardware). */
+  async backup(onProgress?: (p: ProgressEvent) => void): Promise<Uint8Array> {
+    const size = this.device.flashSizeBytes;
+    if (!size) throw new FlashError("flash_size_unknown", "The flash size could not be detected");
+    this.checkAlive();
+    try {
+      const data = await this.loader.readFlash(0, size, (_p, progress, total) => onProgress?.({ phase: "reading", done: progress, total }));
+      if (data.length !== size) throw new FlashError("unknown", `Read ${data.length} bytes, expected ${size}`);
+      return data;
+    } catch (e) {
+      if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
+      throw classify(e);
+    }
+  }
+
+  /** Try to restart the radio. The user is still asked to power-cycle it. */
+  async reset(): Promise<void> {
+    try {
+      await this.loader.after("hard_reset");
+    } catch {
+      /* the user is told to power-cycle anyway */
+    }
+  }
+
+  async close(): Promise<void> {
+    if (typeof navigator !== "undefined" && navigator.serial) {
+      navigator.serial.removeEventListener("disconnect", this.onSerialDisconnect);
+    }
+    await this.transport.disconnect().catch(() => undefined);
+  }
+}
+
+// Compile-time guarantee that the real ESPLoader satisfies the interface used above.
+type Assert<T extends LoaderLike> = T;
+export type _EspLoaderSatisfiesLoaderLike = Assert<ESPLoader>;

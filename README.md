@@ -1,0 +1,60 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" width="96" alt="" />
+</p>
+
+<h1 align="center">ATS Mini — Berndt Web Flasher</h1>
+
+<p align="center">
+  Install <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html">H. J. Berndt's</a> alternative firmware on an ATS Mini (ESP32-S3 + SI4732/SI4735) straight from your browser.<br/>
+  <a href="README.fr.md">Version française</a> · <a href="docs/DOCUMENTATION.md">Documentation</a>
+</p>
+
+> [!NOTE]
+> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt and is **not** distributed here: you download it from his website and the flasher opens it locally.
+
+<p align="center"><img src="docs/assets/overview.png" width="760" alt="Flasher overview: choose your radio, then the firmware variant" /></p>
+
+## How it works
+
+| 1. Radio | 2. Variant | 3. File | 4. Install |
+|:---:|:---:|:---:|:---:|
+| V1, V3, V4 or other | Without Bluetooth (recommended) or With Bluetooth (experimental) | Drop the ZIP from Berndt's site, checked in your browser | ESP32-S3 check, explicit confirmation, write at 0x0, MD5 verification |
+
+<p align="center"><img src="docs/assets/file-check.png" width="760" alt="Checks run on the archive before installing" /></p>
+
+## Firmware variants
+
+| | Without Bluetooth | With Bluetooth |
+|---|---|---|
+| Status | Recommended | Experimental |
+| CW · RTTY · audio spectrum · USB serial · TinySA | ✓ | ✓ |
+| SSTV · WeFAX (I2S microphone mod) | ✓ | — |
+| Bluetooth LE remote control | — | ✓ |
+| ATS Mini V4 | offered | **not offered** |
+
+Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTATION.md#variants-and-hardware-compatibility).
+
+## Safety first
+
+- Only ESP32-S3 devices, only merged images, only address **0x0**.
+- SHA-256 of every file compared with a reviewed catalogue.
+- Write verified with MD5 read back from the chip.
+- Full erase only on request, with a second confirmation.
+- Installing **resets the radio's settings** (they are inside the image). [Back up first](docs/DOCUMENTATION.md#backup-and-restore-cachyos--arch-linux-fish).
+
+## Develop locally
+
+```fish
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # unit and interface tests
+npm run build      # static site in dist/
+```
+
+Put archives you downloaded yourself in `firmware-local/` (ignored by Git) to run the optional real-file tests.
+
+## Credits
+
+Firmware © H. J. Berndt, all rights reserved. Flasher code under the [MIT licence](LICENSE), which does not cover the firmware. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
+
+<p align="center"><b>Made with passion by Sam &amp; Pierrot.</b></p>
