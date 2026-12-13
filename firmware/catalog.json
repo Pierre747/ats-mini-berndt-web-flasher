@@ -45,8 +45,8 @@
       "notes": "Not available to the author, who makes no statement about V4. The Bluetooth build is deliberately not offered for V4.",
       "variants": {
         "no-ble": {
-          "status": "user-reported",
-          "source": "Project maintainer runs the November 2026 build on a V4 (installed manually, before this flasher existed)"
+          "status": "validated",
+          "source": "2026-12-13: installed with this flasher on the maintainer's V4 (16 MB flash), write verified by MD5, radio works after power cycle. See docs/hardware-tests.md."
         }
       }
     },

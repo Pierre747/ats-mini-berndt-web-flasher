@@ -27,7 +27,19 @@ Real results only. Each entry says what was done, on which unit, and what was **
 
 Berndt's image declares 4 MB in its bootloader header and its partitions end at 0x400000. On a 16 MB chip the bootloader simply uses the first 4 MB; the remaining 12 MB are unused. The flasher writes with `flashSize: "keep"`, so the header is never changed, and it only requires the detected flash to be **at least** 4 MB. This unit already runs this exact image, so the combination works in practice.
 
+### Install with the web flasher (same unit, same evening)
+
+| Item | Result |
+|---|---|
+| Variant / file | Without Bluetooth, `targetRemoteNoBLE.bin` (SHA-256 `7c030d59…c5c8d18906`) |
+| Options | Standard install (no full erase) |
+| Write | at 0x0, completed |
+| Verification | MD5 read back from the chip `5f9f07ce191a7188d5f29332d4d95fbc` = MD5 of the file |
+| After power cycle | Maintainer's report: "everything works perfectly", no problem |
+
+Not individually confirmed in that report: settings reset as expected, USB-drive files kept, CW/RTTY decoding, USB serial control, BLE (not applicable: the BLE build is not offered for V4).
+
 ### Still to do
 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
-- Run the install path on hardware (with explicit approval), then the functional checks of the validation protocol.
+- Confirm individually the remaining checks of the validation protocol (settings reset, drive files kept, CW/RTTY, USB serial).

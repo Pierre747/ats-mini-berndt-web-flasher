@@ -163,7 +163,7 @@ La page doit être servie en HTTPS (ou `localhost`).
 |---|---|---|
 | ATS Mini V1 | testée par l'auteur | testée par l'auteur |
 | ATS Mini V3 (dont AMNVOLT V3) | testée par l'auteur | testée par l'auteur |
-| ATS Mini V4 | fonctionne selon un utilisateur, pas encore validée | **non proposée** |
+| ATS Mini V4 | validée avec ce flasheur (13/12/2026) | **non proposée** |
 | Autre / inconnue | non testée | non proposée |
 
 Berndt indique n'avoir jamais eu de V4 et ne rien pouvoir affirmer à son sujet. La détection d'un ESP32-S3 ne garantit pas la compatibilité avec toutes les révisions matérielles.
