@@ -92,8 +92,8 @@
           "label": "nov 26 TinySA support",
           "buildDate": "2026-11-19",
           "detectedAt": "2026-12-13",
-          "validatedAt": null,
-          "status": "pending_validation",
+          "validatedAt": "2026-12-13",
+          "status": "validated",
           "archive": {
             "name": "targetTinySA.zip",
             "url": "http://www.hjberndt.de/dvb/targetTinySA.zip",

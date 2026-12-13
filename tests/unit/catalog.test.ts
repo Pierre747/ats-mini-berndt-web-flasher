@@ -29,14 +29,15 @@ describe("catalog.json (single source of truth)", () => {
     expect(variantsForHardware(catalog, "other").map((v) => v.id)).toEqual(["no-ble"]);
     expect(variantsForHardware(catalog, "does-not-exist")).toEqual([]);
   });
-  it("records the verified November 2026 hashes, at 0x0, pending validation", () => {
+  it("records the verified November 2026 hashes at 0x0 and their validation states", () => {
     const noble = catalog.variants.find((v) => v.id === "no-ble")!;
     const ble = catalog.variants.find((v) => v.id === "ble")!;
     expect(latestRelease(noble)!.binary.sha256).toBe("7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906");
     expect(latestRelease(ble)!.binary.sha256).toBe("523048234e9f77b7c70a17e0f1be704156c9a7024bf550ade066533b76db1529");
     expect(noble.flashAddress).toBe(0);
     expect(ble.flashAddress).toBe(0);
-    expect(latestValidatedRelease(noble)).toBeUndefined();
+    expect(latestValidatedRelease(noble)?.validatedAt).toBe("2026-12-13");
+    expect(latestValidatedRelease(ble)).toBeUndefined();
     expect(findBinaryByHash(catalog, latestRelease(ble)!.binary.sha256)?.variant.id).toBe("ble");
   });
   it("does not invent version numbers", () => {

@@ -39,6 +39,10 @@ Berndt's image declares 4 MB in its bootloader header and its partitions end at 
 
 Not individually confirmed in that report: settings reset as expected, USB-drive files kept, CW/RTTY decoding, USB serial control, BLE (not applicable: the BLE build is not offered for V4).
 
+### Release status
+
+On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth as **Validated** on the basis of this install and his overall report. The individual checks listed above remain recommended for later releases.
+
 ### Still to do
 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
