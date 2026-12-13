@@ -24,11 +24,31 @@ export function isLang(x: unknown): x is Lang {
 }
 
 /** English US is the default; a saved choice or ?lang= overrides it. */
-export function initialLang(search = location.search, storage: Pick<Storage, "getItem"> | null = safeStorage()): Lang {
+/**
+ * Language on first visit: ?lang= in the URL, then the visitor's own manual choice (saved),
+ * then the browser's preferred language: French -> fr, German -> de, anything else -> US English.
+ */
+export function initialLang(
+  search = location.search,
+  storage: Pick<Storage, "getItem"> | null = safeStorage(),
+  preferred: readonly string[] = browserLanguages(),
+): Lang {
   const q = new URLSearchParams(search).get("lang");
   if (isLang(q)) return q;
   const saved = storage?.getItem(STORAGE_KEY);
-  return isLang(saved) ? saved : DEFAULT_LANG;
+  if (isLang(saved)) return saved;
+  return detectLang(preferred);
+}
+
+/** Only the browser's first (preferred) language counts, so a German-first browser is not shown French. */
+export function detectLang(preferred: readonly string[]): Lang {
+  const primary = (preferred[0] ?? "").toLowerCase().split(/[-_]/)[0];
+  return primary === "fr" ? "fr" : primary === "de" ? "de" : DEFAULT_LANG;
+}
+
+function browserLanguages(): readonly string[] {
+  if (typeof navigator === "undefined") return [];
+  return navigator.languages?.length ? navigator.languages : navigator.language ? [navigator.language] : [];
 }
 
 function safeStorage(): Storage | null {

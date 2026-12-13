@@ -23,7 +23,17 @@ describe("user interface", () => {
     expect(document.documentElement.lang).toBe("en-US");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(q<HTMLButtonElement>("#install-btn").disabled).toBe(true);
-    expect(q("h1").textContent).toMatch(/Install Berndt/);
+    expect(q("h1").textContent).toMatch(/Flash your ATS Mini/);
+  });
+
+  it("shows a four-step wizard starting on the radio choice, later steps locked", () => {
+    const dots = [...document.querySelectorAll<HTMLButtonElement>("#stepper .step-dot")];
+    expect(dots).toHaveLength(4);
+    expect(dots[0].getAttribute("aria-current")).toBe("step");
+    expect(dots.slice(1).every((d) => d.disabled)).toBe(true);
+    expect(q("#panel-1").hidden).toBe(false);
+    expect(q("#panel-4").hidden).toBe(true);
+    expect(document.querySelectorAll("#hardware-list .tile svg").length).toBe(4);
   });
 
   it("shows Web Serial as unavailable in a browser without it", () => {
@@ -35,21 +45,27 @@ describe("user interface", () => {
     expect(cards()).toHaveLength(2);
     expect(cards()[0].querySelector(".badge")!.textContent).toBe("Recommended");
     expect(cards()[1].querySelector(".badge")!.textContent).toBe("Experimental");
-    expect(cards()[1].textContent).toMatch(/no I2S/);
+    expect(cards()[1].textContent).toMatch(/no SSTV or WeFAX/);
   });
 
   it("does not offer the BLE build on an ATS Mini V4 and preselects the only allowed variant", () => {
     chip("ATS Mini V4").click();
+    expect(q("#panel-2").hidden).toBe(false);
+    expect(q("#panel-1").hidden).toBe(true);
     const [noble, ble] = cards();
     expect(noble.classList.contains("selected")).toBe(true);
     expect(ble.classList.contains("disabled")).toBe(true);
     expect(ble.querySelector<HTMLButtonElement>("button")!.disabled).toBe(true);
-    expect(ble.textContent).toMatch(/not offered for the ATS Mini V4/);
+    expect(ble.textContent).toMatch(/Not offered for ATS Mini V4/);
+    expect(ble.textContent).toMatch(/only tested it on V1 and V3/);
+    expect(noble.textContent).toMatch(/Validated with this flasher/);
   });
 
   it("offers the BLE build on a V3", () => {
     chip("ATS Mini V3").click();
     expect(cards()[1].querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
+    cards()[0].querySelector<HTMLButtonElement>("button")!.click();
+    expect(q("#panel-3").hidden).toBe(false);
   });
 
   it("checks a dropped archive and reports an unknown binary without enabling install", async () => {
@@ -61,15 +77,22 @@ describe("user interface", () => {
     const report = q("#file-report").textContent!;
     expect(report).toMatch(/Merged ESP32-S3 image/);
     expect(report).toMatch(/not in the catalogue/);
-    expect(report).toMatch(/reset the radio's stored settings/);
+    expect(report).toMatch(/settings and memories will be reset/);
+    expect(q<HTMLButtonElement>("#install-btn").disabled).toBe(true);
+    expect(q<HTMLButtonElement>("#to-step-4").disabled).toBe(true);
+    const override = q<HTMLInputElement>("#unknown-override");
+    override.checked = true;
+    override.dispatchEvent(new Event("change"));
+    expect(q<HTMLButtonElement>("#to-step-4").disabled).toBe(false);
+    q<HTMLButtonElement>("#to-step-4").click();
+    expect(q("#panel-4").hidden).toBe(false);
+    expect(q(".ritual .power-on").textContent).toMatch(/Switch the radio ON/);
+    // still not connected: install stays disabled
     expect(q<HTMLButtonElement>("#install-btn").disabled).toBe(true);
   });
 
-  it("keeps Firmware information collapsed by default and opens it on demand", () => {
-    const d = q<HTMLDetailsElement>("#info-details");
-    expect(d.open).toBe(false);
-    expect(d.querySelector("summary")!.textContent).toMatch(/Firmware information/);
-    expect(q("#history-table").querySelectorAll("tbody tr").length).toBe(2);
+  it("links to the documentation in the visitor's language", () => {
+    expect(q<HTMLAnchorElement>("#docs-link").getAttribute("href")).toBe("./documentation/");
   });
 
   it("switches language and theme", () => {
@@ -77,10 +100,12 @@ describe("user interface", () => {
     sel.value = "fr";
     sel.dispatchEvent(new Event("change"));
     expect(document.documentElement.lang).toBe("fr");
-    expect(q("h1").textContent).toMatch(/Installez/);
+    expect(q("h1").textContent).toMatch(/Flashez/);
+    expect(q<HTMLAnchorElement>("#docs-link").getAttribute("href")).toBe("./documentation/fr/");
     sel.value = "de";
     sel.dispatchEvent(new Event("change"));
-    expect(q("h1").textContent).toMatch(/installieren/);
+    expect(q("h1").textContent).toMatch(/Flashe dein/);
+    expect(q<HTMLAnchorElement>("#help-link").getAttribute("href")).toBe("./documentation/");
     q<HTMLButtonElement>("#theme-toggle").click();
     expect(document.documentElement.dataset.theme).toBe("light");
   });

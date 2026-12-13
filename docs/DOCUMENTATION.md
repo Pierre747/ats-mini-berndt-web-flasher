@@ -1,212 +1,472 @@
-# Technical documentation — ATS Mini Berndt Web Flasher
+# ATS Mini Berndt Web Flasher — Documentation
 
-> US English version. [Version française](DOCUMENTATION.fr.md).
-> This flasher is an **unofficial** tool. The firmware is the work of H. J. Berndt; this project does not distribute it.
+Everything you need to install **H. J. Berndt's alternative firmware** on an **ATS Mini** receiver (ESP32-S3 + SI4732/SI4735) from your browser: what the flasher does, what it checks, what it erases, how to back up and restore your radio, and what to do when something goes wrong.
 
-## I want to…
+> [!NOTE]
+> This flasher is an **unofficial** tool made by Sam & Pierrot. The firmware is the work of **H. J. Berndt** and is **not distributed** by this project: you download it from [the author's website](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html) and the flasher only installs the file you give it.
 
-- [Install the firmware with the web flasher](#install-with-the-web-flasher)
-- [Back up my radio's whole flash before starting](#backup-and-restore-cachyos--arch-linux-fish)
-- [Restore my backup](#restore-the-backup)
-- [Set up serial port permissions on Linux](#serial-port-permissions-on-linux)
-- [Know which variant fits my radio](#variants-and-hardware-compatibility)
-- [Recover a radio that no longer starts](#recovery)
+## I want to… {#i-want-to}
 
----
+::: tiles
+- zap | [Install the firmware](#install) | The four steps of the flasher, one by one.
+- hard-drive | [Back up my radio first](#backup) | A full copy of the flash, from the browser or with esptool.
+- undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio.
+- radio | [Know which version to choose](#variants) | With or without Bluetooth, and why the V4 gets no BLE.
+- terminal | [Fix serial port permissions on Linux](#linux-permissions) | uucp, dialout, and what not to do.
+- life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
+- shield | [Know what happens to my data](#privacy) | Nothing is uploaded. Ever.
+- list | [See the known releases](#releases) | Dates, statuses and SHA-256 of every build.
+:::
 
-## Install with the web flasher
+## Quick start {#quick-start}
 
-1. Open the flasher in desktop **Chrome, Chromium, Edge or Opera** (Web Serial is required).
-2. **Step 1**: choose your radio (V1, V3, V4 or other). USB cannot detect the revision.
-3. **Step 2**: choose the variant. On an **ATS Mini V4, only the build without Bluetooth is offered**.
-4. **Step 3**: download the archive from [Berndt's website](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html#download) and drop it into the flasher. It is opened locally; nothing is uploaded.
-5. The flasher checks the archive (paths, sizes), the binary (bootloader, partition table, application, checksums, SHA-256) and compares its SHA-256 with the catalogue.
-6. **Step 4**: plug in the radio, then **switch it ON** (a radio that is off is not detected), click **Connect** and pick its port. The flasher checks that it is an **ESP32-S3** with at least **4 MB** of flash.
-7. Click **Install firmware**, tick the confirmation, then **Install now**.
-8. The image is written **only at 0x0**, then the written range is **verified with MD5**.
-9. Switch the radio off and on again.
-
-> [!WARNING]
-> Berndt's image fills the **NVS** area (0x9000–0xDFFF) with 0xFF. Every install, even without erasing, **resets settings and memories**. Files on the radio's USB drive (FAT partition at 0x290000) are outside the image and are normally kept. Export your memories first: send `4` over serial, or Backlight 51 + long press "Freeze" (`memo.txt`); settings with Backlight 54 (`settings.txt`).
-
-### Standard install or clean install
-
-| | Standard (default) | Clean install (advanced option) |
-|---|---|---|
-| Erase first | no | **whole flash** |
-| Settings (NVS) | reset (covered by the image) | reset |
-| Files on the USB drive | normally kept | **deleted** |
-| When to use | always first | only if the firmware misbehaves afterwards |
-
-A clean install requires a second, explicit confirmation.
-
----
-
-## Backup and restore (CachyOS / Arch Linux, fish)
+1. Open the flasher in **desktop Chrome, Edge, Chromium or Opera**.
+2. Choose **your radio** (V1, V3, V4 or Other).
+3. Choose the **firmware variant**. On an ATS Mini V4 only the build **without Bluetooth** is offered.
+4. **Download** the ZIP from Berndt's website and **drop it** into the flasher. It is checked locally.
+5. Plug in the radio with a **data** cable, **switch it ON**, click **Connect** and pick its port.
+6. Click **Install**, tick the confirmation, then **Install now**.
+7. When you see **Done!**, switch the radio off and on again.
 
 > [!IMPORTANT]
-> Make this backup **before the first test**. It holds your current firmware, settings and files. Keep it on your computer: **never upload it to GitHub or any server**.
+> Every install **resets the radio's settings and memories** (see [What gets erased](#what-is-erased)). If you care about them, [back up](#backup) or export them first.
 
-These commands only **read** the flash, except in "Restore". They are written for the **fish** shell.
+## Before you start {#before-you-start}
 
-### 1. Install esptool (pinned, isolated)
+### What you need {#what-you-need}
+
+| | |
+|---|---|
+| Radio | An ATS Mini (ESP32-S3 + SI4732/SI4735) with **at least 4 MB of flash** |
+| Cable | A USB-C cable that carries **data** (many cheap cables only charge) |
+| Computer | Windows, macOS, Linux or ChromeOS with a desktop browser |
+| Browser | Chrome, Edge, Chromium or Opera, version 89 or later ([details](#browsers)) |
+| Firmware | The ZIP archive from [Berndt's download section](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html#download) |
+| Time | About 2 minutes for an install, 2 to 5 minutes for a full backup |
+
+### Identify your radio {#identify-your-radio}
+
+The USB connection **cannot tell** which ATS Mini revision you own, so the flasher asks you. Your choice decides which variants are offered.
+
+- **ATS Mini V4**: "ATS MINI V4" is usually printed on the front of the case. Choose **V4**.
+- **ATS Mini V3 / V3S**: the box or the listing says V3. Choose **V3**.
+- **ATS Mini V1**: the original open-hardware design. Choose **V1**.
+- **Not sure?** Choose **Other**. You will only be offered the build without Bluetooth, which is the safe default.
+
+> [!TIP]
+> Choosing "Other" never blocks you from installing the recommended build. It only hides the experimental Bluetooth build.
+
+### Back up first {#backup-first}
+
+A backup is the only way to get back **exactly** what is on your radio today: firmware, settings and the files on its USB drive. It takes a few minutes. See [Backup and restore](#backup).
+
+## Install step by step {#install}
+
+### Step 1: your radio {#step-radio}
+
+![Step 1: choose your radio](assets/flasher-1-en.webp)
+
+Click the picture of your radio. The flasher goes to the next step on its own. You can always come back with **Back** or by clicking a finished step in the progress bar.
+
+### Step 2: the firmware variant {#step-variant}
+
+![Step 2: choose the firmware variant](assets/flasher-2-en.webp)
+
+Each card shows the latest known release, its build date, its features and how well it is known on **your** radio:
+
+- **Validated with this flasher**: installed and checked on real hardware by the maintainers.
+- **Tested by the author**: H. J. Berndt reports it working on this hardware.
+- **Not tested**: nobody has confirmed it yet.
+
+A greyed card with a lock is **not offered** for the radio you chose. The full rules are in [Variants and compatibility](#variants).
+
+### Step 3: the firmware file {#step-file}
+
+![Step 3: drop the firmware file](assets/flasher-3-en.webp)
+
+1. Click **Download it from Berndt's website**. The author's page opens on its download section.
+2. Download the archive for your variant (`targetTinySA.zip` without Bluetooth, `targetBLEtest.zip` with Bluetooth).
+3. Drop the ZIP on the flasher, or click the drop zone to choose it. You can also drop the `.bin` from inside the ZIP.
+
+The file is opened **in your browser**, never uploaded. The flasher then runs every check listed in [File checks explained](#file-checks) and shows a verdict:
+
+- **File verified** (green): the file is intact and its SHA-256 matches a known release. Click **Continue**.
+- **Unknown file** (amber): the file is a valid image but is not in the catalogue, for example a newer release that has not been checked yet. You must tick an explicit "I understand the risk" box to continue. See [Unknown files](#unknown-file).
+- **File rejected** (red): the file is damaged, is not a merged ESP32-S3 image, or does not match the variant you chose. Installation is impossible.
+
+Click **N checks passed** to see the detailed list and the file's SHA-256.
+
+### Step 4: connect and install {#step-install}
+
+![Step 4: plug, power on, flash](assets/flasher-4-en.webp)
+
+1. **Plug in** the radio with a USB data cable.
+2. **Switch the radio ON.** A radio that is switched off does not appear as a serial port and cannot be detected. This is the most common cause of trouble.
+3. Click **Connect** and pick the port in the browser's list. It is usually called "USB JTAG/serial debug unit" or shows the ID `303a:1001`.
+
+The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size and its MAC address. It **refuses** to continue if the chip is not an ESP32-S3, if the flash size cannot be read, or if the flash is too small for the image.
+
+4. Click **Install**. A confirmation window sums up what will be written and where. Tick **I understand that my settings will be reset**, then **Install now**.
+5. The progress bar shows the writing, then the verification. Do **not** unplug the radio during this time.
+6. When **Done!** appears, switch the radio off and on again.
+
+### What happens during an install {#what-happens}
+
+1. The image is written **only at address 0x0**. The flasher refuses any other address.
+2. Flash size, mode and frequency in the image header are **kept as they are** (no patching of the author's binary).
+3. Data is sent compressed, then the chip computes the **MD5** of the written range.
+4. The flasher compares that MD5 with the MD5 of the file. If they differ, it reports an error and asks you to install again.
+5. The radio is reset. The flasher disconnects.
+
+### After the install {#after-install}
+
+- Switch the radio off and on. The first start may take a few seconds longer.
+- Your settings are back to defaults: set the volume, bands and options again, or re-import exported memories.
+- Files on the radio's USB drive are normally still there (see below).
+- If the screen stays dark, see [Recovery](#recovery).
+
+## What gets erased {#what-is-erased}
+
+> [!WARNING]
+> Berndt's image covers the **NVS** area (0x9000 to 0xDFFF) with blank bytes. Every install, even a standard one, **resets the radio's settings and memories**.
+
+| Area | Content | Standard install | Clean install |
+|---|---|---|---|
+| Bootloader, partition table, application | the firmware | replaced | replaced |
+| NVS (0x9000) | settings, memories | **reset** | **reset** |
+| otadata (0xE000) | which app slot starts | reset (starts app0) | reset |
+| app1 (0x150000) | unused second slot | left as is | erased |
+| FAT drive (0x290000) | files on the radio's USB drive | **normally kept** | **deleted** |
+
+### Export your memories and settings first {#export-memories}
+
+The firmware can export its data before you install (commands from the author's documentation):
+
+- Send `4` over the USB serial console to print the memories, or use Backlight 51 and a long press on "Freeze" to write `memo.txt` to the radio's USB drive.
+- Backlight 54 writes the settings to `settings.txt`.
+
+Copy those files to your computer before installing.
+
+### Standard install or clean install {#standard-vs-clean}
+
+| | Standard (default) | Clean install |
+|---|---|---|
+| Erase first | no | **the whole flash** |
+| Settings | reset | reset |
+| Files on the USB drive | normally kept | **deleted** |
+| When to use | always, first | only if the firmware misbehaves after a standard install |
+
+A clean install is in **Advanced** at step 4. It is off by default and needs a **second confirmation** in the install window.
+
+## File checks explained {#file-checks}
+
+Before anything can be written, the flasher checks the file in your browser:
+
+| Check | What it means |
+|---|---|
+| Archive opened safely | The ZIP is not too big, has few entries, no unsafe paths (`../`), and contains exactly one firmware `.bin`. |
+| Merged ESP32-S3 image | The file starts with an ESP image header built for the ESP32-S3 (chip ID 9), not an application-only image meant for 0x10000. |
+| Bootloader intact | The bootloader's checksum and appended SHA-256 digest are valid. |
+| Partition table intact | The table at 0x8000 has a valid MD5 entry and an application partition at 0x10000. |
+| Application intact | The application's checksum and SHA-256 digest are valid and it fits in its partition. |
+| Written at 0x0 only | The image must be written at 0x0. Writing it at 0x10000 would leave the radio unbootable. |
+| Matches the catalogue | The SHA-256 of the binary is a known release of the chosen variant. |
+| Files on the USB drive are kept | The image ends before the FAT partition, so a standard install does not touch it. |
+
+### Unknown files {#unknown-file}
+
+A file that passes every structural check but whose SHA-256 is **not in the catalogue** is shown as **Unknown file**. It may be a newer release that the update monitor has not checked yet, or a file that was modified. You can still install it after ticking **I understand the risk and want to use this unverified file**, but nobody has tested it.
+
+### Variant mismatch {#variant-mismatch}
+
+If you chose "Without Bluetooth" and drop the Bluetooth build (or the opposite), the flasher shows the mismatch and blocks the install. Go back to step 2 or drop the right file. On an ATS Mini V4 the Bluetooth build is blocked even if you drop it.
+
+## Variants and compatibility {#variants}
+
+Berndt publishes two builds of the same firmware:
+
+| | Without Bluetooth (recommended) | With Bluetooth (experimental) |
+|---|---|---|
+| Archive / binary | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
+| CW and RTTY decoders | yes | yes |
+| SSTV and WeFAX decoders | yes, **with the I2S microphone mod** | no |
+| Audio spectrum | yes | yes |
+| USB serial remote control | yes | yes |
+| Bluetooth LE serial remote control | no | yes |
+| TinySA integration (experimental) | yes | yes |
+| Free RAM | normal | very low, may be unstable |
+| Power use | normal | higher while BLE is active |
+
+### Compatibility by radio {#compatibility}
+
+{{catalog:compat}}
+
+This table comes from the flasher's catalogue, the same data the flasher uses. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
+
+### Why no Bluetooth build on the ATS Mini V4 {#ble-on-v4}
+
+The author developed and tested the Bluetooth build **on V1 and V3 only**, and states that he has never had a V4. The Bluetooth build also leaves very little free memory. Until it has been tested properly on a V4, the flasher does **not** offer it for the V4. The build without Bluetooth has been installed and checked on a V4 with this flasher.
+
+### The I2S microphone mod {#i2s-mod}
+
+SSTV and WeFAX decoding need an **INMP441** I2S microphone wired to **GPIO 12, 13 and 14**, plus 3.3 V and GND, as described by the author on a V1. Without it those decoders have no audio input. Unshielded wires can disturb reception while an I2S decoder is running.
+
+## Firmware releases {#releases}
+
+{{catalog:releases}}
+
+The release names are the author's own words. This project never invents version numbers: Berndt identifies his builds by date and description.
+
+### Release statuses {#statuses}
+
+1. **Detected**: a new file or hash was found on the author's page.
+2. **Pending validation**: the archive passed the automatic checks and waits for a test on real hardware.
+3. **Validated**: installed and tested by hand on real hardware.
+
+Only a **validated** release can become the recommended one. The two variants are tracked separately.
+
+## Backup and restore {#backup}
+
+> [!IMPORTANT]
+> A backup contains your firmware, your settings and your files. Keep it on your computer and on a second drive. **Never upload it** to GitHub or any other server.
+
+### Backup from the browser {#web-backup}
+
+At step 4, connect the radio, open **Advanced** and click **Back up the whole flash**. The flasher:
+
+1. reads the whole flash (4, 8 or 16 MB depending on your radio),
+2. asks the chip to compute the MD5 of the same range and compares it with what was received,
+3. saves the file to your **Downloads** folder as `ats-mini-backup-<MAC>-<date>.bin` and shows its SHA-256.
+
+The web backup is still marked **experimental**: a first test on an ATS Mini V4 was byte-exact on the known firmware areas, and the comparison with a command-line backup is in progress. Keep a [command-line backup](#cli-backup) as your reference.
+
+### Backup with esptool (command line) {#cli-backup}
+
+These commands only **read** the flash. They use Espressif's official tool, **esptool 5.7.0**. Examples are given for the **fish** shell (CachyOS default) and for **bash/zsh**.
+
+#### 1. Install esptool {#install-esptool}
 
 ```fish
+# Arch Linux / CachyOS
 sudo pacman -S --needed python-pipx
 pipx install esptool==5.7.0
-pipx ensurepath   # open a new terminal if esptool is not found
-esptool version   # must print 5.7.0
+pipx ensurepath    # then open a new terminal
+esptool version    # must print 5.7.0
 ```
 
-### 2. Serial port permissions
+On Debian/Ubuntu use `sudo apt install pipx`, on Fedora `sudo dnf install pipx`, on macOS `brew install pipx`, on Windows `py -m pip install --user pipx`. The `pipx install esptool==5.7.0` line is the same everywhere.
+
+#### 2. Find the port {#find-port}
+
+Plug in the radio, **switch it on**, then:
 
 ```fish
-ls -l /dev/ttyACM*            # group must be "uucp"
-groups | string match -q -r '\buucp\b'; or sudo usermod -aG uucp $USER
-# if usermod ran: log out and back in
+ls -l /dev/serial/by-id/          # look for "Espressif" or "USB_JTAG_serial_debug_unit"
+set -gx ATS_PORT /dev/ttyACM0     # adjust if needed
 ```
 
-### 3. Identify the port
-
-Connect the radio with a **data** cable, switch it on, then:
-
-```fish
-ls -l /dev/serial/by-id/      # look for "Espressif" / "USB_JTAG_serial_debug_unit"
-set -gx ATS_PORT /dev/ttyACM0 # adjust if needed
+```bash
+ls -l /dev/serial/by-id/
+export ATS_PORT=/dev/ttyACM0
 ```
 
-### 4. Identify the chip and the real flash size
+On macOS the port looks like `/dev/cu.usbmodem1101`, on Windows like `COM5` (Device Manager, "Ports").
+
+#### 3. Read the chip and the real flash size {#flash-id}
 
 ```fish
 esptool --chip esp32s3 --port $ATS_PORT flash-id
 ```
 
-Note `Chip type: ESP32-S3`, the `Features`, the `MAC` and above all **`Detected flash size`** (for example 4MB, 8MB or 16MB). Do not assume every unit has the same size.
+Note `Chip type`, `Features`, `MAC` and above all **`Detected flash size`** (4MB, 8MB or 16MB). Units differ: do not assume.
 
-### 5. Back up the whole flash
+#### 4. Read the whole flash {#read-flash}
 
 ```fish
-set -gx ATS_BACKUP_DIR ~/Downloads/ats-mini-backups   # ~/Téléchargements on a French desktop
+set -gx ATS_BACKUP_DIR ~/Downloads/ats-mini-backups    # ~/Téléchargements on a French desktop
 mkdir -p $ATS_BACKUP_DIR
 set -gx ATS_BACKUP $ATS_BACKUP_DIR/ats-mini-full-(date +%Y%m%d-%H%M%S).bin
 esptool --chip esp32s3 --port $ATS_PORT read-flash 0 ALL $ATS_BACKUP
 ```
 
-`ALL` reads the whole detected size. This takes several minutes.
-
-### 6. Check the backup
-
-```fish
-stat -c %s $ATS_BACKUP                       # 4MB = 4194304, 8MB = 8388608, 16MB = 16777216
-sha256sum $ATS_BACKUP | tee $ATS_BACKUP.sha256
-esptool --chip esp32s3 --port $ATS_PORT verify-flash 0 $ATS_BACKUP   # read-only, MD5 computed on the chip
-esptool --chip esp32s3 image-info $ATS_BACKUP                        # start must be a valid ESP32-S3 bootloader
+```bash
+export ATS_BACKUP_DIR=~/Downloads/ats-mini-backups
+mkdir -p "$ATS_BACKUP_DIR"
+export ATS_BACKUP="$ATS_BACKUP_DIR/ats-mini-full-$(date +%Y%m%d-%H%M%S).bin"
+esptool --chip esp32s3 --port "$ATS_PORT" read-flash 0 ALL "$ATS_BACKUP"
 ```
 
-`verify-flash` must end with `Verification successful`. Then copy the `.bin` and `.sha256` to a second drive.
+`ALL` reads the whole detected size. A 16 MB flash takes about 75 seconds over USB.
 
-### Restore the backup
-
-> [!CAUTION]
-> This **rewrites the whole flash**. Only use **your own** backup, taken from **this** radio.
+#### 5. Check the backup {#check-backup}
 
 ```fish
-sha256sum -c $ATS_BACKUP.sha256          # must print "OK"
+stat -c %s $ATS_BACKUP                                               # 4194304, 8388608 or 16777216
+sha256sum $ATS_BACKUP | tee $ATS_BACKUP.sha256
+esptool --chip esp32s3 --port $ATS_PORT verify-flash 0 $ATS_BACKUP   # read-only, MD5 computed on the chip
+esptool --chip esp32s3 image-info $ATS_BACKUP                        # must start with a valid ESP32-S3 bootloader
+```
+
+`verify-flash` must end with `Verification successful`. Then copy the `.bin` and the `.sha256` to a second drive.
+
+### Restore a backup {#restore}
+
+> [!CAUTION]
+> Restoring **rewrites the whole flash**. Only restore **your own** backup, taken from **this** radio.
+
+```fish
+sha256sum -c $ATS_BACKUP.sha256    # must print "OK"
 esptool --chip esp32s3 --port $ATS_PORT write-flash --flash-size keep 0 $ATS_BACKUP
 ```
 
-`write-flash` verifies the write automatically ("Hash of data verified"). Power-cycle the radio. Restoring also brings back settings and files as they were at backup time.
+`write-flash` verifies the written data automatically ("Hash of data verified"). Switch the radio off and on. Restoring also brings back the settings and files as they were at backup time.
 
-### Backup from the browser
+## Browsers and computers {#browsers}
 
-The flasher has an **experimental** web backup (Advanced options). It has **not been validated on hardware yet**; use the procedure above for now.
+The flasher uses **Web Serial**, which only some browsers support:
 
----
-
-## Serial port permissions on Linux
-
-- The radio shows up as `/dev/ttyACM0` (ESP32-S3 native USB, ID `303a:1001`).
-- On Arch Linux and CachyOS this device belongs to the **`uucp`** group. Add your user to it, then log in again.
-- **Do not** use `chmod 666` or a `MODE="0666"` udev rule: that would give every user and service access to the port.
-- Close any serial terminal (CoolTerm, Arduino IDE, `screen`) before connecting the flasher.
-- Opening the port with DTR/RTS asserted may reset the radio; this is expected while flashing.
-
-## Browsers
-
-| Browser | Web Serial |
+| Browser | Works |
 |---|---|
-| Chrome, Chromium, Edge, Opera (desktop, version 89+) | yes |
-| Firefox, Safari, iOS browsers | no |
+| Chrome, Edge, Chromium, Opera (desktop, version 89+) | yes |
+| Brave and other Chromium-based browsers | may have Web Serial turned off; not tested |
+| Firefox, Safari | no |
+| Browsers on iPhone and iPad | no |
+| Android | not tested, not supported |
 
-The page must be served over HTTPS (or `localhost`).
+The page must be served over **HTTPS** (or `localhost` during development).
 
----
+- **Windows 10/11**: no driver needed; the radio appears as a COM port.
+- **macOS**: no driver needed; the port is `/dev/cu.usbmodem…`.
+- **Linux**: no driver needed, but your user must be allowed to open the port (below).
+- **ChromeOS**: works in Chrome.
 
-## Variants and hardware compatibility
+### Serial port permissions on Linux {#linux-permissions}
 
-| | Without Bluetooth (recommended) | With Bluetooth (experimental) |
-|---|---|---|
-| Archive / binary | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
-| CW, RTTY, audio spectrum, USB serial, TinySA | yes | yes |
-| SSTV, WeFAX | yes, **with the I2S microphone mod** | no |
-| Bluetooth LE control | no | yes |
-| Free RAM | normal | very low, may be unstable |
+The radio appears as `/dev/ttyACM0` (ESP32-S3 native USB, ID `303a:1001`). The group that owns it depends on your distribution:
 
-| Hardware | Without Bluetooth | With Bluetooth |
-|---|---|---|
-| ATS Mini V1 | tested by the author | tested by the author |
-| ATS Mini V3 (incl. AMNVOLT V3) | tested by the author | tested by the author |
-| ATS Mini V4 | validated with this flasher (2026-12-13) | **not offered** |
-| Other / unknown | not tested | not offered |
+| Distribution | Group |
+|---|---|
+| Arch Linux, CachyOS, Manjaro, EndeavourOS | `uucp` |
+| Debian, Ubuntu, Linux Mint, Fedora, openSUSE | `dialout` |
 
-Berndt states he never had a V4 and cannot say anything about it. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
+```fish
+ls -l /dev/ttyACM*                       # shows the owning group
+sudo usermod -aG uucp $USER              # Arch-based; use dialout on Debian/Ubuntu/Fedora
+# log out and back in, then check:
+groups | string match -r uucp
+```
 
-See the [hardware test log](hardware-tests.md) for real results (first entry: ATS Mini V4, ESP32-S3 rev v0.2, 16 MB flash, 8 MB PSRAM).
+> [!WARNING]
+> Do **not** use `chmod 666` or a udev rule with `MODE="0666"`: that would let every user and every service on the machine open the port.
 
-**I2S mod** (SSTV/WeFAX): INMP441 microphone on GPIO 12/13/14, 3.3 V and GND, described by the author on V1. Unshielded lines can disturb reception while an I2S decoder is active.
+Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another browser tab) before connecting: only one program can use the port at a time.
 
-### Image layout (verified)
+## Troubleshooting {#troubleshooting}
 
-| Range | Content |
+| Message | What to do |
+|---|---|
+| Web Serial is not available in this browser | Use desktop Chrome, Edge, Chromium or Opera ([details](#browsers)). |
+| Web Serial needs a secure page | Open the flasher over `https://`. |
+| No serial port was selected | Click Connect again and choose the port in the list. If the list is empty, see "The radio did not answer". |
+| The serial port could not be opened | Another program is using the port: close serial terminals, the Arduino IDE or another tab. On Linux check [permissions](#linux-permissions). |
+| The radio did not answer | Is the radio **switched ON**? Is the cable a **data** cable? Try another USB port. If it still fails, force download mode ([Recovery](#recovery)). |
+| The connected device is not an ESP32-S3 | You picked the wrong port, or this is not an ATS Mini. Installation is blocked on purpose. |
+| The flash size could not be detected | Installation is blocked for safety. Unplug, switch the radio off and on, and try again. |
+| The flash memory is too small | This image needs at least 4 MB of flash. |
+| The written data does not match the file | Do not unplug the radio. Install again. If it keeps failing, try another cable or port. |
+| The USB connection was lost | Reconnect and install again. If the radio does not start, see [Recovery](#recovery). |
+| This is an application-only image meant for 0x10000 | You dropped an app-only file. Use the merged image from Berndt's ZIP. |
+| SHA-256 is not in the catalogue | See [Unknown files](#unknown-file). |
+| Several .bin files were found | The archive is not the author's original ZIP. Drop the `.bin` itself, or download the ZIP again. |
+
+### The port does not appear at all {#no-port}
+
+1. Make sure the radio is **switched on** after plugging the cable.
+2. Try another cable: charge-only cables are very common.
+3. Try another USB port, directly on the computer rather than through a hub.
+4. On Linux, run `ls -l /dev/ttyACM*` with the radio plugged in and on. If nothing appears, it is a cable or hardware issue, not a permission issue.
+
+## Recovery {#recovery}
+
+The ESP32-S3 **boot ROM cannot be overwritten**: a radio that no longer starts after an interrupted install can almost always be flashed again.
+
+1. Unplug the radio, plug it back, switch it on and install again.
+2. If it is not detected and your board has **BOOT** and **RESET** buttons (the case must be opened), hold **BOOT** while pressing **RESET** or plugging in USB. The chip then starts in download mode and the flasher can connect.
+3. Restore your [backup](#restore), or install the firmware again.
+4. If the radio's USB drive misbehaves after an install, the author recommends formatting it from the computer. Its files are lost but the firmware is not affected.
+
+## Privacy and security {#privacy}
+
+- **Nothing is uploaded.** Archives, firmware, backups and logs stay in your browser and on your computer.
+- The page has **no analytics, no cookies, no third-party scripts and no external fonts**. Your language and theme are stored in your browser only.
+- A strict **Content Security Policy** only allows code from the page itself and forbids framing.
+- The flasher never downloads firmware by itself and does not use any proxy to reach the author's website.
+- Every write is confirmed by you, written at a fixed address and verified by MD5.
+
+## How it works {#how-it-works}
+
+The flasher is a static web page written in TypeScript. It uses [esptool-js](https://github.com/espressif/esptool-js), Espressif's JavaScript port of esptool, to talk to the ESP32-S3 ROM bootloader over Web Serial, and [fflate](https://github.com/101arrowz/fflate) to open ZIP files in the browser.
+
+### Image layout {#image-layout}
+
+Berndt's files are **merged images**: bootloader, partition table and application in one file, meant to be written at **0x0**.
+
+| Address | Content |
 |---|---|
 | 0x0000 | ESP32-S3 bootloader (DIO, 80 MHz, 4 MB header) |
 | 0x8000 | partition table |
-| 0x9000 | nvs (20 KiB) — **overwritten by the image** |
-| 0xE000 | otadata (8 KiB) — **overwritten by the image** |
-| 0x10000 | app0 (1280 KiB) — application |
+| 0x9000 | nvs (20 KiB): settings, **overwritten by the image** |
+| 0xE000 | otadata (8 KiB), **overwritten by the image** |
+| 0x10000 | app0 (1280 KiB): the application |
 | 0x150000 | app1 (1280 KiB) |
-| 0x290000 | ffat (1408 KiB) — the radio's USB drive |
+| 0x290000 | ffat (1408 KiB): the radio's USB drive |
 | 0x3F0000 | coredump (64 KiB) |
 
-These files are **merged images** installed at **0x0**. Writing them at 0x10000 would leave the radio unbootable; the flasher refuses any other address and refuses application-only images.
+The image header says 4 MB. On radios with 8 or 16 MB of flash this is harmless: the bootloader and partitions only use the first 4 MB, and the flasher keeps the header as the author built it.
 
----
+### Update monitoring {#monitoring}
 
-## Recovery
+A scheduled job will check the author's page for new releases. It never removes validated data if the page is unreachable, never publishes the author's files, and asks a human to validate anything ambiguous. New releases go through the [statuses](#statuses) above.
 
-The ESP32-S3 boot ROM cannot be overwritten: a radio that no longer starts after an interrupted install can normally be reflashed.
+## FAQ {#faq}
 
-1. Unplug and replug the radio, switch it on and install again.
-2. If it is not detected and your board has **BOOT** and **RESET** buttons (case must be opened), hold BOOT and press RESET (or plug in USB) to force download mode.
-3. Restore your backup ([see above](#restore-the-backup)).
-4. If the radio's USB drive misbehaves, Berndt recommends formatting it from the PC (files are lost, firmware stays).
+**Is this the official flasher?**
+No. It is an independent tool. Questions about the firmware itself go to the author; questions about the flasher go to [the project's GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher).
 
----
+**Why do I have to download the firmware myself?**
+The author has not given permission to redistribute his files, so this project does not host them.
 
-## Update monitoring and validation policy
+**Can I go back to the stock firmware?**
+Yes, with your [backup](#restore). Without a backup, you need the stock firmware file from its maker.
 
-An automated job checks Berndt's page daily. Every release goes through three states:
+**Will I lose my station lists?**
+Settings and memories in NVS are reset by every install. Files on the radio's USB drive are normally kept by a standard install. [Export your memories](#export-memories) to be safe.
 
-1. **Detected**: a new link or hash was found.
-2. **Pending validation**: the archive passed automatic checks and waits for a hardware test.
-3. **Validated**: tested manually on real hardware.
+**Can I use the Bluetooth build on my V4 anyway?**
+Not through this flasher. See [why](#ble-on-v4).
 
-Only **Validated** releases can become the recommended release. Both variants are tracked independently. If the page becomes unreachable, previously validated data is never removed.
+**Does it work on a phone?**
+No, Web Serial is a desktop browser feature.
 
-## Credits and licence
+## Credits and licences {#credits}
 
-- Firmware: **H. J. Berndt**, all rights reserved. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
-- Flasher code: MIT licence, which does not apply to the firmware.
-- Libraries: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib).
+- **Firmware**: H. J. Berndt, all rights reserved. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
+- **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
+- **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT).
+- **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.
+- Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 
-Made with passion by Sam & Pierrot.
+## Glossary {#glossary}
+
+| Term | Meaning |
+|---|---|
+| ESP32-S3 | The Espressif microcontroller inside the ATS Mini. |
+| SI4732 / SI4735 | The Skyworks radio receiver chip. |
+| Flash | The memory that holds the firmware, settings and files. |
+| Merged image | One file containing bootloader, partition table and application, written at 0x0. |
+| NVS | Non-volatile storage: where settings and memories live. |
+| FAT / FFat | The partition the radio shows as a USB drive. |
+| Web Serial | The browser feature that lets a page talk to a serial device after you allow it. |
+| MD5 / SHA-256 | Fingerprints of a file, used to check that nothing changed. |
+| esptool | Espressif's official command-line flashing tool. |
+| BLE | Bluetooth Low Energy. |

@@ -1,27 +1,37 @@
 import "./styles/main.css";
 import {
   createIcons,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
   Bluetooth,
+  BookOpen,
+  Cable,
+  Check,
   CircleCheck,
+  CircleHelp,
   CircleX,
   CodeXml,
+  Cpu,
   Download,
-  ExternalLink,
   FileArchive,
   HardDriveDownload,
-  Info,
-  ChevronDown,
   Languages,
+  LifeBuoy,
   LoaderCircle,
+  Lock,
+  PartyPopper,
+  Power,
   Radio,
+  ShieldCheck,
+  SlidersHorizontal,
   SunMoon,
   TriangleExclamationPoint,
   Unplug,
   Usb,
   Zap,
-  Power,
 } from "lucide";
-import { catalog, latestRelease, latestValidatedRelease, variantsForHardware, type Variant } from "./firmware/catalog";
+import { catalog, latestRelease, variantsForHardware, type Variant } from "./firmware/catalog";
 import { ArchiveError } from "./firmware/archive";
 import { ImageError, sha256Hex } from "./firmware/image";
 import { installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
@@ -29,6 +39,7 @@ import { FlashError, FlasherSession, type ProgressEvent } from "./flasher/sessio
 import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
+import { radioArt, type RadioModel } from "./ui/art";
 
 const state: SelectionState & { busy: boolean } = {
   hardwareId: null,
@@ -94,6 +105,49 @@ function renderSerialStatus(): void {
   $("serial-help").hidden = s.supported;
 }
 
+/* ---------------- wizard navigation ---------------- */
+const STEPS = [1, 2, 3, 4] as const;
+type Step = (typeof STEPS)[number];
+let step: Step = 1;
+const STEP_ICONS = [Radio, Cpu, FileArchive, Zap];
+
+function fileReady(): boolean {
+  return installBlockers(state, catalog).every((b) => b === "not_connected");
+}
+function canReach(s: Step): boolean {
+  if (s === 1) return true;
+  if (s === 2) return Boolean(state.hardwareId);
+  if (s === 3) return Boolean(state.hardwareId && state.variantId);
+  return fileReady();
+}
+function goTo(s: Step, focus = true): void {
+  if (!canReach(s) || state.busy) return;
+  step = s;
+  renderAll();
+  if (focus) $(`s${s}`).focus({ preventScroll: true });
+}
+
+function renderStepper(): void {
+  $("stepper").replaceChildren(
+    ...STEPS.map((s, i) => {
+      const done = s < step;
+      const b = h(
+        "button",
+        { type: "button", class: "step-dot", disabled: !canReach(s) || state.busy, "aria-current": s === step ? "step" : undefined },
+        h("span", { class: "dot" }, done ? icon(Check) : icon(STEP_ICONS[i])),
+        h("span", { class: "label" }, t(`stepper.${s}`)),
+      );
+      b.addEventListener("click", () => goTo(s));
+      return h("li", { class: `${s === step ? "current" : ""}${done ? " done" : ""}` }, b);
+    }),
+  );
+  for (const s of STEPS) $(`panel-${s}`).hidden = s !== step;
+  document.body.classList.toggle("started", step > 1);
+  $("back-btn").hidden = step === 1;
+  ($("back-btn") as HTMLButtonElement).disabled = state.busy;
+  ($("to-step-4") as HTMLButtonElement).disabled = !canReach(4);
+}
+
 /* ---------------- step 1: hardware ---------------- */
 function hardwareName(id: string): string {
   return id === "other" ? t("step1.other") : (catalog.hardware.find((x) => x.id === id)?.name ?? id);
@@ -103,13 +157,19 @@ function renderHardware(): void {
   const list = $("hardware-list");
   list.replaceChildren(
     ...catalog.hardware.map((hw) => {
-      const b = h("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(state.hardwareId === hw.id) }, icon(Radio), " ", hardwareName(hw.id));
+      const checked = state.hardwareId === hw.id;
+      const b = h(
+        "button",
+        { class: `tile chip${checked ? " selected" : ""}`, type: "button", role: "radio", "aria-checked": String(checked) },
+        radioArt(hw.id as RadioModel),
+        h("span", { class: "tile-name" }, hardwareName(hw.id)),
+      );
       b.addEventListener("click", () => {
         state.hardwareId = hw.id;
         const offered = variantsForHardware(catalog, hw.id);
         if (state.variantId && !offered.some((v) => v.id === state.variantId)) state.variantId = null;
         if (!state.variantId && offered.length === 1) state.variantId = offered[0].id;
-        renderAll();
+        goTo(2);
       });
       return b;
     }),
@@ -124,45 +184,30 @@ function variantName(v: Variant): string {
 
 function renderVariants(): void {
   const wrap = $("variant-cards");
+  const hw = state.hardwareId ? catalog.hardware.find((x) => x.id === state.hardwareId) : undefined;
   wrap.replaceChildren(
     ...catalog.variants.map((v) => {
       const rel = latestRelease(v);
-      const hw = state.hardwareId ? catalog.hardware.find((x) => x.id === state.hardwareId) : undefined;
       const offered = hw ? v.id in hw.variants : true;
       const hwStatus = hw?.variants[v.id]?.status;
       const selected = state.variantId === v.id;
       const card = h(
         "article",
         { class: `card${selected ? " selected" : ""}${offered ? "" : " disabled"}`, "aria-label": variantName(v) },
-        h(
-          "header",
-          {},
-          h("h3", {}, v.id === "ble" ? icon(Bluetooth) : icon(Radio), variantName(v)),
-          h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`)),
-        ),
-        rel
+        h("div", { class: "card-icon" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio)),
+        h("header", {}, h("h3", {}, variantName(v)), h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`))),
+        rel ? h("p", { class: "release" }, rel.label, " · ", formatDate(rel.buildDate)) : null,
+        h("ul", { class: "feature-pills" }, ...v.features.map((f) => h("li", {}, t(`feature.${f}`)))),
+        hw && offered ? h("p", { class: `hw-status ${hwStatus ?? "untested"}` }, icon(hwStatus === "validated" || hwStatus === "author-tested" ? BadgeCheck : CircleHelp), t(`hwstatus.${hwStatus ?? "untested"}`)) : null,
+        v.channel === "experimental" && offered ? h("p", { class: "note warn" }, icon(TriangleExclamationPoint), t("variant.ble_short")) : null,
+        !offered && hw
           ? h(
-              "dl",
-              {},
-              h("dt", {}, t("variant.release")),
-              h("dd", {}, rel.label),
-              h("dt", {}, t("variant.build_date")),
-              h("dd", {}, formatDate(rel.buildDate)),
-              h("dt", {}, t("variant.binary_size")),
-              h("dd", {}, formatBytes(rel.binary.size)),
-              h("dt", {}, t("variant.status")),
-              h("dd", {}, t(`status.${rel.status}`)),
-              hw && offered ? h("dt", {}, t("variant.on_your_radio")) : null,
-              hw && offered ? h("dd", {}, t(`hwstatus.${hwStatus ?? "untested"}`)) : null,
+              "p",
+              { class: "note danger" },
+              icon(Lock),
+              h("span", {}, t("variant.not_offered", { hardware: hardwareName(hw.id) }), v.id === "ble" && hw.id === "ats-mini-v4" ? ` ${t("variant.ble_v4_reason")}` : ""),
             )
           : null,
-        h("div", { class: "small" }, h("strong", {}, t("variant.features")), h("ul", {}, ...v.features.map((f) => h("li", {}, t(`feature.${f}`))))),
-        h("div", { class: "small" }, h("strong", {}, t("variant.requirements")), h("ul", {}, ...v.requirements.map((r) => h("li", {}, t(`requirement.${r}`))))),
-        v.limitations
-          ? h("div", { class: "small" }, h("strong", {}, t("variant.limitations")), h("ul", {}, ...v.limitations.map((r) => h("li", {}, t(`limitation.${r}`)))))
-          : null,
-        v.channel === "experimental" ? h("p", { class: "callout warn" }, t("variant.ble_warning")) : null,
-        !offered && hw ? h("p", { class: "callout danger" }, t("variant.not_offered", { hardware: hardwareName(hw.id) }), v.id === "ble" && hw.id === "ats-mini-v4" ? h("br") : null, v.id === "ble" && hw.id === "ats-mini-v4" ? t("variant.ble_v4_reason") : null) : null,
       );
       const btn = h(
         "button",
@@ -171,7 +216,7 @@ function renderVariants(): void {
       );
       btn.addEventListener("click", () => {
         state.variantId = v.id;
-        renderAll();
+        goTo(3);
       });
       card.append(btn);
       return card;
@@ -222,7 +267,7 @@ function checkItem(kind: "ok" | "bad" | "warn", text: string): HTMLLIElement {
 function renderFileReport(): void {
   const out = $("file-report");
   if (fileError) {
-    out.replaceChildren(h("ul", { class: "checks" }, checkItem("bad", fileError)));
+    out.replaceChildren(h("div", { class: "verdict bad" }, icon(CircleX), h("div", {}, h("strong", {}, t("check.failed")), h("span", {}, fileError))));
     return;
   }
   const fw: LoadedFirmware | null = state.firmware;
@@ -231,40 +276,61 @@ function renderFileReport(): void {
     return;
   }
   const r = fw.report;
-  const items: HTMLLIElement[] = [];
-  if (fw.fromArchive) items.push(checkItem("ok", t("check.archive")));
-  items.push(checkItem("ok", t("check.binary_found", { name: fw.binaryName })));
-  items.push(checkItem("ok", t("check.esp_image")));
-  items.push(checkItem("ok", t("check.bootloader")));
-  items.push(checkItem("ok", t("check.partitions")));
-  items.push(checkItem("ok", t("check.app", { usage: new Intl.NumberFormat(LOCALES[getLang()].htmlLang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.appPartitionUsage * 100) })));
-  items.push(checkItem("ok", t("check.address")));
-  const children: Node[] = [];
+  const passed: HTMLLIElement[] = [];
+  const issues: HTMLLIElement[] = [];
+  if (fw.fromArchive) passed.push(checkItem("ok", t("check.archive")));
+  passed.push(checkItem("ok", t("check.binary_found", { name: fw.binaryName })));
+  passed.push(checkItem("ok", t("check.esp_image")));
+  passed.push(checkItem("ok", t("check.bootloader")));
+  passed.push(checkItem("ok", t("check.partitions")));
+  passed.push(checkItem("ok", t("check.app", { usage: new Intl.NumberFormat(LOCALES[getLang()].htmlLang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(r.appPartitionUsage * 100) })));
+  passed.push(checkItem("ok", t("check.address")));
+  const extra: Node[] = [];
   if (fw.known) {
-    items.push(checkItem("ok", t("check.known", { variant: variantName(fw.known.variant), release: fw.known.release.label })));
+    passed.push(checkItem("ok", t("check.known", { variant: variantName(fw.known.variant), release: fw.known.release.label })));
     if (state.variantId && fw.known.variant.id !== state.variantId) {
       const sel = selectedVariant();
-      items.push(checkItem("bad", t("check.variant_mismatch", { found: variantName(fw.known.variant), selected: sel ? variantName(sel) : "" })));
+      issues.push(checkItem("bad", t("check.variant_mismatch", { found: variantName(fw.known.variant), selected: sel ? variantName(sel) : "" })));
     }
     if (state.hardwareId && !(fw.known.variant.id in (catalog.hardware.find((x) => x.id === state.hardwareId)?.variants ?? {}))) {
-      items.push(checkItem("bad", t("check.variant_not_allowed", { hardware: hardwareName(state.hardwareId) })));
+      issues.push(checkItem("bad", t("check.variant_not_allowed", { hardware: hardwareName(state.hardwareId) })));
     }
   } else {
-    items.push(checkItem("warn", t("check.unknown")));
+    issues.push(checkItem("warn", t("check.unknown")));
     const cb = h("input", { type: "checkbox", id: "unknown-override" }) as HTMLInputElement;
     cb.checked = state.unknownOverride;
     cb.addEventListener("change", () => {
       state.unknownOverride = cb.checked;
-      renderInstallState();
+      renderAll();
     });
-    children.push(h("label", { class: "check danger" }, cb, h("span", {}, t("check.unknown_override"))));
+    extra.push(h("label", { class: "check danger" }, cb, h("span", {}, t("check.unknown_override"))));
   }
-  if (r.overwritesNvs) items.push(checkItem("warn", t("check.nvs")));
-  if (r.untouchedPartitions.length) items.push(checkItem("ok", t("check.files_kept")));
+  if (r.overwritesNvs) issues.push(checkItem("warn", t("check.nvs")));
+  if (r.untouchedPartitions.length) passed.push(checkItem("ok", t("check.files_kept")));
+
+  const blocking = issues.some((i) => i.classList.contains("bad"));
+  const verdict = h(
+    "div",
+    { class: `verdict ${blocking ? "bad" : fw.known ? "ok" : "warn"}` },
+    icon(blocking ? CircleX : fw.known ? CircleCheck : TriangleExclamationPoint),
+    h(
+      "div",
+      {},
+      h("strong", {}, t(blocking ? "check.failed" : fw.known ? "check.ok_title" : "check.unknown_title")),
+      h("span", {}, fw.known ? `${variantName(fw.known.variant)} · ${fw.known.release.label}` : fw.binaryName),
+    ),
+  );
   out.replaceChildren(
-    h("ul", { class: "checks" }, ...items),
-    ...children,
-    h("p", { class: "small muted" }, `${t("check.sha256")} `, h("span", { class: "mono" }, r.sha256)),
+    verdict,
+    ...(issues.length ? [h("ul", { class: "checks" }, ...issues)] : []),
+    ...extra,
+    h(
+      "details",
+      { class: "check-details" },
+      h("summary", {}, t("check.details", { count: String(passed.length) })),
+      h("ul", { class: "checks" }, ...passed),
+      h("p", { class: "small muted" }, `${t("check.sha256")} `, h("span", { class: "mono" }, r.sha256)),
+    ),
   );
 }
 
@@ -282,11 +348,9 @@ function renderDevice(): void {
   out.replaceChildren(
     h(
       "div",
-      { class: "kv" },
-      h("div", {}, h("span", {}, t("step4.chip")), d.description),
-      h("div", {}, h("span", {}, t("step4.flash")), d.flashSize ?? t("step4.unknown_size")),
-      h("div", {}, h("span", {}, t("step4.features")), d.features.join(", ")),
-      h("div", {}, h("span", {}, t("step4.mac")), d.mac),
+      { class: "device" },
+      icon(Cpu),
+      h("div", {}, h("strong", {}, d.description), h("span", { class: "small muted" }, `${t("step4.flash")} ${d.flashSize ?? t("step4.unknown_size")} · ${d.mac}`)),
     ),
   );
 }
@@ -295,15 +359,19 @@ function renderInstallState(): void {
   const blockers = installBlockers(state, catalog);
   const btn = $("install-btn") as HTMLButtonElement;
   btn.disabled = blockers.length > 0 || state.busy;
-  $("install-hint").hidden = blockers.length === 0;
+  $("install-hint").hidden = blockers.length === 0 || state.busy;
   ($("connect-btn") as HTMLButtonElement).disabled = state.busy || !detectSerialSupport().supported;
+}
+
+function docsUrl(anchor = ""): string {
+  return `./documentation/${getLang() === "fr" ? "fr/" : ""}${anchor ? `#${anchor}` : ""}`;
 }
 
 function showError(e: unknown): void {
   const msg = errorText(e);
   log(`ERROR: ${e instanceof Error ? e.message : String(e)}`);
   $("result").replaceChildren(
-    h("div", { class: "callout danger" }, h("strong", {}, t("error.title")), h("br"), msg, " ", h("a", { href: "#recovery" }, t("help.recovery.title"))),
+    h("div", { class: "callout danger" }, h("strong", {}, t("error.title")), h("br"), msg, " ", h("a", { href: docsUrl("troubleshooting") }, t("error.help"))),
   );
 }
 
@@ -419,7 +487,14 @@ async function install(): Promise<void> {
     hideProgress();
     await session.reset();
     $("result").replaceChildren(
-      h("div", { class: "callout ok" }, icon(CircleCheck), " ", t("progress.done", { md5 }), h("br"), t("progress.restart")),
+      h(
+        "div",
+        { class: "success" },
+        h("div", { class: "success-badge" }, icon(PartyPopper)),
+        h("h3", {}, t("progress.done_title")),
+        h("p", {}, t("progress.restart")),
+        h("p", { class: "small muted mono" }, t("progress.done", { md5 })),
+      ),
     );
     await disconnect();
   } catch (e) {
@@ -477,69 +552,34 @@ function initFileInput(): void {
   });
 }
 
-/* ---------------- info tables ---------------- */
-function renderInfo(): void {
-  const lastDetected = catalog.variants.map((v) => latestRelease(v)).filter(Boolean);
-  const lastValidated = catalog.variants.map((v) => latestValidatedRelease(v)).filter(Boolean);
-  const describe = (list: typeof lastDetected) => (list.length ? [...new Set(list.map((r) => formatDate(r!.buildDate)))].join(", ") : t("info.none"));
-  $("info-summary").replaceChildren(
-    h("div", {}, h("span", {}, t("info.latest_detected")), describe(lastDetected)),
-    h("div", {}, h("span", {}, t("info.latest_validated")), describe(lastValidated)),
-    h("div", {}, h("span", {}, t("info.last_check")), catalog.upstream.lastChecked ? formatDate(catalog.upstream.lastChecked) : t("info.never")),
-  );
-  const rows = catalog.variants.flatMap((v) =>
-    v.releases.map((r) =>
-      h(
-        "tr",
-        {},
-        h("td", {}, variantName(v)),
-        h("td", {}, r.label, h("br"), h("span", { class: "small muted" }, r.changelog)),
-        h("td", {}, formatDate(r.buildDate)),
-        h("td", {}, t(`status.${r.status}`)),
-        h("td", { class: "mono" }, r.binary.sha256),
-      ),
-    ),
-  );
-  $("history-table").replaceChildren(
-    h("thead", {}, h("tr", {}, ...["info.col_variant", "info.col_release", "info.col_date", "info.col_status", "info.col_sha"].map((k) => h("th", { scope: "col" }, t(k))))),
-    h("tbody", {}, ...rows),
-  );
-  $("compat-table").replaceChildren(
-    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, t("info.col_hardware")), ...catalog.variants.map((v) => h("th", { scope: "col" }, variantName(v))))),
-    h(
-      "tbody",
-      {},
-      ...catalog.hardware.map((hw) =>
-        h(
-          "tr",
-          {},
-          h("th", { scope: "row" }, hardwareName(hw.id)),
-          ...catalog.variants.map((v) => h("td", {}, hw.variants[v.id] ? t(`hwstatus.${hw.variants[v.id].status}`) : t("variant.not_offered", { hardware: hardwareName(hw.id) }))),
-        ),
-      ),
-    ),
-  );
+function renderLinks(): void {
+  for (const id of ["docs-link", "help-link"]) ($(id) as HTMLAnchorElement).href = docsUrl();
 }
 
 function renderAll(): void {
+  if (!canReach(step)) step = ([4, 3, 2, 1] as Step[]).find((s) => s < step && canReach(s)) ?? 1;
   renderSerialStatus();
+  renderStepper();
   renderHardware();
   renderVariants();
   renderDownloadHint();
   renderFileReport();
   renderDevice();
   renderInstallState();
-  renderInfo();
+  renderLinks();
 }
 
 function init(): void {
-  createIcons({ icons: { ExternalLink, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Info, Power, ChevronDown } });
+  createIcons({ icons: { BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, LifeBuoy } });
+  $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
   $("connect-btn").addEventListener("click", () => void connect());
   $("disconnect-btn").addEventListener("click", () => void disconnect());
   $("install-btn").addEventListener("click", () => void install());
   $("backup-btn").addEventListener("click", () => void backup());
+  $("back-btn").addEventListener("click", () => goTo((step > 1 ? step - 1 : 1) as Step));
+  $("to-step-4").addEventListener("click", () => goTo(4));
   window.addEventListener("beforeunload", (e) => {
     if (state.busy) e.preventDefault();
   });

@@ -12,7 +12,7 @@
 > [!NOTE]
 > Unofficial tool, work in progress. The firmware belongs to H. J. Berndt and is **not** distributed here: you download it from his website and the flasher opens it locally.
 
-<p align="center"><img src="docs/assets/overview.png" width="760" alt="Flasher overview: choose your radio, then the firmware variant" /></p>
+<p align="center"><img src="docs/assets/hero-en.webp" width="760" alt="The flasher: pick your radio, your firmware, drop the file, install" /></p>
 
 ## How it works
 
@@ -20,7 +20,7 @@
 |:---:|:---:|:---:|:---:|
 | V1, V3, V4 or other | Without Bluetooth (recommended) or With Bluetooth (experimental) | Drop the ZIP from Berndt's site, checked in your browser | ESP32-S3 check, explicit confirmation, write at 0x0, MD5 verification |
 
-<p align="center"><img src="docs/assets/file-check.png" width="760" alt="Checks run on the archive before installing" /></p>
+<p align="center"><img src="docs/assets/flasher-3-en.webp" width="640" alt="The file is checked in your browser before anything is written" /></p>
 
 ## Firmware variants
 
@@ -32,7 +32,7 @@
 | Bluetooth LE remote control | — | ✓ |
 | ATS Mini V4 | offered | **not offered** |
 
-Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTATION.md#variants-and-hardware-compatibility).
+Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTATION.md).
 
 ## Safety first
 
@@ -40,7 +40,11 @@ Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTAT
 - SHA-256 of every file compared with a reviewed catalogue.
 - Write verified with MD5 read back from the chip.
 - Full erase only on request, with a second confirmation.
-- Installing **resets the radio's settings** (they are inside the image). [Back up first](docs/DOCUMENTATION.md#backup-and-restore-cachyos--arch-linux-fish).
+- Installing **resets the radio's settings** (they are inside the image). [Back up first](docs/DOCUMENTATION.md).
+
+## Documentation
+
+The complete guide (install, backup and restore, compatibility, troubleshooting, privacy) is published with the flasher at `/documentation/` in US English and `/documentation/fr/` in French, dark mode by default. Its source is [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) and [docs/DOCUMENTATION.fr.md](docs/DOCUMENTATION.fr.md), rendered by `npm run docs`.
 
 ## Develop locally
 

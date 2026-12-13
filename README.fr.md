@@ -12,7 +12,7 @@
 > [!NOTE]
 > Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt et n'est **pas** distribué ici : vous le téléchargez sur son site et le flasheur l'ouvre localement.
 
-<p align="center"><img src="docs/assets/overview.png" width="760" alt="Vue d'ensemble du flasheur" /></p>
+<p align="center"><img src="docs/assets/hero-fr.webp" width="760" alt="Le flasheur : choisissez votre radio, votre firmware, déposez le fichier, installez" /></p>
 
 ## Fonctionnement
 
@@ -20,7 +20,7 @@
 |:---:|:---:|:---:|:---:|
 | V1, V3, V4 ou autre | Sans Bluetooth (recommandée) ou Avec Bluetooth (expérimentale) | Déposez le ZIP du site de Berndt, vérifié dans le navigateur | Contrôle ESP32-S3, confirmation explicite, écriture à 0x0, vérification MD5 |
 
-<p align="center"><img src="docs/assets/file-check.png" width="760" alt="Vérifications de l'archive avant installation" /></p>
+<p align="center"><img src="docs/assets/flasher-3-fr.webp" width="640" alt="Le fichier est vérifié dans le navigateur avant toute écriture" /></p>
 
 ## Variantes
 
@@ -32,7 +32,7 @@
 | Contrôle Bluetooth LE | — | ✓ |
 | ATS Mini V4 | proposée | **non proposée** |
 
-Berndt a testé les deux versions uniquement sur V1 et V3. Voir la [compatibilité](docs/DOCUMENTATION.fr.md#variantes-et-compatibilité-matérielle).
+Berndt a testé les deux versions uniquement sur V1 et V3. Voir la [compatibilité](docs/DOCUMENTATION.fr.md).
 
 ## La sécurité d'abord
 
@@ -40,7 +40,11 @@ Berndt a testé les deux versions uniquement sur V1 et V3. Voir la [compatibilit
 - SHA-256 de chaque fichier comparé à un catalogue vérifié.
 - Écriture vérifiée par MD5 relu sur la puce.
 - Effacement complet seulement sur demande, avec une seconde confirmation.
-- L'installation **réinitialise les réglages** de la radio (ils sont dans l'image). [Sauvegardez d'abord](docs/DOCUMENTATION.fr.md#sauvegarde-et-restauration-cachyos--arch-linux-fish).
+- L'installation **réinitialise les réglages** de la radio (ils sont dans l'image). [Sauvegardez d'abord](docs/DOCUMENTATION.fr.md).
+
+## Documentation
+
+Le guide complet (installation, sauvegarde et restauration, compatibilité, dépannage, confidentialité) est publié avec le flasheur sur `/documentation/fr/` en français et `/documentation/` en anglais américain, en mode sombre par défaut. Sa source est [docs/DOCUMENTATION.fr.md](docs/DOCUMENTATION.fr.md) et [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md), mise en page par `npm run docs`.
 
 ## Développement local
 

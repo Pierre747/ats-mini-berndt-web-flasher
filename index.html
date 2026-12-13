@@ -12,18 +12,19 @@
   </head>
   <body>
     <a class="skip" href="#main" data-i18n="header.skip">Skip to content</a>
+    <div class="aurora" aria-hidden="true"></div>
 
     <header class="topbar">
       <a class="brand" href="./">
-        <img src="./logo.svg" alt="" width="36" height="36" />
-        <span>ATS Mini <b>Berndt</b> Web Flasher</span>
+        <img src="./logo.svg" alt="" width="34" height="34" />
+        <span>ATS Mini <b>Berndt</b> Flasher</span>
       </a>
       <nav class="topnav" aria-label="Main">
-        <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html" rel="noopener external" target="_blank">
-          <i data-lucide="external-link" aria-hidden="true"></i><span data-i18n="header.berndt">Berndt's website</span>
+        <a id="docs-link" href="./documentation/">
+          <i data-lucide="book-open" aria-hidden="true"></i><span data-i18n="header.docs">Documentation</span>
         </a>
-        <a href="https://github.com/Pierre747/ats-mini-berndt-web-flasher" rel="noopener" target="_blank">
-          <i data-lucide="code-xml" aria-hidden="true"></i><span data-i18n="header.github">GitHub</span>
+        <a href="https://github.com/Pierre747/ats-mini-berndt-web-flasher" rel="noopener" target="_blank" data-i18n-attr="aria-label:header.github;title:header.github">
+          <i data-lucide="code-xml" aria-hidden="true"></i>
         </a>
         <label class="lang">
           <i data-lucide="languages" aria-hidden="true"></i>
@@ -38,120 +39,106 @@
 
     <main id="main">
       <section class="hero">
-        <h1 data-i18n="hero.title"></h1>
-        <p class="lead" data-i18n="hero.lead"></p>
-        <p class="muted small" data-i18n="hero.unofficial"></p>
-        <div id="serial-status" class="pill" role="status"></div>
-        <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>
+        <div id="hero-art" class="hero-art"></div>
+        <div class="hero-text">
+          <h1 data-i18n="hero.title"></h1>
+          <p class="lead" data-i18n="hero.lead"></p>
+          <div class="hero-meta">
+            <span id="serial-status" class="pill" role="status"></span>
+            <span class="pill subtle"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="hero.local"></span></span>
+          </div>
+          <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>
+        </div>
       </section>
 
-      <section class="step" aria-labelledby="s1">
-        <h2 id="s1"><span class="num">1</span><span data-i18n="step1.title"></span></h2>
-        <p class="muted" data-i18n="step1.lead"></p>
-        <div id="hardware-list" class="chips" role="radiogroup" aria-labelledby="s1"></div>
-        <p id="hardware-note" class="small muted"></p>
+      <ol id="stepper" class="stepper" aria-label="Steps"></ol>
+
+      <section id="panel-1" class="panel" data-step="1" aria-labelledby="s1">
+        <h2 id="s1" tabindex="-1" data-i18n="step1.title"></h2>
+        <div id="hardware-list" class="tiles" role="radiogroup" aria-labelledby="s1"></div>
+        <p id="hardware-note" class="hint"></p>
       </section>
 
-      <section class="step" aria-labelledby="s2">
-        <h2 id="s2"><span class="num">2</span><span data-i18n="step2.title"></span></h2>
+      <section id="panel-2" class="panel" data-step="2" aria-labelledby="s2" hidden>
+        <h2 id="s2" tabindex="-1" data-i18n="step2.title"></h2>
         <div id="variant-cards" class="cards"></div>
       </section>
 
-      <section class="step" aria-labelledby="s3">
-        <h2 id="s3"><span class="num">3</span><span data-i18n="step3.title"></span></h2>
-        <p class="muted" data-i18n="step3.lead"></p>
-        <p><a id="download-link" class="link" rel="noopener external" target="_blank"><i data-lucide="download" aria-hidden="true"></i><span data-i18n="step3.download"></span></a></p>
-        <p id="expected-file" class="small muted"></p>
+      <section id="panel-3" class="panel" data-step="3" aria-labelledby="s3" hidden>
+        <h2 id="s3" tabindex="-1" data-i18n="step3.title"></h2>
+        <a id="download-link" class="btn ghost download" rel="noopener external" target="_blank"><i data-lucide="download" aria-hidden="true"></i><span data-i18n="step3.download"></span></a>
         <label id="dropzone" class="dropzone" tabindex="0">
-          <i data-lucide="file-archive" aria-hidden="true"></i>
-          <span data-i18n="step3.drop"></span>
+          <span class="drop-icon"><i data-lucide="file-archive" aria-hidden="true"></i></span>
+          <span class="drop-title" data-i18n="step3.drop"></span>
+          <span id="expected-file" class="drop-sub"></span>
           <input id="file-input" type="file" accept=".zip,.bin,application/zip,application/octet-stream" />
         </label>
         <div id="file-report" aria-live="polite"></div>
+        <div class="row end">
+          <button id="to-step-4" class="btn primary" type="button" disabled><span data-i18n="nav.next"></span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+        </div>
       </section>
 
-      <section class="step" aria-labelledby="s4">
-        <h2 id="s4"><span class="num">4</span><span data-i18n="step4.title"></span></h2>
-        <p class="muted" data-i18n="step4.lead"></p>
-        <p class="callout warn power-on"><i data-lucide="power" aria-hidden="true"></i> <span data-i18n="step4.power_on"></span></p>
-        <div class="row">
-          <button id="connect-btn" class="btn" type="button"><i data-lucide="usb" aria-hidden="true"></i><span data-i18n="step4.connect"></span></button>
+      <section id="panel-4" class="panel" data-step="4" aria-labelledby="s4" hidden>
+        <h2 id="s4" tabindex="-1" data-i18n="step4.title"></h2>
+        <ol class="ritual">
+          <li><span class="ritual-icon"><i data-lucide="cable" aria-hidden="true"></i></span><span data-i18n="step4.plug"></span></li>
+          <li class="power-on"><span class="ritual-icon"><i data-lucide="power" aria-hidden="true"></i></span><span data-i18n="step4.power_on"></span></li>
+          <li><span class="ritual-icon"><i data-lucide="usb" aria-hidden="true"></i></span><span data-i18n="step4.pick_port"></span></li>
+        </ol>
+        <div class="row center">
+          <button id="connect-btn" class="btn big" type="button"><i data-lucide="usb" aria-hidden="true"></i><span data-i18n="step4.connect"></span></button>
           <button id="disconnect-btn" class="btn ghost" type="button" hidden><i data-lucide="unplug" aria-hidden="true"></i><span data-i18n="step4.disconnect"></span></button>
         </div>
         <div id="device-info" aria-live="polite"></div>
 
-        <details class="advanced">
-          <summary data-i18n="step4.advanced"></summary>
-          <label class="check danger">
-            <input id="clean-install" type="checkbox" />
-            <span data-i18n="step4.clean"></span>
-          </label>
-          <p class="small muted" data-i18n="step4.clean_help"></p>
-          <hr />
-          <h3 data-i18n="backup.title"></h3>
-          <p class="small muted" data-i18n="backup.lead"></p>
-          <button id="backup-btn" class="btn ghost" type="button" disabled><i data-lucide="hard-drive-download" aria-hidden="true"></i><span data-i18n="backup.start"></span></button>
-        </details>
-
-        <div class="row">
-          <button id="install-btn" class="btn primary" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
-          <span id="install-hint" class="small muted" data-i18n="step4.not_ready"></span>
+        <div class="row center">
+          <button id="install-btn" class="btn primary big" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
         </div>
+        <p id="install-hint" class="hint center" data-i18n="step4.not_ready"></p>
 
         <div id="progress" class="progress-wrap" hidden>
           <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
           <p id="progress-text" role="status" aria-live="polite"></p>
         </div>
         <div id="result" aria-live="assertive"></div>
-        <details class="log">
-          <summary data-i18n="progress.log"></summary>
-          <pre id="log"></pre>
+
+        <details class="advanced">
+          <summary><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span data-i18n="step4.advanced"></span></summary>
+          <label class="check danger">
+            <input id="clean-install" type="checkbox" />
+            <span data-i18n="step4.clean"></span>
+          </label>
+          <hr />
+          <p class="small muted" data-i18n="backup.lead"></p>
+          <button id="backup-btn" class="btn ghost" type="button" disabled><i data-lucide="hard-drive-download" aria-hidden="true"></i><span data-i18n="backup.start"></span></button>
+          <hr />
+          <details class="log">
+            <summary data-i18n="progress.log"></summary>
+            <pre id="log"></pre>
+          </details>
         </details>
       </section>
 
-      <section class="info" aria-labelledby="info-title">
-        <details id="info-details" class="collapsible">
-          <summary>
-            <h2 id="info-title"><i data-lucide="info" aria-hidden="true"></i><span data-i18n="info.title"></span></h2>
-            <i class="chevron" data-lucide="chevron-down" aria-hidden="true"></i>
-          </summary>
-          <div id="info-summary" class="kv"></div>
-          <h3 data-i18n="info.history"></h3>
-          <div class="table-wrap"><table id="history-table"></table></div>
-          <h3 data-i18n="info.compat"></h3>
-          <div class="table-wrap"><table id="compat-table"></table></div>
-        </details>
-      </section>
-
-      <section class="help" aria-labelledby="help-title">
-        <h2 id="help-title" data-i18n="help.title"></h2>
-        <details><summary data-i18n="help.usb.title"></summary><p data-i18n="help.usb.body"></p></details>
-        <details><summary data-i18n="help.browser.title"></summary><p data-i18n="help.browser.body"></p></details>
-        <details>
-          <summary data-i18n="help.linux.title"></summary>
-          <p data-i18n="help.linux.body"></p>
-          <pre><code>ls -l /dev/ttyACM*
-sudo usermod -aG uucp $USER
-# log out and back in, then check:
-groups | string match -r uucp</code></pre>
-        </details>
-        <details id="recovery"><summary data-i18n="help.recovery.title"></summary><p data-i18n="help.recovery.body"></p></details>
-      </section>
+      <nav class="panel-nav" aria-label="Step navigation">
+        <button id="back-btn" class="btn ghost" type="button" hidden><i data-lucide="arrow-left" aria-hidden="true"></i><span data-i18n="nav.back"></span></button>
+        <a id="help-link" class="help-link" href="./documentation/"><i data-lucide="life-buoy" aria-hidden="true"></i><span data-i18n="nav.help"></span></a>
+      </nav>
     </main>
 
     <footer class="footer">
-      <p data-i18n="footer.credit"></p>
-      <p class="small muted"><span data-i18n="footer.licence"></span> <span data-i18n="footer.affiliation"></span></p>
+      <p class="small muted"><span data-i18n="footer.credit"></span> <a id="berndt-link" href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html" rel="noopener external" target="_blank" data-i18n="header.berndt"></a></p>
+      <p class="small muted" data-i18n="footer.affiliation"></p>
       <p class="signature" data-i18n="footer.signature"></p>
     </footer>
 
     <dialog id="confirm-dialog" aria-labelledby="confirm-title">
       <form method="dialog">
+        <div class="dialog-icon"><i data-lucide="zap" aria-hidden="true"></i></div>
         <h2 id="confirm-title" data-i18n="confirm.title"></h2>
         <p id="confirm-summary" class="mono"></p>
-        <p id="confirm-target"></p>
+        <p id="confirm-target" class="small muted"></p>
         <p class="callout warn" data-i18n="confirm.settings"></p>
-        <p class="small muted" data-i18n="confirm.backup"></p>
         <label class="check"><input id="ack-settings" type="checkbox" /><span data-i18n="confirm.ack_settings"></span></label>
         <div id="confirm-clean" hidden>
           <p class="callout danger" data-i18n="confirm.clean_warning"></p>

@@ -4,7 +4,12 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 
 ## [Unreleased]
 
+### Changed
+- Redesigned flasher: a four-step wizard (radio, firmware, file, install) with original animated illustrations and very little text. Every safety gate is kept.
+- Interface language follows the browser on first visit (French, German, otherwise US English); a manual choice always wins.
+
 ### Added
+- Documentation site generated from Markdown (`npm run docs`, markdown-it 15.0.3): `/documentation/` (US English) and `/documentation/fr/` (French), dark mode, sidebar contents, "I want to…" tiles, admonitions, copy buttons, release and compatibility tables generated from the catalogue.
 - Local prototype: Vite + TypeScript static site, esptool-js 0.7.1.
 - In-browser ZIP extraction with size, entry-count and path checks.
 - ESP32-S3 merged-image analysis: bootloader, partition table (MD5), application, checksums and SHA-256 digests.

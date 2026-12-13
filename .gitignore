@@ -25,3 +25,6 @@ __pycache__/
 .idea/
 .vscode/
 *.swp
+
+# Generated documentation pages (npm run docs)
+public/documentation/
