@@ -72,6 +72,8 @@ Cliquez sur l'image de votre radio. Le flasheur passe tout seul à l'étape suiv
 
 ![Étape 2 : choisir la variante](assets/flasher-2-fr.webp)
 
+La version **sans Bluetooth**, recommandée par l'auteur, est **présélectionnée** sur toutes les radios : cliquez sur **Continuer**. Sur V1 et V3 vous pouvez choisir à la place la version Bluetooth expérimentale.
+
 Chaque carte montre la dernière version connue, sa date de compilation, ses fonctions et son niveau de confiance sur **votre** radio :
 
 - **Validé avec ce flasheur** : installé et vérifié sur du vrai matériel par les mainteneurs.
@@ -84,9 +86,13 @@ Une carte grisée avec un cadenas n'est **pas proposée** pour la radio choisie.
 
 ![Étape 3 : déposer le fichier](assets/flasher-3-fr.webp)
 
-1. Cliquez sur **Le télécharger sur le site de Berndt**. La page de l'auteur s'ouvre sur sa section de téléchargement.
-2. Téléchargez l'archive de votre variante (`targetTinySA.zip` sans Bluetooth, `targetBLEtest.zip` avec Bluetooth).
-3. Déposez le ZIP sur le flasheur, ou cliquez sur la zone de dépôt pour le choisir. Vous pouvez aussi déposer le `.bin` contenu dans le ZIP.
+1. Cliquez sur le grand bouton **Télécharger**. Il pointe directement vers le fichier de l'auteur pour la variante choisie (`targetTinySA.zip` sans Bluetooth, sur le site de Berndt ; `targetBLEtest.zip` avec Bluetooth, via le lien Dropbox de l'auteur). Le flasheur n'héberge ni ne relaie le fichier.
+2. Déposez le ZIP téléchargé sur le flasheur, ou cliquez sur la zone de dépôt pour le choisir. Vous pouvez aussi déposer le `.bin` contenu dans le ZIP.
+
+Si vous préférez, **ou ouvrir la page de téléchargement de l'auteur** vous amène à la section de téléchargement de la page de Berndt.
+
+> [!TIP]
+> Le site de Berndt est en HTTP simple. Chrome et Edge peuvent dire que le téléchargement « n'est pas sécurisé » : ouvrez la liste des téléchargements et choisissez **Conserver**. Le flasheur vérifie de toute façon le SHA-256 du fichier avant toute écriture.
 
 Le fichier est ouvert **dans votre navigateur**, jamais envoyé. Le flasheur lance alors toutes les vérifications décrites dans [Les vérifications expliquées](#file-checks) et affiche un verdict :
 
@@ -367,6 +373,7 @@ Fermez tout terminal série (Arduino IDE, CoolTerm, `screen`, `minicom`, un autr
 |---|---|
 | Web Serial n'est pas disponible dans ce navigateur | Utilisez Chrome, Edge, Chromium ou Opera sur ordinateur ([détails](#browsers)). |
 | Web Serial nécessite une page sécurisée | Ouvrez le flasheur en `https://`. |
+| Chrome dit que le téléchargement n'est pas sécurisé | Le site de l'auteur est en HTTP. Choisissez **Conserver** dans la liste des téléchargements ; le fichier est ensuite vérifié par SHA-256. |
 | Aucun port série n'a été sélectionné | Cliquez à nouveau sur Connecter et choisissez le port. Si la liste est vide, voir « La radio n'a pas répondu ». |
 | Le port série n'a pas pu être ouvert | Un autre programme utilise le port : fermez les terminaux série, l'Arduino IDE ou un autre onglet. Sous Linux, vérifiez les [droits](#linux-permissions). |
 | La radio n'a pas répondu | La radio est-elle **allumée** ? Le câble est-il un câble de **données** ? Essayez un autre port USB. Si cela échoue encore, forcez le mode téléchargement ([Récupération](#recovery)). |
@@ -434,7 +441,7 @@ Une tâche planifiée vérifiera la page de l'auteur pour détecter les nouvelle
 Non. C'est un outil indépendant. Les questions sur le firmware vont à l'auteur ; celles sur le flasheur vont sur [le GitHub du projet](https://github.com/Pierre747/ats-mini-berndt-web-flasher).
 
 **Pourquoi dois-je télécharger le firmware moi-même ?**
-L'auteur n'a pas donné l'autorisation de redistribuer ses fichiers, ce projet ne les héberge donc pas.
+L'auteur n'a pas donné l'autorisation de redistribuer ses fichiers, ce projet ne les héberge donc pas. Le bouton Télécharger pointe vers le fichier de l'auteur, et vous le déposez dans le flasheur. Si l'auteur est d'accord un jour, le flasheur est prêt à récupérer lui-même une copie vérifiée.
 
 **Puis-je revenir au firmware d'origine ?**
 Oui, avec votre [sauvegarde](#restore). Sans sauvegarde, il vous faut le fichier d'origine fourni par le fabricant.

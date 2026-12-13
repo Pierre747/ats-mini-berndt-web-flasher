@@ -6,6 +6,8 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 
 ### Changed
 - Redesigned flasher: a four-step wizard (radio, firmware, file, install) with original animated illustrations and very little text. Every safety gate is kept.
+- Step 3 has a one-click Download button to the author's own file for the chosen variant (no hosting, no proxy); the build without Bluetooth is preselected on every radio.
+- Hosted mode (`distribution: "hosted"` + `hostedPath`) ready for when the author allows redistribution: same-origin fetch, size and SHA-256 must match the catalogue. Off for now.
 - Interface language follows the browser on first visit (French, German, otherwise US English); a manual choice always wins.
 
 ### Added

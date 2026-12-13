@@ -5,6 +5,7 @@ import {
   isVariantAllowed,
   latestRelease,
   latestValidatedRelease,
+  releaseToOffer,
   validateCatalog,
   variantsForHardware,
   type Catalog,
@@ -60,4 +61,28 @@ describe("catalog.json (single source of truth)", () => {
     g.hardware[0].variants["ghost"] = { status: "validated", source: "" };
     expect(validateCatalog(g).join()).toMatch(/unknown variant/);
   });
+
+  it("offers the latest validated release for download, and only the author's official URLs", () => {
+    const [noble, ble] = catalog.variants;
+    expect(releaseToOffer(noble)?.status).toBe("validated");
+    expect(releaseToOffer(ble)?.id).toBe(latestRelease(ble)?.id);
+    expect(releaseToOffer(noble)?.archive.url).toBe("http://www.hjberndt.de/dvb/targetTinySA.zip");
+    expect(releaseToOffer(ble)?.archive.url).toMatch(/^https:\/\/www\.dropbox\.com\/.+dl=1$/);
+    expect(catalog.distribution).toBe("user-supplied");
+  });
+
+  it("guards the hosted mode: safe relative paths only, and every release needs one", () => {
+    const c = clone();
+    c.distribution = "hosted";
+    expect(validateCatalog(c).filter((e) => e.includes("hostedPath")).length).toBe(2);
+    for (const bad of ["../secret.zip", "/etc/x.zip", "https://evil.example/x.zip", "a/../../b.zip", "x.bin"]) {
+      const d = clone();
+      d.variants[0].releases[0].archive.hostedPath = bad;
+      expect(validateCatalog(d), bad).toContain(`no-ble/${d.variants[0].releases[0].id}: unsafe hostedPath`);
+    }
+    const ok = clone();
+    ok.variants[0].releases[0].archive.hostedPath = "2026-11-19/targetTinySA.zip";
+    expect(validateCatalog(ok)).toEqual([]);
+  });
 });
+

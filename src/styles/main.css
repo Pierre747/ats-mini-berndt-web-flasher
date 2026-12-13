@@ -216,7 +216,11 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .card .btn { margin-top: auto; }
 
 /* Step 3: file */
-.btn.download { display: flex; width: fit-content; margin: 0 auto 16px; }
+.get-fw { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.get-fw .hint { margin: 2px 0 0; max-width: 52ch; font-size: 0.82rem; }
+.page-link { font-size: 0.85rem; color: var(--muted); }
+.then-drop { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 14px 0 10px; color: var(--muted); font-size: 0.9rem; }
+.then-drop svg.lucide { animation: bob 2s ease-in-out infinite; color: var(--accent); }
 .dropzone {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
   padding: 36px 20px; border: 2px dashed var(--border); border-radius: 20px; cursor: pointer; color: var(--muted);

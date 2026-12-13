@@ -1,6 +1,7 @@
 import "./styles/main.css";
 import {
   createIcons,
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
@@ -31,10 +32,10 @@ import {
   Usb,
   Zap,
 } from "lucide";
-import { catalog, latestRelease, variantsForHardware, type Variant } from "./firmware/catalog";
+import { catalog, latestRelease, releaseToOffer, variantsForHardware, type Variant } from "./firmware/catalog";
 import { ArchiveError } from "./firmware/archive";
 import { ImageError, sha256Hex } from "./firmware/image";
-import { installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
+import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
 import { FlashError, FlasherSession, type ProgressEvent } from "./flasher/session";
 import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
@@ -168,7 +169,8 @@ function renderHardware(): void {
         state.hardwareId = hw.id;
         const offered = variantsForHardware(catalog, hw.id);
         if (state.variantId && !offered.some((v) => v.id === state.variantId)) state.variantId = null;
-        if (!state.variantId && offered.length === 1) state.variantId = offered[0].id;
+        // Default everywhere: the author's recommended build (without Bluetooth). BLE stays an opt-in choice on V1/V3.
+        if (!state.variantId) state.variantId = (offered.find((v) => v.channel === "recommended") ?? offered[0])?.id ?? null;
         goTo(2);
       });
       return b;
@@ -212,7 +214,8 @@ function renderVariants(): void {
       const btn = h(
         "button",
         { class: `btn${selected ? " primary" : ""}`, type: "button", disabled: !offered || !state.hardwareId, "aria-pressed": String(selected) },
-        state.hardwareId ? t(selected ? "variant.selected" : "variant.select") : t("variant.choose_radio_first"),
+        state.hardwareId ? t(selected ? "nav.next" : "variant.select") : t("variant.choose_radio_first"),
+        selected && state.hardwareId ? icon(ArrowRight) : null,
       );
       btn.addEventListener("click", () => {
         state.variantId = v.id;
@@ -231,9 +234,40 @@ function selectedVariant(): Variant | undefined {
 
 function renderDownloadHint(): void {
   const v = selectedVariant() ?? catalog.variants[0];
+  const rel = releaseToOffer(v);
+  const hosted = catalog.distribution === "hosted" && Boolean(rel?.archive.hostedPath);
   const link = $("download-link") as HTMLAnchorElement;
-  link.href = `${catalog.upstream.pageUrl}#${v.upstreamAnchor}`;
+  link.hidden = hosted || !rel;
+  $("fetch-btn").hidden = !hosted;
+  if (rel) {
+    // The author's official file: a plain link, opened by the browser itself (no fetch, no proxy).
+    link.href = rel.archive.url;
+    $("download-label").textContent = t("step3.download", { archive: rel.archive.name });
+    $("download-meta").textContent = `${variantName(v)} · ${rel.label} · ${formatBytes(rel.archive.size)}`;
+  }
+  $("download-hint").textContent = !hosted && rel?.archive.url.startsWith("http:") ? t("step3.http_hint") : "";
+  ($("page-link") as HTMLAnchorElement).href = `${catalog.upstream.pageUrl}#${v.upstreamAnchor}`;
   $("expected-file").textContent = t("step3.expected", { archive: v.archiveName, binary: v.binaryName });
+}
+
+/** Architecture A only (author's permission): fetch our own verified copy, then run the usual checks. */
+async function fetchHosted(): Promise<void> {
+  const v = selectedVariant();
+  const rel = v && releaseToOffer(v);
+  if (!rel) return;
+  const btn = $("fetch-btn") as HTMLButtonElement;
+  btn.disabled = true;
+  $("file-report").replaceChildren(h("p", { class: "muted" }, icon(LoaderCircle), " ", t("step3.fetching")));
+  try {
+    const bytes = await fetchHostedArchive(catalog, rel);
+    await handleFile(new File([bytes as BlobPart], rel.archive.name, { type: "application/zip" }));
+  } catch (e) {
+    fileError = e instanceof HostedFetchError ? t(`hosted.${e.code}`) : errorText(e);
+    state.firmware = null;
+    renderAll();
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function errorText(e: unknown): string {
@@ -570,7 +604,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, LifeBuoy } });
+  createIcons({ icons: { BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
@@ -580,6 +614,7 @@ function init(): void {
   $("backup-btn").addEventListener("click", () => void backup());
   $("back-btn").addEventListener("click", () => goTo((step > 1 ? step - 1 : 1) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
+  $("fetch-btn").addEventListener("click", () => void fetchHosted());
   window.addEventListener("beforeunload", (e) => {
     if (state.busy) e.preventDefault();
   });

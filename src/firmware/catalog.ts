@@ -22,7 +22,12 @@ export interface Release {
   detectedAt: string;
   validatedAt: string | null;
   status: ReleaseStatus;
-  archive: FileRef & { url: string };
+  /**
+   * url: the author's official download link (shown to the user, never fetched by the page).
+   * hostedPath: only with the author's permission (distribution "hosted"): path of our own copy,
+   * relative to the site's firmware/ folder, fetched same-origin and checked against sha256/size.
+   */
+  archive: FileRef & { url: string; hostedPath?: string };
   binary: FileRef;
   changelog: string;
 }
@@ -63,6 +68,9 @@ const SHA256_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Returns a list of problems; an empty list means the catalogue is consistent. */
+/** A plain relative path inside firmware/: no scheme, no "..", no leading slash. */
+const HOSTED_PATH_RE = /^(?!.*\.\.)[A-Za-z0-9_-][A-Za-z0-9_./-]*\.zip$/;
+
 export function validateCatalog(c: Catalog): string[] {
   const errors: string[] = [];
   if (c.schemaVersion !== 1) errors.push("schemaVersion must be 1");
@@ -86,6 +94,9 @@ export function validateCatalog(c: Catalog): string[] {
         if (!SHA256_RE.test(f.sha256)) errors.push(`${where}: bad sha256 for ${f.name}`);
         if (!(f.size > 0)) errors.push(`${where}: bad size for ${f.name}`);
       }
+      if (!/^https?:\/\//.test(r.archive.url)) errors.push(`${where}: archive url must be http(s)`);
+      if (r.archive.hostedPath !== undefined && !HOSTED_PATH_RE.test(r.archive.hostedPath)) errors.push(`${where}: unsafe hostedPath`);
+      if (c.distribution === "hosted" && !r.archive.hostedPath) errors.push(`${where}: hosted distribution needs hostedPath`);
       const other = hashes.get(r.binary.sha256);
       if (other) errors.push(`${where}: binary hash already used by ${other}`);
       hashes.set(r.binary.sha256, where);
@@ -108,6 +119,11 @@ export function latestRelease(v: Variant): Release | undefined {
 
 export function latestValidatedRelease(v: Variant): Release | undefined {
   return [...v.releases].filter((r) => r.status === "validated").sort((a, b) => b.buildDate.localeCompare(a.buildDate))[0];
+}
+
+/** The release to offer for download: the latest validated one, else the latest detected one. */
+export function releaseToOffer(v: Variant): Release | undefined {
+  return latestValidatedRelease(v) ?? latestRelease(v);
 }
 
 export interface KnownBinary {

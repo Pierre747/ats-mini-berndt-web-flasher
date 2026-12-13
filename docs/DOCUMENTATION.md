@@ -72,6 +72,8 @@ Click the picture of your radio. The flasher goes to the next step on its own. Y
 
 ![Step 2: choose the firmware variant](assets/flasher-2-en.webp)
 
+The build **without Bluetooth**, recommended by the author, is **preselected** on every radio: click **Continue**. On V1 and V3 you can choose the experimental Bluetooth build instead.
+
 Each card shows the latest known release, its build date, its features and how well it is known on **your** radio:
 
 - **Validated with this flasher**: installed and checked on real hardware by the maintainers.
@@ -84,9 +86,13 @@ A greyed card with a lock is **not offered** for the radio you chose. The full r
 
 ![Step 3: drop the firmware file](assets/flasher-3-en.webp)
 
-1. Click **Download it from Berndt's website**. The author's page opens on its download section.
-2. Download the archive for your variant (`targetTinySA.zip` without Bluetooth, `targetBLEtest.zip` with Bluetooth).
-3. Drop the ZIP on the flasher, or click the drop zone to choose it. You can also drop the `.bin` from inside the ZIP.
+1. Click the big **Download** button. It points straight to the author's own file for the variant you chose (`targetTinySA.zip` without Bluetooth, from Berndt's site; `targetBLEtest.zip` with Bluetooth, from the author's Dropbox link). The flasher does not host or relay the file.
+2. Drop the downloaded ZIP on the flasher, or click the drop zone to choose it. You can also drop the `.bin` from inside the ZIP.
+
+If you prefer, **or open the author's download page** takes you to the download section of Berndt's page.
+
+> [!TIP]
+> Berndt's website uses plain HTTP. Chrome and Edge may say the download "can't be downloaded securely" or is "insecure": open the downloads list and choose **Keep**. The flasher checks the SHA-256 of the file anyway before anything is written.
 
 The file is opened **in your browser**, never uploaded. The flasher then runs every check listed in [File checks explained](#file-checks) and shows a verdict:
 
@@ -367,6 +373,7 @@ Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another b
 |---|---|
 | Web Serial is not available in this browser | Use desktop Chrome, Edge, Chromium or Opera ([details](#browsers)). |
 | Web Serial needs a secure page | Open the flasher over `https://`. |
+| Chrome says the download is insecure | The author's site uses HTTP. Choose **Keep** in the downloads list; the file is verified by SHA-256 afterwards. |
 | No serial port was selected | Click Connect again and choose the port in the list. If the list is empty, see "The radio did not answer". |
 | The serial port could not be opened | Another program is using the port: close serial terminals, the Arduino IDE or another tab. On Linux check [permissions](#linux-permissions). |
 | The radio did not answer | Is the radio **switched ON**? Is the cable a **data** cable? Try another USB port. If it still fails, force download mode ([Recovery](#recovery)). |
@@ -434,7 +441,7 @@ A scheduled job will check the author's page for new releases. It never removes 
 No. It is an independent tool. Questions about the firmware itself go to the author; questions about the flasher go to [the project's GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher).
 
 **Why do I have to download the firmware myself?**
-The author has not given permission to redistribute his files, so this project does not host them.
+The author has not given permission to redistribute his files, so this project does not host them. The Download button links to the author's own file, and you drop it into the flasher. If the author agrees one day, the flasher is ready to fetch a verified copy by itself.
 
 **Can I go back to the stock firmware?**
 Yes, with your [backup](#restore). Without a backup, you need the stock firmware file from its maker.

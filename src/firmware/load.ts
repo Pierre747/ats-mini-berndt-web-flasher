@@ -3,7 +3,7 @@
  */
 import { extractFirmwareBinary, isZip } from "./archive";
 import { analyseMergedImage, sha256Hex, type MergedImageReport } from "./image";
-import { allBinaryNames, findArchiveByHash, findBinaryByHash, isVariantAllowed, type Catalog, type KnownBinary } from "./catalog";
+import { allBinaryNames, findArchiveByHash, findBinaryByHash, isVariantAllowed, type Catalog, type KnownBinary, type Release } from "./catalog";
 
 export interface LoadedFirmware {
   sourceName: string;
@@ -33,6 +33,31 @@ export async function loadFirmwareFile(bytes: Uint8Array, sourceName: string, ca
   const report = await analyseMergedImage(data);
   const known = findBinaryByHash(catalog, report.sha256);
   return { sourceName, fromArchive, archiveSha256, binaryName, data, notes, report, known };
+}
+
+export class HostedFetchError extends Error {
+  constructor(public readonly code: "not_hosted" | "http_error" | "size_mismatch" | "hash_mismatch") {
+    super(code);
+  }
+}
+
+/**
+ * Architecture A (only once the author allows redistribution): fetch our own same-origin copy of the
+ * archive and accept it only if its size and SHA-256 match the catalogue exactly. Off while
+ * catalog.distribution is "user-supplied". The author's server is never fetched (no CORS bypass, no proxy).
+ */
+export async function fetchHostedArchive(
+  catalog: Catalog,
+  release: Release,
+  fetchImpl: (url: string) => Promise<Pick<Response, "ok" | "arrayBuffer">> = (u) => fetch(u, { credentials: "omit", cache: "no-cache" }),
+): Promise<Uint8Array> {
+  if (catalog.distribution !== "hosted" || !release.archive.hostedPath) throw new HostedFetchError("not_hosted");
+  const res = await fetchImpl(`./firmware/${release.archive.hostedPath}`);
+  if (!res.ok) throw new HostedFetchError("http_error");
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length !== release.archive.size) throw new HostedFetchError("size_mismatch");
+  if ((await sha256Hex(bytes)) !== release.archive.sha256) throw new HostedFetchError("hash_mismatch");
+  return bytes;
 }
 
 export type InstallBlocker =

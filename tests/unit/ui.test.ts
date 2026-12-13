@@ -61,11 +61,23 @@ describe("user interface", () => {
     expect(noble.textContent).toMatch(/Validated with this flasher/);
   });
 
-  it("offers the BLE build on a V3", () => {
+  it("offers the BLE build on a V3 as an option, but preselects the build without Bluetooth", () => {
+    q<HTMLButtonElement>("#back-btn").click();
     chip("ATS Mini V3").click();
+    expect(cards()[0].classList.contains("selected")).toBe(true);
+    expect(cards()[1].classList.contains("selected")).toBe(false);
     expect(cards()[1].querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
+    cards()[1].querySelector<HTMLButtonElement>("button")!.click();
+    expect(q<HTMLAnchorElement>("#download-link").href).toMatch(/^https:\/\/www\.dropbox\.com\/.+targetBLEtest\.zip/);
+    expect(q("#download-hint").textContent).toBe("");
+    q<HTMLButtonElement>("#back-btn").click();
     cards()[0].querySelector<HTMLButtonElement>("button")!.click();
     expect(q("#panel-3").hidden).toBe(false);
+    // one click to the author's own file for the chosen variant; nothing is fetched by the page
+    expect(q<HTMLAnchorElement>("#download-link").href).toBe("http://www.hjberndt.de/dvb/targetTinySA.zip");
+    expect(q("#download-label").textContent).toBe("Download targetTinySA.zip");
+    expect(q("#download-hint").textContent).toMatch(/Keep/);
+    expect(q("#fetch-btn").hidden).toBe(true);
   });
 
   it("checks a dropped archive and reports an unknown binary without enabling install", async () => {
