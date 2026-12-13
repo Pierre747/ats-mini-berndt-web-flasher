@@ -416,7 +416,7 @@ async function install(): Promise<void> {
   try {
     log(`Installing ${state.firmware.binaryName} at 0x0 (clean install: ${clean})`);
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
-    setProgress(t("progress.done", { md5 }), 100);
+    hideProgress();
     await session.reset();
     $("result").replaceChildren(
       h("div", { class: "callout ok" }, icon(CircleCheck), " ", t("progress.done", { md5 }), h("br"), t("progress.restart")),
