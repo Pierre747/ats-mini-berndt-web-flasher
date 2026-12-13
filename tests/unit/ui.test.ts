@@ -65,6 +65,13 @@ describe("user interface", () => {
     expect(q<HTMLButtonElement>("#install-btn").disabled).toBe(true);
   });
 
+  it("keeps Firmware information collapsed by default and opens it on demand", () => {
+    const d = q<HTMLDetailsElement>("#info-details");
+    expect(d.open).toBe(false);
+    expect(d.querySelector("summary")!.textContent).toMatch(/Firmware information/);
+    expect(q("#history-table").querySelectorAll("tbody tr").length).toBe(2);
+  });
+
   it("switches language and theme", () => {
     const sel = q<HTMLSelectElement>("#lang-select");
     sel.value = "fr";

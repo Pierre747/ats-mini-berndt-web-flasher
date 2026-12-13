@@ -10,6 +10,7 @@ import {
   FileArchive,
   HardDriveDownload,
   Info,
+  ChevronDown,
   Languages,
   LoaderCircle,
   Radio,
@@ -532,7 +533,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { ExternalLink, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Info, Power } });
+  createIcons({ icons: { ExternalLink, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Info, Power, ChevronDown } });
   initTheme();
   initFileInput();
   $("connect-btn").addEventListener("click", () => void connect());

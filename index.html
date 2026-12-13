@@ -110,12 +110,17 @@
       </section>
 
       <section class="info" aria-labelledby="info-title">
-        <h2 id="info-title" data-i18n="info.title"></h2>
-        <div id="info-summary" class="kv"></div>
-        <h3 data-i18n="info.history"></h3>
-        <div class="table-wrap"><table id="history-table"></table></div>
-        <h3 data-i18n="info.compat"></h3>
-        <div class="table-wrap"><table id="compat-table"></table></div>
+        <details id="info-details" class="collapsible">
+          <summary>
+            <h2 id="info-title"><i data-lucide="info" aria-hidden="true"></i><span data-i18n="info.title"></span></h2>
+            <i class="chevron" data-lucide="chevron-down" aria-hidden="true"></i>
+          </summary>
+          <div id="info-summary" class="kv"></div>
+          <h3 data-i18n="info.history"></h3>
+          <div class="table-wrap"><table id="history-table"></table></div>
+          <h3 data-i18n="info.compat"></h3>
+          <div class="table-wrap"><table id="compat-table"></table></div>
+        </details>
       </section>
 
       <section class="help" aria-labelledby="help-title">
