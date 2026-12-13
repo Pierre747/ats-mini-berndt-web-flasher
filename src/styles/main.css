@@ -222,3 +222,4 @@ dialog h2 { margin-top: 0; }
   .brand span { display: none; }
   .step, .info, .help { padding: 18px; }
 }
+.power-on { display: flex; gap: 8px; align-items: flex-start; }

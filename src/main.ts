@@ -18,6 +18,7 @@ import {
   Unplug,
   Usb,
   Zap,
+  Power,
 } from "lucide";
 import { catalog, latestRelease, latestValidatedRelease, variantsForHardware, type Variant } from "./firmware/catalog";
 import { ArchiveError } from "./firmware/archive";
@@ -531,7 +532,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { ExternalLink, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Info } });
+  createIcons({ icons: { ExternalLink, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Info, Power } });
   initTheme();
   initFileInput();
   $("connect-btn").addEventListener("click", () => void connect());

@@ -7,21 +7,17 @@
   "header.github": "GitHub",
   "header.language": "Langue",
   "header.theme": "Basculer entre thème clair et sombre",
-
   "hero.title": "Installez le firmware de Berndt pour ATS Mini depuis votre navigateur",
   "hero.lead": "Choisissez votre radio, chargez l'archive du firmware téléchargée sur le site de l'auteur, puis installez-la en USB. Chaque fichier est vérifié avant toute écriture.",
   "hero.unofficial": "Outil non officiel. Le firmware est l'œuvre de H. J. Berndt et n'est pas distribué par ce projet.",
-
   "serial.ok": "Web Serial disponible",
   "serial.no_web_serial": "Web Serial n'est pas disponible dans ce navigateur",
   "serial.insecure_context": "Web Serial exige une page sécurisée (HTTPS ou localhost)",
   "serial.help": "Utilisez une version de bureau récente de Google Chrome, Chromium, Microsoft Edge ou Opera. Firefox et Safari ne prennent pas en charge Web Serial.",
-
   "step1.title": "Choisissez votre radio",
   "step1.lead": "La connexion USB ne permet pas de savoir quelle révision d'ATS Mini vous possédez : indiquez-la vous-même. Elle détermine les variantes proposées.",
   "step1.other": "Autre ou inconnue",
   "step1.other_note": "Seule la variante sans Bluetooth est proposée, et elle n'a pas été vérifiée sur votre matériel.",
-
   "step2.title": "Choisissez la variante du firmware",
   "variant.no-ble.name": "Sans Bluetooth",
   "variant.ble.name": "Avec Bluetooth",
@@ -41,7 +37,6 @@
   "variant.ble_v4_reason": "L'auteur a développé et testé la version Bluetooth uniquement sur V1 et V3. Elle n'est pas proposée pour l'ATS Mini V4.",
   "variant.ble_warning": "Version expérimentale : très peu de RAM libre et instabilité possible, consommation plus élevée quand le BLE est actif, pas d'I2S (ni SSTV ni WeFAX), et l'auteur pourrait cesser de la maintenir.",
   "variant.choose_radio_first": "Choisissez d'abord votre radio.",
-
   "feature.cw": "Décodeur CW (Morse)",
   "feature.rtty": "Décodeur RTTY",
   "feature.sstv_i2s": "Décodeur SSTV (nécessite la modification micro I2S)",
@@ -58,7 +53,6 @@
   "limitation.low_ram": "Très peu de RAM libre, instabilité possible",
   "limitation.higher_power": "Consommation plus élevée quand le BLE est actif",
   "limitation.may_be_discontinued": "L'auteur pourrait cesser de maintenir cette version",
-
   "status.detected": "Détectée",
   "status.pending_validation": "En attente de validation",
   "status.validated": "Validée",
@@ -66,7 +60,6 @@
   "hwstatus.user-reported": "Fonctionne selon un utilisateur, pas encore validée",
   "hwstatus.validated": "Validée avec ce flasheur",
   "hwstatus.untested": "Non testée",
-
   "step3.title": "Chargez le fichier du firmware",
   "step3.lead": "Téléchargez l'archive sur le site de l'auteur, puis déposez-la ici. Le ZIP est ouvert dans votre navigateur : rien n'est envoyé nulle part.",
   "step3.download": "Ouvrir la section de téléchargement du site de Berndt",
@@ -88,9 +81,9 @@
   "check.nvs": "L'installation réinitialisera les réglages et mémoires enregistrés de la radio (l'image recouvre la zone NVS).",
   "check.files_kept": "Les fichiers du lecteur USB de la radio (partition FAT) sont hors de l'image et sont normalement conservés par une installation standard.",
   "check.sha256": "SHA-256",
-
   "step4.title": "Connectez et installez",
   "step4.lead": "Branchez la radio avec un câble USB de données, allumez-la, puis cliquez sur Connecter et choisissez son port série.",
+  "step4.power_on": "Important : allumez la radio après avoir branché le câble USB. Une radio éteinte n'apparaît pas comme port série et ne peut pas être détectée.",
   "step4.connect": "Connecter",
   "step4.disconnect": "Déconnecter",
   "step4.device": "Appareil connecté",
@@ -104,7 +97,6 @@
   "step4.clean_help": "Désactivée par défaut. Supprime tous les réglages ET tous les fichiers du lecteur USB de la radio (listes de stations, fichier EiBi, fichiers de réglages). À utiliser seulement si le firmware se comporte bizarrement après une installation normale.",
   "step4.install": "Installer le firmware",
   "step4.not_ready": "Terminez les étapes ci-dessus pour activer l'installation.",
-
   "confirm.title": "Confirmer l'installation",
   "confirm.summary": "{variant} · {release} · {size}",
   "confirm.target": "Cible : {chip}, flash de {flash}, écriture à 0x0.",
@@ -115,7 +107,6 @@
   "confirm.ack_clean": "Je comprends que tous les fichiers de la radio seront supprimés",
   "confirm.cancel": "Annuler",
   "confirm.go": "Installer maintenant",
-
   "progress.connecting": "Connexion au bootloader…",
   "progress.erasing": "Effacement de toute la flash…",
   "progress.writing": "Écriture du firmware… {pct} %",
@@ -124,10 +115,9 @@
   "progress.done": "Firmware écrit et vérifié (MD5 {md5}).",
   "progress.restart": "Éteignez puis rallumez la radio. Si l'écran reste noir, voir Récupération ci-dessous.",
   "progress.log": "Journal technique",
-
   "error.title": "Installation interrompue",
   "error.port_open_failed": "Le port série n'a pas pu être ouvert. Fermez tout autre programme qui l'utilise (terminal série, Arduino IDE, autre onglet) et réessayez.",
-  "error.no_sync": "La radio ne répond pas. Vérifiez que le câble transmet les données, allumez la radio et réessayez. En cas d'échec, passez l'ESP32-S3 en mode téléchargement (voir Récupération).",
+  "error.no_sync": "La radio ne répond pas. Vérifiez d'abord qu'elle est bien allumée (une radio éteinte ne peut pas être détectée) et que le câble transmet les données, puis réessayez. En cas d'échec, passez l'ESP32-S3 en mode téléchargement (voir Récupération).",
   "error.not_esp32s3": "L'appareil connecté n'est pas un ESP32-S3. Installation bloquée.",
   "error.flash_size_unknown": "La taille de la flash n'a pas pu être détectée. Installation bloquée.",
   "error.flash_too_small": "La mémoire flash est trop petite pour cette image. Installation bloquée.",
@@ -157,12 +147,10 @@
   "image.app_invalid": "L'application de cette image est endommagée.",
   "image.app_too_large": "L'image dépasse la taille de sa partition d'application.",
   "image.image_exceeds_flash_size": "La table de partitions ne tient pas dans la taille de flash déclarée.",
-
   "backup.title": "Sauvegarde intégrale de la flash (expérimentale)",
   "backup.lead": "Lit toute la flash de la radio connectée et l'enregistre sur votre ordinateur. Rien n'est envoyé en ligne. Cette sauvegarde Web n'a pas encore été validée sur du matériel ; pour l'instant, préférez la procédure esptool en ligne de commande de la documentation.",
   "backup.start": "Lire et enregistrer toute la flash",
   "backup.done": "Sauvegarde enregistrée : {name} ({size}, SHA-256 {sha})",
-
   "info.title": "Informations sur le firmware",
   "info.latest_detected": "Dernière version détectée",
   "info.latest_validated": "Dernière version validée",
@@ -178,17 +166,15 @@
   "info.compat": "Compatibilité matérielle connue",
   "info.col_hardware": "Matériel",
   "info.changelog": "Modifications",
-
   "help.title": "Aide",
   "help.usb.title": "Connexion USB",
-  "help.usb.body": "Utilisez un câble USB-C qui transmet les données, pas un câble de charge seule. L'ATS Mini utilise l'USB intégré de l'ESP32-S3 (identifiant USB 303a:1001) : aucun pilote n'est nécessaire. Fermez les terminaux série avant de vous connecter.",
+  "help.usb.body": "Branchez la radio, puis allumez-la : une radio éteinte n'est pas détectée. Utilisez un câble USB-C qui transmet les données, pas un câble de charge seule. L'ATS Mini utilise l'USB intégré de l'ESP32-S3 (identifiant USB 303a:1001) : aucun pilote n'est nécessaire. Fermez les terminaux série avant de vous connecter.",
   "help.browser.title": "Navigateurs compatibles",
   "help.browser.body": "Web Serial fonctionne dans Chrome, Chromium, Edge et Opera sur ordinateur (version 89 ou plus récente). Il ne fonctionne pas dans Firefox, Safari ni sur iOS.",
   "help.linux.title": "Permissions série sous Linux (Arch Linux, CachyOS)",
   "help.linux.body": "La radio apparaît comme /dev/ttyACM0. Sur les systèmes basés sur Arch, ce périphérique appartient au groupe uucp. Ajoutez votre utilisateur à ce groupe, puis déconnectez-vous et reconnectez-vous. N'utilisez pas chmod 666 ni de règle udev ouverte à tous.",
   "help.recovery.title": "Récupération",
   "help.recovery.body": "Si la radio ne démarre plus après une installation interrompue, elle peut normalement encore être reprogrammée, car la ROM de démarrage de l'ESP32-S3 ne peut pas être écrasée. Si votre appareil possède des boutons BOOT et RESET (il faut ouvrir le boîtier), maintenez BOOT en appuyant sur RESET ou en branchant l'USB pour forcer le mode téléchargement, puis réinstallez ou restaurez votre sauvegarde. Certains appareils n'ont pas de boutons : voir la documentation.",
-
   "footer.credit": "Firmware de H. J. Berndt, tous droits réservés par l'auteur. Ce projet fournit uniquement l'installateur et la surveillance des mises à jour.",
   "footer.licence": "Code du flasheur sous licence MIT. La licence MIT ne s'applique pas au firmware.",
   "footer.affiliation": "Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks.",

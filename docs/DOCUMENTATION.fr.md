@@ -21,7 +21,7 @@
 3. **Étape 2** : choisissez la variante. Sur un **ATS Mini V4, seule la variante sans Bluetooth est proposée**.
 4. **Étape 3** : téléchargez l'archive sur le [site de Berndt](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html#download), puis déposez-la dans le flasheur. Elle est ouverte localement, rien n'est envoyé.
 5. Le flasheur vérifie l'archive (chemins, taille), le binaire (bootloader, table de partitions, application, sommes de contrôle, SHA-256) et compare son SHA-256 au catalogue.
-6. **Étape 4** : branchez la radio allumée, cliquez sur **Connecter** et choisissez le port. Le flasheur vérifie qu'il s'agit d'un **ESP32-S3** avec au moins **4 Mo** de flash.
+6. **Étape 4** : branchez la radio puis **allumez-la** (une radio éteinte n'est pas détectée), cliquez sur **Connecter** et choisissez le port. Le flasheur vérifie qu'il s'agit d'un **ESP32-S3** avec au moins **4 Mo** de flash.
 7. Cliquez sur **Installer le firmware**, cochez la confirmation, puis **Installer maintenant**.
 8. L'écriture se fait **uniquement à 0x0**, puis le contenu écrit est **vérifié par MD5**.
 9. Éteignez puis rallumez la radio.
