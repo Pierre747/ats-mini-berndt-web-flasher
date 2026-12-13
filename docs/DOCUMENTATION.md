@@ -161,6 +161,8 @@ The page must be served over HTTPS (or `localhost`).
 
 Berndt states he never had a V4 and cannot say anything about it. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
 
+See the [hardware test log](hardware-tests.md) for real results (first entry: ATS Mini V4, ESP32-S3 rev v0.2, 16 MB flash, 8 MB PSRAM).
+
 **I2S mod** (SSTV/WeFAX): INMP441 microphone on GPIO 12/13/14, 3.3 V and GND, described by the author on V1. Unshielded lines can disturb reception while an I2S decoder is active.
 
 ### Image layout (verified)

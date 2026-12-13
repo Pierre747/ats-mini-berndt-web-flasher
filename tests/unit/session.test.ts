@@ -109,9 +109,20 @@ describe("FlasherSession", () => {
     expect(err.code).toBe("disconnected");
   });
 
-  it("reads the whole detected flash for a backup", async () => {
+  it("reads the whole detected flash for a backup and checks it against the chip's MD5", async () => {
     const { session } = await setup({ flashSize: "4MB" });
     const data = await session.backup();
     expect(data.length).toBe(4 * 1048576);
+  });
+
+  it("rejects a backup whose content differs from the flash", async () => {
+    const { session, loader } = await setup({ flashSize: "4MB" });
+    const read = loader.readFlash.bind(loader);
+    loader.readFlash = async (a, n) => {
+      const d = await read(a, n);
+      d[5] ^= 1;
+      return d;
+    };
+    await expect(session.backup()).rejects.toMatchObject({ code: "verify_failed" });
   });
 });

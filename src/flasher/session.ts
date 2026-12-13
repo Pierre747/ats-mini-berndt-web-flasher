@@ -216,6 +216,15 @@ export class FlasherSession {
     try {
       const data = await this.loader.readFlash(0, size, (_p, progress, total) => onProgress?.({ phase: "reading", done: progress, total }));
       if (data.length !== size) throw new FlashError("unknown", `Read ${data.length} bytes, expected ${size}`);
+      this.checkAlive();
+      // Independent check: the chip computes the MD5 of the same range, which must match what was received.
+      onProgress?.({ phase: "verifying", done: 0, total: 1 });
+      const flashMd5 = await this.loader.flashMd5sum(0, size);
+      onProgress?.({ phase: "verifying", done: 1, total: 1 });
+      const fileMd5 = md5Hex(data);
+      if (flashMd5 !== fileMd5) {
+        throw new FlashError("verify_failed", `Backup MD5 ${fileMd5} does not match flash MD5 ${flashMd5}`);
+      }
       return data;
     } catch (e) {
       if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);

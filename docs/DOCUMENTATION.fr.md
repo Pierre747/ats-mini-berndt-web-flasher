@@ -168,6 +168,8 @@ La page doit être servie en HTTPS (ou `localhost`).
 
 Berndt indique n'avoir jamais eu de V4 et ne rien pouvoir affirmer à son sujet. La détection d'un ESP32-S3 ne garantit pas la compatibilité avec toutes les révisions matérielles.
 
+Voir le [journal des tests matériels](hardware-tests.md) pour les résultats réels (premier essai : ATS Mini V4, ESP32-S3 rév. v0.2, flash 16 Mo, PSRAM 8 Mo).
+
 **Modification I2S** (SSTV/WeFAX) : micro INMP441 relié aux GPIO 12/13/14, 3,3 V et GND, décrite par l'auteur sur V1. Les lignes non blindées peuvent perturber la réception quand un décodeur I2S est actif.
 
 ### Structure des images (vérifiée)
