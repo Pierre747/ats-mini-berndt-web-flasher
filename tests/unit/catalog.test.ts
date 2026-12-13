@@ -45,10 +45,10 @@ describe("catalog.json (single source of truth)", () => {
   });
   it("catches publication-policy violations", () => {
     const c = clone();
-    c.variants[0].releases[0].status = "validated";
+    c.variants[1].releases[0].status = "validated";
     expect(validateCatalog(c).join()).toMatch(/needs validatedAt/);
     const d = clone();
-    d.variants[0].releases[0].validatedAt = "2026-12-14";
+    d.variants[1].releases[0].validatedAt = "2026-12-14";
     expect(validateCatalog(d).join()).toMatch(/non-validated/);
     const e = clone();
     e.variants[1].flashAddress = 0x10000;
