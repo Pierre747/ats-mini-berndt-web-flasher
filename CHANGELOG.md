@@ -5,6 +5,7 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 ## [Unreleased]
 
 ### Changed
+- Docs: the "I want to…" card and the serial port section now cover Windows, macOS and Linux (find the port with a copy-paste command per system, Linux permissions, one program at a time), instead of Linux only.
 - "Flash another radio" now starts over from the very first step, as on a fresh visit: the port is released, the recommended build is preselected again, the file and options are cleared (reported by Pierre after a successful V4 install).
 - Connecting to a serial port with no radio behind it no longer freezes the page (reported by the author): the connection gives up after 25 seconds with a clear message (EN/FR/DE), the port is released, and Back works again. The port is also released after any failed connection.
 - Consistency pass after the public launch: Bluetooth limits (no I2S) repeated where users choose it (BLE setup, FAQ, README), "Nothing personal leaves your computer" (the install counter sends only the firmware hash), update-monitoring section marked as planned, credits and contributing rules explain the build-time fetch. Screenshots and README animation refreshed.

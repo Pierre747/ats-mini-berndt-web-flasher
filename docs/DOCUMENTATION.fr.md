@@ -18,7 +18,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - hard-drive | [Sauvegarder ma radio d'abord](#backup) | Une copie complète de la flash, depuis le navigateur ou avec esptool.
 - undo | [Revenir à mon ancien firmware](#restore) | Restaurer une sauvegarde faite sur cette radio.
 - radio | [Savoir quelle version choisir](#variants) | Avec ou sans Bluetooth, et ce qui est testé sur quelle radio.
-- terminal | [Régler les droits du port série sous Linux](#linux-permissions) | uucp, dialout, et ce qu'il ne faut pas faire.
+- terminal | [Faire fonctionner le port de la radio](#serial-port) | Windows, macOS ou Linux : trouver le port, l'ouvrir, régler l'accès.
 - usb | [Flasher depuis un téléphone Android](#android) | Sans ordinateur, avec deux applications.
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
@@ -521,12 +521,42 @@ La page doit être servie en **HTTPS** (ou `localhost` pendant le développement
 
 - **Windows 10/11** : aucun pilote nécessaire ; la radio apparaît comme port COM.
 - **macOS** : aucun pilote nécessaire ; le port est `/dev/cu.usbmodem…`.
-- **Linux** : aucun pilote nécessaire, mais votre utilisateur doit avoir le droit d'ouvrir le port (ci-dessous).
+- **Linux** : aucun pilote nécessaire, mais votre utilisateur doit avoir le droit d'ouvrir le port ([ci-dessous](#serial-port)).
 - **ChromeOS** : fonctionne dans Chrome.
 
-### Droits du port série sous Linux {#linux-permissions}
+### Le port série de la radio sous Windows, macOS et Linux {#serial-port}
 
-La radio apparaît comme `/dev/ttyACM0` (USB natif de l'ESP32-S3, identifiant `303a:1001`). Le groupe propriétaire dépend de la distribution :
+La radio utilise l'USB natif de l'ESP32-S3 (identifiant `303a:1001`). Aucun pilote n'est nécessaire, quel que soit le système. Dans la liste des ports de Chrome, elle s'appelle en général **USB JTAG/serial debug unit** ; débranchez la radio : l'entrée qui disparaît est la bonne.
+
+| Système | Nom du port | Accès |
+|---|---|---|
+| Windows 10/11 | `COM3`, `COM4`… | ouvert à tout utilisateur |
+| macOS | `/dev/cu.usbmodem…` | ouvert à l'utilisateur connecté |
+| Linux | `/dev/ttyACM0` | votre utilisateur doit être dans le groupe du port (ci-dessous) |
+
+Vérifiez que l'ordinateur voit la radio (branchée et allumée) :
+
+::: os
+```powershell windows
+# affiche le port COM de la radio (identifiant USB Espressif 303A)
+Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -like '*VID_303A*' } | Select-Object Name
+```
+```zsh macos
+ls /dev/cu.usbmodem*
+```
+```fish linux
+ls -l /dev/ttyACM*               # affiche aussi le groupe propriétaire
+```
+```bash linux
+ls -l /dev/ttyACM*               # affiche aussi le groupe propriétaire
+```
+:::
+
+Si rien ne s'affiche, c'est un problème de câble ou d'alimentation, pas d'accès : voir [Le port n'apparaît pas du tout](#no-port).
+
+#### Linux : les droits {#linux-permissions}
+
+Sous Linux, le groupe propriétaire du port dépend de la distribution :
 
 | Distribution | Groupe |
 |---|---|
@@ -541,14 +571,12 @@ Rien à faire sous Windows : tout utilisateur peut ouvrir le port COM de la radi
 Rien à faire sous macOS : le port /dev/cu.usbmodem… est accessible à l'utilisateur connecté.
 ```
 ```fish linux
-ls -l /dev/ttyACM*               # affiche le groupe propriétaire
 sudo usermod -aG uucp $USER      # Arch Linux, CachyOS, Manjaro
 sudo usermod -aG dialout $USER   # Debian, Ubuntu, Mint, Fedora
 # déconnectez-vous puis reconnectez-vous, puis vérifiez :
 groups | string match -r 'uucp|dialout'
 ```
 ```bash linux
-ls -l /dev/ttyACM*               # affiche le groupe propriétaire
 sudo usermod -aG uucp "$USER"    # Arch Linux, CachyOS, Manjaro
 sudo usermod -aG dialout "$USER" # Debian, Ubuntu, Mint, Fedora
 # déconnectez-vous puis reconnectez-vous, puis vérifiez :
@@ -559,7 +587,9 @@ groups | grep -E 'uucp|dialout'
 > [!WARNING]
 > N'utilisez **pas** `chmod 666` ni une règle udev avec `MODE="0666"` : tous les utilisateurs et tous les services de la machine pourraient ouvrir le port.
 
-Fermez tout terminal série (Arduino IDE, CoolTerm, `screen`, `minicom`, un autre onglet) avant de vous connecter : un seul programme peut utiliser le port à la fois.
+#### Tous les systèmes : un seul programme à la fois {#port-busy}
+
+Un seul programme peut utiliser le port à la fois, sous Windows (« Accès refusé »), macOS (« Resource busy ») comme Linux. Fermez tout terminal série (Arduino IDE, CoolTerm, PuTTY, `screen`, `minicom`, un autre onglet) avant de vous connecter.
 
 ## Dépannage {#troubleshooting}
 

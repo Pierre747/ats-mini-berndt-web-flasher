@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 const root = resolve(__dirname, "../..");
 const read = (p: string) => readFileSync(resolve(root, "public/documentation", p), "utf8");
-const ids = (html: string) => [...html.matchAll(/<h[23] id="([\w-]+)"/g)].map((m) => m[1]);
+const ids = (html: string) => [...html.matchAll(/<h[234] id="([\w-]+)"/g)].map((m) => m[1]);
 const hrefs = (html: string) => [...html.matchAll(/href="#([\w-]+)"/g)].map((m) => m[1]);
 
 let en = "";
@@ -24,7 +24,7 @@ describe("documentation pages", () => {
 
   it("use the same section anchors in both languages, so links from the flasher work in each", () => {
     expect(ids(fr)).toEqual(ids(en));
-    for (const a of ["install", "troubleshooting", "recovery", "backup", "restore", "variants", "ble-on-v4", "linux-permissions", "privacy", "releases"]) {
+    for (const a of ["install", "troubleshooting", "recovery", "backup", "restore", "variants", "ble-on-v4", "linux-permissions", "serial-port", "privacy", "releases"]) {
       expect(ids(en), a).toContain(a);
     }
   });

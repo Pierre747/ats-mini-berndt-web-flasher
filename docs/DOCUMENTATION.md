@@ -18,7 +18,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 - hard-drive | [Back up my radio first](#backup) | A full copy of the flash, from the browser or with esptool.
 - undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio.
 - radio | [Know which version to choose](#variants) | With or without Bluetooth, and what is tested on which radio.
-- terminal | [Fix serial port permissions on Linux](#linux-permissions) | uucp, dialout, and what not to do.
+- terminal | [Get the radio's port working](#serial-port) | Windows, macOS or Linux: find the port, open it, fix access.
 - usb | [Flash from an Android phone](#android) | Without a computer, with two apps.
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
 - shield | [Know what happens to my data](#privacy) | Nothing personal is uploaded. Ever.
@@ -521,12 +521,42 @@ The page must be served over **HTTPS** (or `localhost` during development).
 
 - **Windows 10/11**: no driver needed; the radio appears as a COM port.
 - **macOS**: no driver needed; the port is `/dev/cu.usbmodem…`.
-- **Linux**: no driver needed, but your user must be allowed to open the port (below).
+- **Linux**: no driver needed, but your user must be allowed to open the port ([below](#serial-port)).
 - **ChromeOS**: works in Chrome.
 
-### Serial port permissions on Linux {#linux-permissions}
+### The radio's serial port on Windows, macOS and Linux {#serial-port}
 
-The radio appears as `/dev/ttyACM0` (ESP32-S3 native USB, ID `303a:1001`). The group that owns it depends on your distribution:
+The radio uses the ESP32-S3's native USB (ID `303a:1001`). No driver is needed on any system. In Chrome's port list it is usually called **USB JTAG/serial debug unit**; unplug the radio and the entry that disappears is the right one.
+
+| System | Port name | Access |
+|---|---|---|
+| Windows 10/11 | `COM3`, `COM4`… | open to any user |
+| macOS | `/dev/cu.usbmodem…` | open to the logged-in user |
+| Linux | `/dev/ttyACM0` | your user must be in the port's group (below) |
+
+Check that the computer sees the radio (plugged in and switched on):
+
+::: os
+```powershell windows
+# lists the radio's COM port (Espressif USB ID 303A)
+Get-CimInstance Win32_PnPEntity | Where-Object { $_.PNPDeviceID -like '*VID_303A*' } | Select-Object Name
+```
+```zsh macos
+ls /dev/cu.usbmodem*
+```
+```fish linux
+ls -l /dev/ttyACM*               # also shows the owning group
+```
+```bash linux
+ls -l /dev/ttyACM*               # also shows the owning group
+```
+:::
+
+If nothing is listed, it is a cable or power issue, not an access issue: see [The port does not appear at all](#no-port).
+
+#### Linux: permissions {#linux-permissions}
+
+On Linux, the group that owns the port depends on your distribution:
 
 | Distribution | Group |
 |---|---|
@@ -541,14 +571,12 @@ Nothing to do on Windows: any user can open the radio's COM port.
 Nothing to do on macOS: the port /dev/cu.usbmodem… is open to the logged-in user.
 ```
 ```fish linux
-ls -l /dev/ttyACM*               # shows the owning group
 sudo usermod -aG uucp $USER      # Arch Linux, CachyOS, Manjaro
 sudo usermod -aG dialout $USER   # Debian, Ubuntu, Mint, Fedora
 # log out and back in, then check:
 groups | string match -r 'uucp|dialout'
 ```
 ```bash linux
-ls -l /dev/ttyACM*               # shows the owning group
 sudo usermod -aG uucp "$USER"    # Arch Linux, CachyOS, Manjaro
 sudo usermod -aG dialout "$USER" # Debian, Ubuntu, Mint, Fedora
 # log out and back in, then check:
@@ -559,7 +587,9 @@ groups | grep -E 'uucp|dialout'
 > [!WARNING]
 > Do **not** use `chmod 666` or a udev rule with `MODE="0666"`: that would let every user and every service on the machine open the port.
 
-Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another browser tab) before connecting: only one program can use the port at a time.
+#### Every system: one program at a time {#port-busy}
+
+Only one program can use the port at a time, on Windows ("Access denied"), macOS ("Resource busy") and Linux alike. Close any serial terminal (Arduino IDE, CoolTerm, PuTTY, `screen`, `minicom`, another browser tab) before connecting.
 
 ## Troubleshooting {#troubleshooting}
 
