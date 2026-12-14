@@ -617,7 +617,7 @@ Only one program can use the port at a time, on Windows ("Access denied"), macOS
 | SHA-256 is not in the catalogue | See [Unknown files](#unknown-file). |
 | Several .bin files were found | The archive is not the author's original ZIP. Drop the `.bin` itself, or download the ZIP again. |
 | The steps stay highlighted on "Switch the radio ON" | The radio is not connected yet. Switch it on, click **Connect** and pick its port; the highlight moves on once the chip answers. |
-| No install number under "Done!" | The counter could not be reached (offline, blocked by an extension). This does not affect the install, which was verified by MD5. |
+| No install number under "Done!" | The counter could not be reached (offline, blocked by an extension). The browser console (F12, Console tab) says why, on a line starting with "Install counter". This does not affect the install, which was verified by MD5. |
 
 ### The port does not appear at all {#no-port}
 

@@ -111,4 +111,14 @@ describe("install counter (browser)", () => {
     const weird = vi.fn(async () => new Response(JSON.stringify({ total: "lots" }), { status: 200 }));
     expect(await reportVerifiedInstall(NO_BLE_SHA, weird as unknown as typeof fetch)).toBeNull();
   });
+
+  it("tells the log why the counter is missing", async () => {
+    const reasons: string[] = [];
+    const onFail = (r: string) => reasons.push(r);
+    await reportVerifiedInstall(NO_BLE_SHA, vi.fn(async () => new Response("", { status: 404 })) as unknown as typeof fetch, 1000, onFail);
+    await reportVerifiedInstall(NO_BLE_SHA, vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))) as unknown as typeof fetch, 1000, onFail);
+    const never = vi.fn((_u: string, init: RequestInit) => new Promise<Response>((_, rej) => init.signal!.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")))));
+    await reportVerifiedInstall(NO_BLE_SHA, never as unknown as typeof fetch, 20, onFail);
+    expect(reasons).toEqual(["HTTP 404", "Failed to fetch", "no answer within 0 s"]);
+  });
 });

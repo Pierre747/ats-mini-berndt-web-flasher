@@ -617,7 +617,7 @@ Un seul programme peut utiliser le port à la fois, sous Windows (« Accès refu
 | SHA-256 absent du catalogue | Voir [Fichiers inconnus](#unknown-file). |
 | Plusieurs fichiers .bin trouvés | L'archive n'est pas le ZIP d'origine de l'auteur. Déposez directement le `.bin`, ou retéléchargez le ZIP. |
 | Les étapes restent sur « Allumez la radio » | La radio n'est pas encore connectée. Allumez-la, cliquez sur **Connecter** et choisissez son port ; la mise en avant passe à la suite dès que la puce répond. |
-| Pas de numéro d'installation sous « C'est fait ! » | Le compteur n'a pas pu être joint (hors ligne, bloqué par une extension). Cela ne change rien à l'installation, vérifiée par MD5. |
+| Pas de numéro d'installation sous « C'est fait ! » | Le compteur n'a pas pu être joint (hors ligne, bloqué par une extension). La console du navigateur (F12, onglet Console) en donne la raison, sur une ligne qui commence par « Install counter ». Cela ne change rien à l'installation, vérifiée par MD5. |
 
 ### Le port n'apparaît pas du tout {#no-port}
 

@@ -579,8 +579,12 @@ async function install(): Promise<void> {
     );
     renderRitual(); // hide the steps first, so the confetti starts from where the badge really is
     celebrate($("result").querySelector(".success-badge"));
-    void reportVerifiedInstall(imageSha).then((total) => {
+    void reportVerifiedInstall(imageSha, fetch, undefined, (reason) => {
+      log(`Install counter unavailable: ${reason}`);
+      console.warn(`Install counter unavailable: ${reason}`); // the log is hidden on the success screen
+    }).then((total) => {
       if (total === null) return;
+      log(`Install counter: ${total}`);
       counter.replaceChildren(icon(Sparkles), h("span", {}, t("done.count", { n: total.toLocaleString(getLang()) })));
       counter.hidden = false;
     });
