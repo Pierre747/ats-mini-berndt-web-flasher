@@ -25,3 +25,10 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# test/hosted branch only: the author's archives are served for a real-use test.
+[[headers]]
+  for = "/firmware/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow, noarchive"

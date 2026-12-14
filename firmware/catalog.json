@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "distribution": "user-supplied",
+  "distribution": "hosted",
   "upstream": {
     "author": "H. J. Berndt",
     "pageUrl": "http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html",
@@ -98,7 +98,8 @@
             "name": "targetTinySA.zip",
             "url": "http://www.hjberndt.de/dvb/targetTinySA.zip",
             "size": 426182,
-            "sha256": "c57871fe8e2e9eb9e3a796c0309ab8072a477c2d2401b0ee50eb7ee193b8093c"
+            "sha256": "c57871fe8e2e9eb9e3a796c0309ab8072a477c2d2401b0ee50eb7ee193b8093c",
+            "hostedPath": "2026-11-19/targetTinySA.zip"
           },
           "binary": {
             "name": "targetRemoteNoBLE.bin",
@@ -149,7 +150,8 @@
             "name": "targetBLEtest.zip",
             "url": "https://www.dropbox.com/scl/fi/9jzw44agnfcylkmpd4lkh/targetBLEtest.zip?rlkey=0lvboxi15v318c4qoag5wp7ob&dl=1",
             "size": 547776,
-            "sha256": "d1429195f493dd73a4dedc7da6eb7cb034bda023568e237b9c20d30a9b1446e4"
+            "sha256": "d1429195f493dd73a4dedc7da6eb7cb034bda023568e237b9c20d30a9b1446e4",
+            "hostedPath": "2026-11-19/targetBLEtest.zip"
           },
           "binary": {
             "name": "targetBLEtest.bin",
