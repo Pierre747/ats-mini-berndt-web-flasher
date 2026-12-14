@@ -4,7 +4,9 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Upstream firmware is NOT redistributed (no permission from the author yet)
+# Upstream firmware is never stored in Git. The author allows the deployed site to serve it (until revoked):
+# scripts/fetch-firmware.mjs downloads and verifies it into public/firmware/ at build time.
+public/firmware/
 firmware-local/
 *.bin
 *.zip

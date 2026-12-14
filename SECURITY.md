@@ -6,8 +6,8 @@ Please report security issues privately through GitHub's "Report a vulnerability
 
 ## Scope and design choices
 
-- The site is static: no server, no database, no tracking, no third-party scripts or CDNs. A strict Content-Security-Policy is injected at build time.
-- Firmware files chosen by the user are opened in the browser and never uploaded.
+- The site is static, except one small serverless function that keeps an anonymous count of verified installs (no personal data). No database of users, no tracking, no third-party scripts or CDNs. A strict Content-Security-Policy is injected at build time.
+- Firmware files chosen by the user are opened in the browser and never uploaded. The author's archives served by the site are downloaded at build time and deployed only if their size and SHA-256 match the catalogue.
 - Personal flash backups are created locally and must never be committed. `.gitignore` excludes `*.bin`, `*.zip`, `backups/` and `firmware-local/`.
 - Archives are processed defensively (size and entry limits, no path traversal, only the expected binary is decompressed).
 - Images are only written at 0x0 after structural checks and an explicit confirmation; the write is verified with MD5.

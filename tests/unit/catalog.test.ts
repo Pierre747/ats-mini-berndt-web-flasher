@@ -81,7 +81,7 @@ describe("catalog.json (single source of truth)", () => {
     expect(validateCatalog(ok)).toEqual([]);
   });
 
-  it("in hosted mode, every hosted archive exists in public/firmware/ with the catalogue size and SHA-256", async () => {
+  it("in hosted mode, every hosted archive present in public/firmware/ (fetched at build time, not in Git) matches the catalogue", async () => {
     const { readFileSync, existsSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const { createHash } = await import("node:crypto");
@@ -93,7 +93,8 @@ describe("catalog.json (single source of truth)", () => {
     for (const v of catalog.variants)
       for (const r of v.releases) {
         const p = resolve(__dirname, "../../public/firmware", r.archive.hostedPath!);
-        expect(existsSync(p), p).toBe(true);
+        expect(r.archive.url, r.id).toMatch(/^https?:\/\//);
+        if (!existsSync(p)) continue; // not fetched in this environment
         const bytes = readFileSync(p);
         expect(bytes.length).toBe(r.archive.size);
         expect(createHash("sha256").update(bytes).digest("hex")).toBe(r.archive.sha256);

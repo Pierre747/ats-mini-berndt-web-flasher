@@ -638,7 +638,7 @@ This flasher needs a computer. The author describes another way that works from 
 The flasher is a static web page written in TypeScript. It uses [esptool-js](https://github.com/espressif/esptool-js), Espressif's JavaScript port of esptool, to talk to the ESP32-S3 ROM bootloader over Web Serial, and [fflate](https://github.com/101arrowz/fflate) to open ZIP files in the browser.
 ::: if hosted
 
-On this site, a small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter. It is the only part that is not static.
+The author's archives are not stored in the project's Git repository: the site's build downloads them from his links and deploys them only if their size and SHA-256 match the catalogue. A small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter. It is the only part that is not static.
 ::: endif
 
 ### Image layout {#image-layout}

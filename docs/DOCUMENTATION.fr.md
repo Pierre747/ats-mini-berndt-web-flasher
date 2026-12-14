@@ -638,7 +638,7 @@ Ce flasheur demande un ordinateur. L'auteur décrit une autre méthode qui fonct
 Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial, et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
 ::: if hosted
 
-Sur ce site, une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations. C'est la seule partie qui n'est pas statique.
+Les archives de l'auteur ne sont pas stockées dans le dépôt Git du projet : la construction du site les télécharge depuis ses liens et ne les déploie que si leur taille et leur SHA-256 correspondent au catalogue. Une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations. C'est la seule partie qui n'est pas statique.
 ::: endif
 
 ### Organisation de l'image {#image-layout}

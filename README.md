@@ -10,7 +10,7 @@
 </p>
 
 > [!NOTE]
-> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt and is shared here **unmodified, with his permission** (December 2026, until revoked): the flasher fetches it for you and checks it before anything is written.
+> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt The flasher's website serves his files **unmodified, with his permission** (December 2026, until revoked) and checks them before anything is written. They are **not stored in this repository**: the site's build downloads them from the author's links and verifies their SHA-256.
 
 <p align="center"><img src="docs/assets/hero-en.webp" width="760" alt="The flasher: pick your firmware, it is fetched and checked, install" /></p>
 
@@ -55,10 +55,10 @@ npm test           # unit and interface tests
 npm run build      # static site in dist/
 ```
 
-Put archives you downloaded yourself in `firmware-local/` (ignored by Git) to run the optional real-file tests.
+`npm run build` also runs `npm run firmware`, which downloads the author's archives into `public/firmware/` (ignored by Git) and keeps them only if size and SHA-256 match `firmware/catalog.json`. On Netlify a mismatch stops the deploy; locally it is only reported. Put archives you downloaded yourself in `firmware-local/` (ignored by Git) to run the optional real-file tests.
 
 ## Credits
 
-Firmware © H. J. Berndt, all rights reserved. Flasher code under the [MIT licence](LICENSE), which does not cover the firmware. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
+Firmware © H. J. Berndt, all rights reserved, served by the flasher's site with his permission and never redistributed through this repository. Flasher code under the [MIT licence](LICENSE), which does not cover the firmware. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 
 <p align="center"><b>Made with passion by Sam &amp; Pierrot.</b></p>

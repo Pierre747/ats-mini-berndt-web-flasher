@@ -10,7 +10,7 @@
 </p>
 
 > [!NOTE]
-> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt et il est proposé ici **sans modification, avec son accord** (décembre 2026, révocable) : le flasheur le récupère pour vous et le vérifie avant toute écriture.
+> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt Le site du flasheur sert ses fichiers **sans modification, avec son accord** (décembre 2026, révocable) et les vérifie avant toute écriture. Ils ne sont **pas stockés dans ce dépôt** : la construction du site les télécharge depuis les liens de l'auteur et vérifie leur SHA-256.
 
 <p align="center"><img src="docs/assets/hero-fr.webp" width="760" alt="Le flasheur : choisissez votre firmware, il est récupéré et vérifié, installez" /></p>
 
@@ -55,10 +55,10 @@ npm test           # tests unitaires et d'interface
 npm run build      # site statique dans dist/
 ```
 
-Placez les archives téléchargées vous-même dans `firmware-local/` (ignoré par Git) pour lancer les tests optionnels sur les vrais fichiers.
+`npm run build` lance aussi `npm run firmware`, qui télécharge les archives de l'auteur dans `public/firmware/` (ignoré par Git) et ne les garde que si leur taille et leur SHA-256 correspondent à `firmware/catalog.json`. Sur Netlify, une différence bloque le déploiement ; en local, elle est seulement signalée. Placez les archives téléchargées vous-même dans `firmware-local/` (ignoré par Git) pour lancer les tests optionnels sur les vrais fichiers.
 
 ## Crédits
 
-Firmware © H. J. Berndt, tous droits réservés. Code du flasheur sous [licence MIT](LICENSE), qui ne couvre pas le firmware. Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks.
+Firmware © H. J. Berndt, tous droits réservés, servi par le site du flasheur avec son accord et jamais redistribué via ce dépôt. Code du flasheur sous [licence MIT](LICENSE), qui ne couvre pas le firmware. Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks.
 
 <p align="center"><b>Made with passion by Sam &amp; Pierrot.</b></p>
