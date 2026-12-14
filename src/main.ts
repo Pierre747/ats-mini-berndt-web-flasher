@@ -36,7 +36,8 @@ import { catalog, latestRelease, releaseToOffer, type Variant } from "./firmware
 import { ArchiveError } from "./firmware/archive";
 import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
-import { FlashError, FlasherSession, type ProgressEvent } from "./flasher/session";
+import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
+import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
 import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
@@ -441,9 +442,9 @@ function showError(e: unknown): void {
 
 async function connect(): Promise<void> {
   $("result").replaceChildren();
-  let port: SerialPort;
+  let port: RadioPort;
   try {
-    port = await navigator.serial.requestPort();
+    port = detectSerialSupport().link === "usb" ? await UsbCdcSerialPort.request() : await navigator.serial.requestPort();
   } catch {
     $("result").replaceChildren(h("p", { class: "callout warn" }, t("error.cancelled_port")));
     return;

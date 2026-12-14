@@ -115,6 +115,7 @@
   "serial.insecure_context": "Web Serial exige une page sécurisée (HTTPS ou localhost)",
   "serial.no_web_serial": "Web Serial n'est pas disponible dans ce navigateur",
   "serial.ok": "Web Serial disponible",
+  "serial.ok_usb": "USB disponible (Android, test)",
   "status.detected": "Détectée",
   "status.pending_validation": "En attente de validation",
   "status.validated": "Validée",

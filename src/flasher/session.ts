@@ -10,6 +10,10 @@
 import { ESPLoader, Transport, type IEspLoaderTerminal } from "esptool-js";
 import type { MergedImageReport } from "../firmware/image";
 import { md5Hex } from "../firmware/image";
+import { UsbCdcSerialPort } from "./webusb-cdc";
+
+/** A Web Serial port, or the radio's USB port driven over WebUSB (Android). */
+export type RadioPort = SerialPort | UsbCdcSerialPort;
 
 export const FLASH_BAUDRATE = 921600;
 export const ROM_BAUDRATE = 115200;
@@ -112,21 +116,29 @@ export class FlasherSession {
   private onSerialDisconnect = (ev: Event) => {
     if ((ev.target as SerialPort | null) === this.port) this.lost = true;
   };
+  private onUsbDisconnect = (ev: Event) => {
+    if (this.port instanceof UsbCdcSerialPort && (ev as USBConnectionEvent).device === this.port.device) this.lost = true;
+  };
 
   private constructor(
     private readonly loader: LoaderLike,
     private readonly transport: TransportLike,
-    private readonly port: SerialPort | null,
+    private readonly port: RadioPort | null,
     public readonly device: DeviceInfo,
   ) {
     if (typeof navigator !== "undefined" && navigator.serial) {
       navigator.serial.addEventListener("disconnect", this.onSerialDisconnect);
     }
+    if (typeof navigator !== "undefined" && navigator.usb) {
+      navigator.usb.addEventListener("disconnect", this.onUsbDisconnect);
+    }
   }
 
   /** Open the port chosen by the user, sync with the ROM bootloader, load the stub and identify the chip. */
-  static async connect(port: SerialPort, terminal?: IEspLoaderTerminal, timeoutMs = CONNECT_TIMEOUT_MS): Promise<FlasherSession> {
-    const transport = new Transport(port, false);
+  static async connect(port: RadioPort, terminal?: IEspLoaderTerminal, timeoutMs = CONNECT_TIMEOUT_MS): Promise<FlasherSession> {
+    // Transport is typed against Web Serial; the WebUSB adapter implements the same subset (open, close,
+    // readable, writable, setSignals, getInfo) plus an in-place setBaudRate.
+    const transport = new Transport(port as SerialPort, false);
     const loader = new ESPLoader({ transport, baudrate: FLASH_BAUDRATE, romBaudrate: ROM_BAUDRATE, terminal });
     return FlasherSession.connectWithTimeout(loader as unknown as LoaderLike, transport, port, timeoutMs);
   }
@@ -135,7 +147,7 @@ export class FlasherSession {
    * Identification with a hard time limit. On timeout or error the port is released (with its own short
    * limit, so a stuck port can never freeze the page) and a FlashError is thrown.
    */
-  static async connectWithTimeout(loader: LoaderLike, transport: TransportLike, port: SerialPort | null, timeoutMs: number): Promise<FlasherSession> {
+  static async connectWithTimeout(loader: LoaderLike, transport: TransportLike, port: RadioPort | null, timeoutMs: number): Promise<FlasherSession> {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const attempt = FlasherSession.fromLoader(loader, transport, port);
     attempt.catch(() => undefined); // may settle after the timeout; never leave it unhandled
@@ -153,7 +165,7 @@ export class FlasherSession {
   }
 
   /** Exposed for tests: build a session from an already constructed loader. */
-  static async fromLoader(loader: LoaderLike, transport: TransportLike, port: SerialPort | null): Promise<FlasherSession> {
+  static async fromLoader(loader: LoaderLike, transport: TransportLike, port: RadioPort | null): Promise<FlasherSession> {
     await loader.main("default_reset");
     const chip = loader.chip;
     const l = loader as never;
@@ -272,6 +284,9 @@ export class FlasherSession {
   async close(): Promise<void> {
     if (typeof navigator !== "undefined" && navigator.serial) {
       navigator.serial.removeEventListener("disconnect", this.onSerialDisconnect);
+    }
+    if (typeof navigator !== "undefined" && navigator.usb) {
+      navigator.usb.removeEventListener("disconnect", this.onUsbDisconnect);
     }
     await this.transport.disconnect().catch(() => undefined);
   }
