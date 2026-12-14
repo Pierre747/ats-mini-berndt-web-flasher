@@ -576,6 +576,7 @@ Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another b
 ::: endif
 | No serial port was selected | Click Connect again and choose the port in the list. If the list is empty, see "The radio did not answer". |
 | The serial port could not be opened | Another program is using the port: close serial terminals, the Arduino IDE or another tab. On Linux check [permissions](#linux-permissions). |
+| The radio did not answer within 25 seconds | Usually the **wrong port**: you picked a port with no radio behind it (Bluetooth, another device). The flasher gives up after 25 s, frees the port and Back works again. Click Connect and choose the radio's port (often “USB JTAG/serial debug unit”; unplug the radio to see which entry disappears). Then check it is switched ON with a data cable. |
 | The radio did not answer | Is the radio **switched ON**? Is the cable a **data** cable? Try another USB port. If it still fails, force download mode ([Recovery](#recovery)). |
 | The connected device is not an ESP32-S3 | You picked the wrong port, or this is not an ATS Mini. Installation is blocked on purpose. |
 | The flash size could not be detected | Installation is blocked for safety. Unplug, switch the radio off and on, and try again. |

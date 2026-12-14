@@ -5,6 +5,7 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 ## [Unreleased]
 
 ### Changed
+- Connecting to a serial port with no radio behind it no longer freezes the page (reported by the author): the connection gives up after 25 seconds with a clear message (EN/FR/DE), the port is released, and Back works again. The port is also released after any failed connection.
 - Consistency pass after the public launch: Bluetooth limits (no I2S) repeated where users choose it (BLE setup, FAQ, README), "Nothing personal leaves your computer" (the install counter sends only the firmware hash), update-monitoring section marked as planned, credits and contributing rules explain the build-time fetch. Screenshots and README animation refreshed.
 - Corrected after the author's remark: the Bluetooth build has no I2S, so it has **no audio spectrum** (on top of no SSTV/WeFAX). The audio spectrum of the build without Bluetooth needs the I2S microphone mod. Fixed in the catalogue, the variant cards (EN/FR/DE) and the docs.
 - Public launch: search engines allowed (except the firmware files). The author's archives are no longer stored in Git; `scripts/fetch-firmware.mjs` downloads and verifies them at build time, so a revocation by the author can be honoured.

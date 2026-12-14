@@ -64,6 +64,42 @@ describe("FlasherSession", () => {
     expect(flashSizeToBytes(undefined)).toBeUndefined();
   });
 
+  it("gives up after the connect timeout, releases the port and reports a timeout", async () => {
+    const { loader } = fakeLoader();
+    loader.main = () => new Promise<string>(() => undefined); // no radio behind the port: never answers
+    let released = 0;
+    const t = { disconnect: async () => { released++; } };
+    const err = await FlasherSession.connectWithTimeout(loader, t, null, 50).catch((e) => e);
+    expect(err).toBeInstanceOf(FlashError);
+    expect((err as FlashError).code).toBe("timeout");
+    expect(released).toBe(1);
+  });
+
+  it("does not hang when releasing the port itself hangs", async () => {
+    const { loader } = fakeLoader();
+    loader.main = () => new Promise<string>(() => undefined);
+    const t = { disconnect: () => new Promise<void>(() => undefined) };
+    const started = Date.now();
+    const err = await FlasherSession.connectWithTimeout(loader, t, null, 20).catch((e) => e);
+    expect((err as FlashError).code).toBe("timeout");
+    expect(Date.now() - started).toBeLessThan(4500);
+  }, 8000);
+
+  it("releases the port when the connection fails before the timeout", async () => {
+    const { loader } = fakeLoader();
+    loader.main = async () => { throw new Error("Failed to connect with the device"); };
+    let released = 0;
+    const err = await FlasherSession.connectWithTimeout(loader, { disconnect: async () => { released++; } }, null, 5000).catch((e) => e);
+    expect(err).toBeInstanceOf(FlashError);
+    expect(released).toBe(1);
+  });
+
+  it("connects normally when the radio answers in time", async () => {
+    const { loader } = fakeLoader();
+    const session = await FlasherSession.connectWithTimeout(loader, transport, null, 5000);
+    expect(session.device.chipName).toBe("ESP32-S3");
+  });
+
   it("writes only at 0x0, keeps header params, never erases by default, and verifies MD5", async () => {
     const { session, image, report, calls, flash } = await setup();
     const res = await session.install(report, image, { cleanInstall: false });

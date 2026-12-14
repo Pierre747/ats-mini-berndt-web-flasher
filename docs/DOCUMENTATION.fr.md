@@ -576,6 +576,7 @@ Fermez tout terminal série (Arduino IDE, CoolTerm, `screen`, `minicom`, un autr
 ::: endif
 | Aucun port série n'a été sélectionné | Cliquez à nouveau sur Connecter et choisissez le port. Si la liste est vide, voir « La radio n'a pas répondu ». |
 | Le port série n'a pas pu être ouvert | Un autre programme utilise le port : fermez les terminaux série, l'Arduino IDE ou un autre onglet. Sous Linux, vérifiez les [droits](#linux-permissions). |
+| La radio n'a pas répondu en 25 secondes | Le plus souvent un **mauvais port** : un port sans radio derrière (Bluetooth, autre appareil). Le flasheur abandonne après 25 s, libère le port et Retour redevient utilisable. Cliquez sur Connecter et choisissez le port de la radio (souvent « USB JTAG/serial debug unit » ; débranchez la radio pour voir quelle entrée disparaît). Vérifiez ensuite qu'elle est allumée, avec un câble de données. |
 | La radio n'a pas répondu | La radio est-elle **allumée** ? Le câble est-il un câble de **données** ? Essayez un autre port USB. Si cela échoue encore, forcez le mode téléchargement ([Récupération](#recovery)). |
 | L'appareil connecté n'est pas un ESP32-S3 | Mauvais port choisi, ou ce n'est pas un ATS Mini. L'installation est bloquée volontairement. |
 | La taille de la flash n'a pas pu être détectée | L'installation est bloquée par sécurité. Débranchez, éteignez et rallumez la radio, puis réessayez. |

@@ -13,10 +13,17 @@ import { md5Hex } from "../firmware/image";
 
 export const FLASH_BAUDRATE = 921600;
 export const ROM_BAUDRATE = 115200;
+/**
+ * Upper bound for "open the port, sync with the ROM bootloader, load the stub, identify the chip".
+ * A real ESP32-S3 answers in a few seconds; a port with no radio behind it (or another device) would
+ * otherwise keep esptool-js retrying and leave the page busy.
+ */
+export const CONNECT_TIMEOUT_MS = 25_000;
 
 export type FlashErrorCode =
   | "port_open_failed"
   | "no_sync"
+  | "timeout"
   | "not_esp32s3"
   | "flash_size_unknown"
   | "flash_too_small"
@@ -95,6 +102,11 @@ function classify(e: unknown): FlashError {
   return new FlashError("unknown", msg, e);
 }
 
+/** Close the port, but never wait more than a few seconds for it. */
+async function releaseTransport(transport: TransportLike, limitMs = 3000): Promise<void> {
+  await Promise.race([transport.disconnect().catch(() => undefined), new Promise((r) => setTimeout(r, limitMs))]);
+}
+
 export class FlasherSession {
   private lost = false;
   private onSerialDisconnect = (ev: Event) => {
@@ -113,14 +125,30 @@ export class FlasherSession {
   }
 
   /** Open the port chosen by the user, sync with the ROM bootloader, load the stub and identify the chip. */
-  static async connect(port: SerialPort, terminal?: IEspLoaderTerminal): Promise<FlasherSession> {
+  static async connect(port: SerialPort, terminal?: IEspLoaderTerminal, timeoutMs = CONNECT_TIMEOUT_MS): Promise<FlasherSession> {
     const transport = new Transport(port, false);
     const loader = new ESPLoader({ transport, baudrate: FLASH_BAUDRATE, romBaudrate: ROM_BAUDRATE, terminal });
+    return FlasherSession.connectWithTimeout(loader as unknown as LoaderLike, transport, port, timeoutMs);
+  }
+
+  /**
+   * Identification with a hard time limit. On timeout or error the port is released (with its own short
+   * limit, so a stuck port can never freeze the page) and a FlashError is thrown.
+   */
+  static async connectWithTimeout(loader: LoaderLike, transport: TransportLike, port: SerialPort | null, timeoutMs: number): Promise<FlasherSession> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = FlasherSession.fromLoader(loader, transport, port);
+    attempt.catch(() => undefined); // may settle after the timeout; never leave it unhandled
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new FlashError("timeout", `No answer from the device within ${Math.round(timeoutMs / 1000)} s`)), timeoutMs);
+    });
     try {
-      return await FlasherSession.fromLoader(loader as unknown as LoaderLike, transport, port);
+      return await Promise.race([attempt, timeout]);
     } catch (e) {
-      await transport.disconnect().catch(() => undefined);
+      await releaseTransport(transport);
       throw classify(e);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
