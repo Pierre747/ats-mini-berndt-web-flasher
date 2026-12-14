@@ -37,7 +37,10 @@ beforeAll(async () => {
   Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
   window.scrollTo = () => undefined;
   // hosted download never answers here: the test supplies its own file
-  globalThis.fetch = (() => new Promise<Response>(() => undefined)) as typeof fetch;
+  globalThis.fetch = ((url: string) =>
+    String(url).includes("api/flash-count")
+      ? Promise.resolve(new Response(JSON.stringify({ total: 1 }), { status: 200, headers: { "Content-Type": "application/json" } }))
+      : new Promise<Response>(() => undefined)) as typeof fetch;
   await import("../../src/main");
 });
 
@@ -70,6 +73,10 @@ describe("Flash another radio", () => {
     dlg.dispatchEvent(new Event("close"));
     await tick(100);
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
+    // the anonymous counter answered: its number is shown on the success screen
+    const count = q("#result .flash-count");
+    expect(count.hidden).toBe(false);
+    expect(count.textContent).toMatch(/Install no\. 1 with this flasher/);
 
     q<HTMLButtonElement>("#result .again").click();
     await tick();

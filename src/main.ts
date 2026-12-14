@@ -43,7 +43,7 @@ import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLa
 import { $, h, icon } from "./ui/dom";
 import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
-import { reportVerifiedInstall } from "./ui/counter";
+import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
@@ -549,6 +549,7 @@ async function install(): Promise<void> {
   try {
     const installedVariant = (state.firmware.known?.variant ?? selectedVariant())?.id;
     log(`Installing ${state.firmware.binaryName} at 0x0 (clean install: ${clean})`);
+    warmUpCounter();
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
     await session.reset();

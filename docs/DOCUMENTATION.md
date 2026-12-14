@@ -659,7 +659,7 @@ This flasher needs a computer. The author describes another way that works from 
 - A strict **Content Security Policy** only allows code from the page itself and forbids framing.
 ::: if hosted
 - The firmware is fetched **from this site only** (an unmodified copy of the author's file), and accepted only if its size and SHA-256 match the catalogue. No proxy to any other website is used.
-- **Install counter.** After an install has been written **and verified by MD5**, the page sends one anonymous request to this site containing only the **SHA-256 of the firmware image** (a public value, the same for everyone). Nothing about you or your radio is sent: no MAC address, no cookie, no identifier. The site stores a single total (plus one total per variant) and no IP address or date per install. The number shown is indicative: it counts verified installs, not people.
+- **Install counter.** After an install has been written **and verified by MD5**, the page sends one anonymous request to this site containing only the **SHA-256 of the firmware image** (a public value, the same for everyone). Nothing about you or your radio is sent: no MAC address, no cookie, no identifier. The site stores a single total (plus one total per variant) and no IP address or date per install. The number shown is indicative: it counts verified installs, not people. When writing starts, the page also asks the counter for its total once (a read that sends nothing), only so that it answers quickly at the end.
 ::: endif
 ::: if user-supplied
 - The flasher never downloads firmware by itself and does not use any proxy to reach the author's website.

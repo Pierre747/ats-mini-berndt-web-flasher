@@ -10,7 +10,7 @@ export const COUNTER_URL = "./api/flash-count";
 export async function reportVerifiedInstall(
   imageSha256: string,
   fetchImpl: typeof fetch = fetch,
-  timeoutMs = 10_000,
+  timeoutMs = 20_000,
   onFail: (reason: string) => void = () => undefined,
 ): Promise<number | null> {
   const ctrl = new AbortController();
@@ -37,5 +37,17 @@ export async function reportVerifiedInstall(
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+/**
+ * Wakes the counter function up while the radio is being written (a read-only GET, nothing is sent),
+ * so that the report at the end does not wait for a cold start. Failures are ignored.
+ */
+export function warmUpCounter(fetchImpl: typeof fetch = fetch): void {
+  try {
+    void fetchImpl(COUNTER_URL, { method: "GET", credentials: "omit", cache: "no-store" }).catch(() => undefined);
+  } catch {
+    /* ignored */
   }
 }

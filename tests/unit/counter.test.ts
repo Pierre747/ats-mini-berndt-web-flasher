@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleFlashCount, increment, knownImagesFromCatalog, type CounterStore, type CounterValue } from "../../server/flash-count";
 import { catalog } from "../../src/firmware/catalog";
-import { reportVerifiedInstall } from "../../src/ui/counter";
+import { reportVerifiedInstall, warmUpCounter } from "../../src/ui/counter";
 
 const NO_BLE_SHA = "7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906";
 
@@ -120,5 +120,15 @@ describe("install counter (browser)", () => {
     const never = vi.fn((_u: string, init: RequestInit) => new Promise<Response>((_, rej) => init.signal!.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError")))));
     await reportVerifiedInstall(NO_BLE_SHA, never as unknown as typeof fetch, 20, onFail);
     expect(reasons).toEqual(["HTTP 404", "Failed to fetch", "no answer within 0 s"]);
+  });
+
+  it("warms the counter up with a read-only GET that sends nothing and never throws", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    warmUpCounter(fetchImpl as unknown as typeof fetch);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("./api/flash-count");
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    expect(() => warmUpCounter((() => Promise.reject(new Error("offline"))) as unknown as typeof fetch)).not.toThrow();
   });
 });
