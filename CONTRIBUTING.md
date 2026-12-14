@@ -2,7 +2,7 @@
 
 Thank you for helping! A few rules keep users' radios safe and respect the firmware author's rights.
 
-1. **Never commit firmware binaries, archives or flash backups.** Use `firmware-local/` for local tests.
+1. **Never commit firmware binaries, archives or flash backups.** The author's archives are fetched and verified at build time (`npm run firmware`, into `public/firmware/`, ignored by Git) so that his permission stays revocable. Use `firmware-local/` for local tests.
 2. **Never invent version numbers.** Use the author's date or description.
 3. **Do not claim hardware compatibility** that has not been tested; record who tested what in `firmware/catalog.json`.
 4. Only the maintainers move a release to `validated`, after a hardware test.

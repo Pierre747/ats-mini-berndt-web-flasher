@@ -225,7 +225,7 @@ Avant toute écriture, le flasheur vérifie le fichier dans votre navigateur :
 
 ### Fichiers inconnus {#unknown-file}
 
-Un fichier qui passe toutes les vérifications de structure mais dont le SHA-256 **n'est pas dans le catalogue** apparaît comme **Fichier inconnu**. Ce peut être une nouvelle version pas encore vérifiée par la surveillance, ou un fichier modifié. Vous pouvez quand même l'installer après avoir coché **Je comprends le risque et je veux utiliser ce fichier non vérifié**, mais personne ne l'a testé.
+Un fichier qui passe toutes les vérifications de structure mais dont le SHA-256 **n'est pas dans le catalogue** apparaît comme **Fichier inconnu**. Ce peut être une nouvelle version pas encore ajoutée au catalogue, ou un fichier modifié. Vous pouvez quand même l'installer après avoir coché **Je comprends le risque et je veux utiliser ce fichier non vérifié**, mais personne ne l'a testé.
 
 ### Variante qui ne correspond pas {#variant-mismatch}
 
@@ -298,7 +298,9 @@ Le décodage SSTV et WeFAX, ainsi que le spectre audio et sa cascade rapide, dem
 
 ### Après l'installation de la version Bluetooth {#ble-setup}
 
-La version Bluetooth demande quelques étapes en plus, sinon elle semblera ne pas fonctionner :
+Rappel de ce que cette version ne fait pas : elle n'a **pas d'I2S**, donc **ni SSTV, ni WeFAX, ni spectre audio**, même avec le mod micro, et très peu de mémoire libre. Les décodeurs CW et RTTY fonctionnent toujours avec le [fil GPIO 11](#hardware-mods).
+
+Elle demande quelques étapes en plus, sinon elle semblera ne pas fonctionner :
 
 1. Sur le disque USB de la radio, créez deux fichiers vides (sans extension) nommés **`noserial`** et **`ble`**. L'auteur recommande vivement `noserial`, et a constaté qu'après une installation neuve le Bluetooth ne pouvait être activé qu'une fois **les deux** fichiers présents, faute de mémoire.
 2. Avec `ble`, le Bluetooth s'active tout seul **30 secondes** après l'allumage, tant que vous ne touchez pas à l'encodeur.
@@ -660,7 +662,7 @@ L'en-tête de l'image indique 4 Mo. Sur les radios avec 8 ou 16 Mo de flash c'es
 
 ### Surveillance des mises à jour {#monitoring}
 
-Une tâche planifiée vérifiera la page de l'auteur pour détecter les nouvelles versions. Elle ne supprime jamais les données validées si la page est injoignable, ne publie jamais les fichiers de l'auteur et demande une validation humaine en cas de doute. Les nouvelles versions passent par les [statuts](#statuses) ci-dessus.
+Prévu : une tâche planifiée vérifiera la page de l'auteur pour repérer les nouvelles compilations. Une nouvelle compilation est d'abord **détectée**, puis vérifiée automatiquement (taille, SHA-256, structure de l'image), puis **testée sur du vrai matériel** avant d'être ajoutée au catalogue et servie par le flasheur. La tâche ne supprime jamais les données validées si la page est injoignable, et demande une validation humaine en cas de doute. Voir les [statuts](#statuses) ci-dessus. En attendant, les nouvelles versions sont ajoutées à la main.
 
 ## FAQ {#faq}
 
@@ -685,6 +687,9 @@ Oui, avec votre [sauvegarde](#restore). Sans sauvegarde, il vous faut le fichier
 **Vais-je perdre mes listes de stations ?**
 Les réglages et mémoires en NVS sont réinitialisés à chaque installation. Les fichiers du disque USB de la radio sont normalement conservés par une installation standard. [Exportez vos mémoires](#export-memories) par précaution.
 
+**La version Bluetooth a-t-elle le spectre audio, le SSTV ou le WeFAX ?**
+Non. Elle n'a pas d'I2S, donc aucun des trois, même avec le mod micro. Choisissez la version sans Bluetooth si vous en avez besoin. Voir [Variantes](#variants).
+
 **Puis-je mettre la version Bluetooth sur mon V4 ?**
 Oui, elle est proposée, mais personne ne l'a encore testée sur un V4. [À lire avant](#ble-on-v4).
 
@@ -696,7 +701,7 @@ Pas ce flasheur : Web Serial est une fonction des navigateurs de bureau. Sous An
 
 ## Crédits et licences {#credits}
 
-- **Firmware** : H. J. Berndt, tous droits réservés. Proposé ici sans modification avec son accord (décembre 2026, révocable). [Page d'origine](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
+- **Firmware** : H. J. Berndt, tous droits réservés. Servi sans modification par ce site avec son accord (décembre 2026, révocable) ; jamais stocké dans le dépôt GitHub du projet. [Page d'origine](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasheur** : Sam & Pierrot, licence MIT. La licence MIT ne s'applique pas au firmware.
 - **Bibliothèques** : [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), icônes [Lucide](https://lucide.dev) (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL ou MIT), [pako](https://github.com/nodeca/pako) (MIT et Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) pour cette page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) pour le compteur d'installations (MIT).
 - **Illustrations** : dessins originaux réalisés pour ce projet. Ils sont stylisés et sans lien avec un fabricant.

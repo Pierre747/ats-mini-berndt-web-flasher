@@ -75,7 +75,7 @@
   "header.skip": "Skip to content",
   "header.theme": "Toggle light or dark theme",
   "hero.lead": "H. J. Berndt's firmware, installed in three clicks from your browser.",
-  "hero.local": "Nothing leaves your computer",
+  "hero.local": "Nothing personal leaves your computer",
   "hero.title": "Flash your ATS Mini",
   "hosted.hash_mismatch": "The downloaded file does not match the catalogue (SHA-256). It was not used.",
   "hosted.http_error": "The firmware could not be downloaded. Try again later.",

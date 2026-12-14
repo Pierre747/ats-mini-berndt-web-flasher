@@ -75,7 +75,7 @@
   "header.skip": "Zum Inhalt springen",
   "header.theme": "Zwischen hellem und dunklem Design wechseln",
   "hero.lead": "Die Firmware von H. J. Berndt, mit drei Klicks direkt aus dem Browser installiert.",
-  "hero.local": "Nichts verlässt deinen Computer",
+  "hero.local": "Nichts Persönliches verlässt deinen Computer",
   "hero.title": "Flashe dein ATS Mini",
   "hosted.hash_mismatch": "Die heruntergeladene Datei passt nicht zum Katalog (SHA-256). Sie wurde nicht verwendet.",
   "hosted.http_error": "Die Firmware konnte nicht heruntergeladen werden. Später erneut versuchen.",

@@ -30,6 +30,9 @@
 
 You need **desktop Chrome, Edge, Chromium or Opera** and a USB-C **data** cable. Works on every ATS Mini: no need to know your model.
 
+> [!NOTE]
+> The **Bluetooth** build has no I2S: no SSTV, WeFAX or audio spectrum. It is tested by the author on V1 and V3, not yet on the V4. The build **without Bluetooth** needs the I2S microphone mod for SSTV, WeFAX and the audio spectrum, and a small wire for the CW/RTTY decoders. [Details](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#variants).
+
 ## Safe by design
 
 - 🔒 Only an **ESP32-S3** with at least 4 MB of flash, only a merged image, only address **0x0**.

@@ -14,4 +14,4 @@ Please report security issues privately through GitHub's "Report a vulnerability
 
 ## Integrity limits
 
-Berndt's website currently serves pages and archives over plain HTTP. A SHA-256 hash recorded by this project detects later changes to a file, but it does not prove that the file was authored by Berndt. Releases become "Validated" only after a manual hardware test.
+Berndt's website currently serves pages and archives over plain HTTP. A SHA-256 hash recorded by this project detects later changes to a file, but it does not prove that the file was authored by Berndt. Releases become "Validated" only after a manual hardware test. The deployed site serves the author's archives with his permission; they are downloaded during the build and deployed only if their size and SHA-256 match the catalogue, and they are never stored in this repository.

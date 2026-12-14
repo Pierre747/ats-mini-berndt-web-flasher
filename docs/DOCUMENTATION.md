@@ -225,7 +225,7 @@ Before anything can be written, the flasher checks the file in your browser:
 
 ### Unknown files {#unknown-file}
 
-A file that passes every structural check but whose SHA-256 is **not in the catalogue** is shown as **Unknown file**. It may be a newer release that the update monitor has not checked yet, or a file that was modified. You can still install it after ticking **I understand the risk and want to use this unverified file**, but nobody has tested it.
+A file that passes every structural check but whose SHA-256 is **not in the catalogue** is shown as **Unknown file**. It may be a newer release that has not been added to the catalogue yet, or a file that was modified. You can still install it after ticking **I understand the risk and want to use this unverified file**, but nobody has tested it.
 
 ### Variant mismatch {#variant-mismatch}
 
@@ -298,7 +298,9 @@ SSTV and WeFAX decoding, and the audio spectrum with its fast waterfall, need an
 
 ### After installing the Bluetooth build {#ble-setup}
 
-The Bluetooth build needs a few extra steps, otherwise it will seem not to work:
+Remember what this build cannot do: it has **no I2S**, so **no SSTV, no WeFAX and no audio spectrum**, even with the microphone mod, and very little free memory. The CW and RTTY decoders still work with the [GPIO 11 wire](#hardware-mods).
+
+It needs a few extra steps, otherwise it will seem not to work:
 
 1. On the radio's USB drive, create two empty files (no extension) named **`noserial`** and **`ble`**. The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
 2. With `ble` present, Bluetooth switches on by itself **30 seconds** after power-on, as long as you do not touch the encoder.
@@ -660,7 +662,7 @@ The image header says 4 MB. On radios with 8 or 16 MB of flash this is harmless:
 
 ### Update monitoring {#monitoring}
 
-A scheduled job will check the author's page for new releases. It never removes validated data if the page is unreachable, never publishes the author's files, and asks a human to validate anything ambiguous. New releases go through the [statuses](#statuses) above.
+Planned: a scheduled job will check the author's page for new builds. A new build is first **detected**, then checked automatically (size, SHA-256, image structure), then **tested on real hardware** before it is added to the catalogue and served by the flasher. The job never removes validated data if the page is unreachable, and asks a human to validate anything ambiguous. See the [statuses](#statuses) above. Until then, new builds are added by hand.
 
 ## FAQ {#faq}
 
@@ -669,7 +671,7 @@ No. It is an independent tool. Questions about the firmware itself go to the aut
 
 ::: if hosted
 **Where does the firmware come from?**
-From the author's own builds, copied **unmodified** with his permission. The flasher accepts the file only if its size and SHA-256 match the catalogue, which lists the same values as the author's original download. You can always use **Use my own file instead** with a ZIP from the author's page instead.
+From the author's own builds, copied **unmodified** with his permission. The flasher accepts the file only if its size and SHA-256 match the catalogue, which lists the same values as the author's original download. You can always choose **Use my own file instead** and drop a ZIP from the author's page.
 
 **What is the number on the success screen?**
 The number of installs made with this flasher that were written **and verified**. It is anonymous (see [Privacy](#privacy)) and only appears after a successful install.
@@ -685,6 +687,9 @@ Yes, with your [backup](#restore). Without a backup, you need the stock firmware
 **Will I lose my station lists?**
 Settings and memories in NVS are reset by every install. Files on the radio's USB drive are normally kept by a standard install. [Export your memories](#export-memories) to be safe.
 
+**Does the Bluetooth build have the audio spectrum, SSTV or WeFAX?**
+No. It has no I2S, so none of them, even with the microphone mod. Choose the build without Bluetooth if you need them. See [Variants](#variants).
+
 **Can I use the Bluetooth build on my V4?**
 Yes, it is offered, but nobody has tested it on a V4 yet. [Read this first](#ble-on-v4).
 
@@ -696,7 +701,7 @@ Not this flasher: Web Serial is a desktop browser feature. On Android there is [
 
 ## Credits and licences {#credits}
 
-- **Firmware**: H. J. Berndt, all rights reserved. Shared here unmodified with his permission (December 2026, until revoked). [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
+- **Firmware**: H. J. Berndt, all rights reserved. Served unmodified by this site with his permission (December 2026, until revoked); never stored in the project's GitHub repository. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
 - **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter (MIT).
 - **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.

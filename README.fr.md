@@ -30,6 +30,9 @@
 
 Il vous faut **Chrome, Edge, Chromium ou Opera sur ordinateur** et un câble USB-C **de données**. Fonctionne sur tous les ATS Mini : inutile de connaître votre modèle.
 
+> [!NOTE]
+> La version **Bluetooth** n'a pas d'I2S : ni SSTV, ni WeFAX, ni spectre audio. Elle est testée par l'auteur sur V1 et V3, pas encore sur le V4. La version **sans Bluetooth** demande le mod micro I2S pour le SSTV, le WeFAX et le spectre audio, et un petit fil pour les décodeurs CW/RTTY. [Détails](https://ats-mini-berndt-web-flasher.netlify.app/documentation/fr/#variants).
+
 ## Sûr par conception
 
 - 🔒 Uniquement un **ESP32-S3** avec au moins 4 Mo de flash, uniquement une image fusionnée, uniquement à l'adresse **0x0**.
