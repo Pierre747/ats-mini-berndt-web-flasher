@@ -713,7 +713,7 @@ openssl rand -hex 32
 
 ### E-mail hebdomadaire à l'auteur (facultatif) {#guestbook-digest}
 
-Le site peut envoyer à l'auteur **un e-mail par semaine** (le dimanche, 17 h UTC) avec tous les messages publiés depuis l'e-mail précédent, en allemand. Une semaine sans nouveau message n'envoie rien, et un message n'est jamais envoyé deux fois. **C'est désactivé** tant que ce n'est pas configuré, et seulement avec l'accord de l'auteur.
+Le site peut envoyer à l'auteur **un e-mail par semaine** (le dimanche, 17 h UTC) avec tous les messages publiés depuis l'e-mail précédent : chacun tel qu'il a été écrit, avec une traduction allemande s'il est dans une autre langue, dans une mise en page « carte postale » chaleureuse. Une semaine sans nouveau message n'envoie rien, et un message n'est jamais envoyé deux fois. **C'est désactivé** tant que ce n'est pas configuré, et seulement avec l'accord de l'auteur.
 
 L'envoi passe par l'API d'e-mails transactionnels de [Brevo](https://www.brevo.com) (offre gratuite : 300 e-mails par jour). Définissez ces variables sur Netlify comme le secret ci-dessus, puis redéployez :
 
@@ -723,6 +723,7 @@ L'envoi passe par l'API d'e-mails transactionnels de [Brevo](https://www.brevo.c
 | `GUESTBOOK_DIGEST_TO` | l'adresse de l'auteur |
 | `GUESTBOOK_DIGEST_FROM` | une adresse d'expéditeur vérifiée dans Brevo (**Senders, domains & dedicated IPs › Senders**) ; les réponses y arrivent |
 | `BREVO_API_KEY` | une clé d'API Brevo (**SMTP & API › API keys**), marquée comme secrète |
+| `DEEPL_API_KEY` | facultatif : une clé [DeepL API Free](https://www.deepl.com/pro-api) (500 000 caractères par mois), marquée comme secrète. Les messages qui ne sont pas en allemand reçoivent alors une traduction allemande sous l'original. Sans elle, ou si DeepL échoue, seuls les originaux sont envoyés |
 
 Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. Pour tester, ouvrez **Logs & metrics › Functions › guestbook-digest** et utilisez **Run now** : le journal indique combien de messages sont partis.
 

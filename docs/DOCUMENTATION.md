@@ -713,7 +713,7 @@ openssl rand -hex 32
 
 ### Weekly e-mail to the author (optional) {#guestbook-digest}
 
-The site can send the author **one e-mail a week** (Sundays, 17:00 UTC) with every message published since the previous e-mail, in German. A week without new messages sends nothing, and a message is never sent twice. **This is off** until it is set up, and only with the author's agreement.
+The site can send the author **one e-mail a week** (Sundays, 17:00 UTC) with every message published since the previous e-mail: each one as written, with a German translation when it is in another language, in a warm "postcard" layout. A week without new messages sends nothing, and a message is never sent twice. **This is off** until it is set up, and only with the author's agreement.
 
 It uses [Brevo](https://www.brevo.com)'s transactional e-mail API (free plan: 300 e-mails a day). Set these variables on Netlify like the secret above, then redeploy:
 
@@ -723,6 +723,7 @@ It uses [Brevo](https://www.brevo.com)'s transactional e-mail API (free plan: 30
 | `GUESTBOOK_DIGEST_TO` | the author's address |
 | `GUESTBOOK_DIGEST_FROM` | a sender address verified in Brevo (**Senders, domains & dedicated IPs › Senders**); replies go to it |
 | `BREVO_API_KEY` | an API key from Brevo (**SMTP & API › API keys**), marked as secret |
+| `DEEPL_API_KEY` | optional: a [DeepL API Free](https://www.deepl.com/pro-api) key (500,000 characters a month), marked as secret. Messages not written in German then get a German translation under the original. Without it, or if DeepL fails, only the originals are sent |
 
 The addresses live only in Netlify's settings, never in the repository. To test, open **Logs & metrics › Functions › guestbook-digest** and use **Run now**: the log says how many messages were sent.
 

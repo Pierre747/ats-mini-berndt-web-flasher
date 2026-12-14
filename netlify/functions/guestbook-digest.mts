@@ -5,7 +5,7 @@ import { blobGuestbookStore } from "../../server/guestbook-blobs";
 
 export default async (): Promise<Response> => {
   const outcome = await runDigest(blobGuestbookStore(), process.env);
-  console.log(`Guestbook digest: ${typeof outcome === "string" ? outcome : `${outcome.sent} message(s) sent`}`);
+  console.log(`Guestbook digest: ${typeof outcome === "string" ? outcome : `${outcome.sent} message(s) sent, ${outcome.translated} translated`}`);
   return new Response(null, { status: 204 });
 };
 
