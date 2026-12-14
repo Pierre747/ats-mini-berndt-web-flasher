@@ -28,5 +28,10 @@ __pycache__/
 .vscode/
 *.swp
 
-# Generated documentation pages (npm run docs)
+# Generated documentation pages (npm run docs) and release feed (npm run feed)
 public/documentation/
+public/releases.atom
+
+# Scratch files of scripts/watch-upstream.mjs when run locally
+.watch-pr.md
+.watch-issue.md

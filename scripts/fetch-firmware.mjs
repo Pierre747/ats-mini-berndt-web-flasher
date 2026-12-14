@@ -37,7 +37,8 @@ async function main() {
   for (const v of catalog.variants) {
     for (const r of v.releases) {
       const { hostedPath, url, size, sha256: want } = r.archive;
-      if (!hostedPath) continue;
+      // Retired: the author no longer serves this exact file (src/firmware/upstream.ts); it is not offered either.
+      if (!hostedPath || r.retiredAt) continue;
       const dest = resolve(outDir, hostedPath);
       if (!dest.startsWith(outDir + sep)) throw new Error(`unsafe hostedPath ${hostedPath}`);
       if (existsSync(dest)) {

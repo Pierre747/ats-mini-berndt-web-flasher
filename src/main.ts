@@ -34,7 +34,7 @@ import {
   Usb,
   Zap,
 } from "lucide";
-import { catalog, latestRelease, releaseToOffer, type Variant } from "./firmware/catalog";
+import { catalog, releaseToOffer, type Variant } from "./firmware/catalog";
 import { ArchiveError } from "./firmware/archive";
 import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
@@ -47,6 +47,7 @@ import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
 import { initLang, initTheme } from "./ui/chrome";
 import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
+import { newVersionSince, readLastFlash, rememberFlash } from "./ui/updates";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
@@ -130,6 +131,22 @@ function renderStepper(): void {
   ($("to-step-4") as HTMLButtonElement).disabled = !canReach(4);
 }
 
+/* ---------------- "new version since your last flash" ---------------- */
+// Read from this browser's localStorage only (see ui/updates.ts): no cookie, nothing is sent.
+function pendingUpdate() {
+  return newVersionSince(catalog, readLastFlash());
+}
+
+function renderUpdatePill(): void {
+  const upd = pendingUpdate();
+  const pill = $("update-pill") as HTMLButtonElement;
+  pill.hidden = !upd;
+  if (!upd) return;
+  pill.replaceChildren(h("span", { class: "spark", "aria-hidden": "true" }), t("update.pill"));
+  pill.title = t("update.title", { variant: variantName(upd.variant), date: formatDate(upd.release.buildDate) });
+  pill.disabled = state.busy;
+}
+
 /* ---------------- step 2: variants ---------------- */
 function variantName(v: Variant): string {
   return t(`variant.${v.id}.name`);
@@ -139,13 +156,20 @@ function renderVariants(): void {
   const wrap = $("variant-cards");
   wrap.replaceChildren(
     ...catalog.variants.map((v) => {
-      const rel = latestRelease(v);
+      const rel = releaseToOffer(v);
+      const isNew = pendingUpdate()?.variant.id === v.id;
       const selected = state.variantId === v.id;
       const card = h(
         "article",
         { class: `card${selected ? " selected" : ""}`, "aria-label": variantName(v) },
         h("div", { class: "card-icon" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio)),
-        h("header", {}, h("h3", {}, variantName(v)), h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`))),
+        h(
+          "header",
+          {},
+          h("h3", {}, variantName(v)),
+          isNew ? h("span", { class: "badge new" }, t("update.new")) : null,
+          h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`)),
+        ),
         rel ? h("p", { class: "release" }, rel.label, " · ", formatDate(rel.buildDate)) : null,
         v.id === "ble" ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first")) : null,
         h("ul", { class: "feature-pills" }, ...v.features.map((f) => h("li", {}, t(`feature.${f}`)))),
@@ -527,6 +551,7 @@ async function install(): Promise<void> {
     await session.reset();
     const imageSha = state.firmware.report.sha256;
     finished = true;
+    rememberFlash(state.firmware.known);
     const counter = h("p", { class: "flash-count", hidden: true });
     const again = h("button", { type: "button", class: "btn ghost small-btn again" }, icon(RotateCcw), t("done.again"));
     again.addEventListener("click", () => void startOver());
@@ -636,6 +661,7 @@ function guestbookUrl(write = false): string {
 function renderAll(): void {
   if (!canReach(step)) step = ([4, 3, 2] as Step[]).find((s) => s < step && canReach(s)) ?? 2;
   renderSerialStatus();
+  renderUpdatePill();
   renderStepper();
   renderVariants();
   renderDownloadHint();
@@ -658,6 +684,12 @@ function init(): void {
   $("back-btn").addEventListener("click", () => goTo((step > 2 ? step - 1 : 2) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
+  $("update-pill").addEventListener("click", () => {
+    const upd = pendingUpdate();
+    if (!upd || state.busy) return;
+    state.variantId = upd.variant.id;
+    goTo(3);
+  });
   $("own-file-btn").addEventListener("click", () => {
     showOwnFile = true;
     renderAll();

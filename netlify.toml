@@ -33,6 +33,13 @@
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow, noarchive"
 
+# Atom feed of firmware versions (scripts/build-feed.mjs), for feed readers.
+[[headers]]
+  for = "/releases.atom"
+  [headers.values]
+    Content-Type = "application/atom+xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
 # Guestbook moderation page: never indexed (it is useless without the secret anyway).
 [[headers]]
   for = "/guestbook/admin/*"

@@ -30,6 +30,11 @@ export interface Release {
   archive: FileRef & { url: string; hostedPath?: string };
   binary: FileRef;
   changelog: string;
+  /**
+   * Set (date) when the author no longer serves this exact file (replaced or removed upstream). The entry is
+   * kept so that the file is still recognised by its hash, but it is no longer fetched nor offered.
+   */
+  retiredAt?: string | null;
 }
 
 export interface Variant {
@@ -97,14 +102,14 @@ export function validateCatalog(c: Catalog): string[] {
       if (!RELEASE_STATUSES.includes(r.status)) errors.push(`${where}: invalid status ${r.status}`);
       if (r.status === "validated" && !r.validatedAt) errors.push(`${where}: validated release needs validatedAt`);
       if (r.status !== "validated" && r.validatedAt) errors.push(`${where}: validatedAt set on a non-validated release`);
-      for (const d of [r.buildDate, r.detectedAt, r.validatedAt]) if (d && !DATE_RE.test(d)) errors.push(`${where}: bad date ${d}`);
+      for (const d of [r.buildDate, r.detectedAt, r.validatedAt, r.retiredAt]) if (d && !DATE_RE.test(d)) errors.push(`${where}: bad date ${d}`);
       for (const f of [r.archive, r.binary]) {
         if (!SHA256_RE.test(f.sha256)) errors.push(`${where}: bad sha256 for ${f.name}`);
         if (!(f.size > 0)) errors.push(`${where}: bad size for ${f.name}`);
       }
       if (!/^https?:\/\//.test(r.archive.url)) errors.push(`${where}: archive url must be http(s)`);
       if (r.archive.hostedPath !== undefined && !HOSTED_PATH_RE.test(r.archive.hostedPath)) errors.push(`${where}: unsafe hostedPath`);
-      if (c.distribution === "hosted" && !r.archive.hostedPath) errors.push(`${where}: hosted distribution needs hostedPath`);
+      if (c.distribution === "hosted" && !r.archive.hostedPath && !r.retiredAt) errors.push(`${where}: hosted distribution needs hostedPath`);
       const other = hashes.get(r.binary.sha256);
       if (other) errors.push(`${where}: binary hash already used by ${other}`);
       hashes.set(r.binary.sha256, where);
@@ -129,9 +134,43 @@ export function latestValidatedRelease(v: Variant): Release | undefined {
   return [...v.releases].filter((r) => r.status === "validated").sort((a, b) => b.buildDate.localeCompare(a.buildDate))[0];
 }
 
-/** The release to offer for download: the latest validated one, else the latest detected one. */
+/**
+ * The release to offer for download: the latest validated one, else the latest detected one,
+ * leaving out files the author no longer serves.
+ */
 export function releaseToOffer(v: Variant): Release | undefined {
-  return latestValidatedRelease(v) ?? latestRelease(v);
+  const live = { ...v, releases: v.releases.filter((r) => !r.retiredAt) };
+  return latestValidatedRelease(live) ?? latestRelease(live);
+}
+
+/** One announced firmware version: the builds of every variant that share a release id (the build date). */
+export interface PublishedRelease {
+  id: string;
+  /** Latest build date among the grouped builds. */
+  date: string;
+  label: string;
+  entries: KnownBinary[];
+}
+
+/**
+ * The versions announced to users (GitHub Releases, Atom feed): for each variant, the release it offers
+ * and the older ones, never a build that is only detected or newer than what the flasher offers.
+ * Newest first.
+ */
+export function publishedReleases(c: Catalog): PublishedRelease[] {
+  const groups = new Map<string, PublishedRelease>();
+  for (const variant of c.variants) {
+    const offered = releaseToOffer(variant);
+    if (!offered) continue;
+    for (const release of variant.releases) {
+      if (release.status === "detected" || release.buildDate > offered.buildDate) continue;
+      const g = groups.get(release.id) ?? { id: release.id, date: release.buildDate, label: release.label, entries: [] };
+      if (release.buildDate > g.date) g.date = release.buildDate;
+      g.entries.push({ variant, release });
+      groups.set(release.id, g);
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 }
 
 export interface KnownBinary {

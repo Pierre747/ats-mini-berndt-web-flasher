@@ -23,6 +23,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
 - shield | [Know what happens to my data](#privacy) | Nothing personal is uploaded. Ever.
 - list | [See the known releases](#releases) | Dates, statuses and SHA-256 of every build.
+- bell | [Be told about new versions](#notifications) | GitHub, a feed reader, or a small badge on the page.
 - code | [Build the flasher myself](#developers) | Run it locally, test it, contribute.
 :::
 
@@ -323,7 +324,30 @@ The release names are the author's own words. This project never invents version
 2. **Pending validation**: the archive passed the automatic checks and waits for a test on real hardware.
 3. **Validated**: installed and tested by hand on real hardware.
 
-Only a **validated** release can become the recommended one. The two variants are tracked separately.
+The flasher offers the latest **validated** build of each variant. When the author replaces his file, the old one can no longer be served: it is marked **no longer served by the author** (still recognised by its SHA-256), and the new build is offered while it waits for its hardware test. The two variants are tracked separately.
+
+### Be told about new versions {#notifications}
+
+Three ways, all optional. Pick the one that suits you, or none: the flasher works the same either way. Nothing is announced before the new build is checked and published here.
+
+> [!TIP]
+> **No cookies, ever.** None of these options asks you to accept a cookie, and the site does not use any. GitHub only knows what you choose to follow with your own account; a feed reader only downloads a public list of versions, like any visitor; the badge is a note kept by your own browser, which never leaves your computer. No account is needed for the feed or the badge.
+
+| Option | How it reaches you | What you need | What is shared |
+|---|---|---|---|
+| GitHub Releases | E-mail or GitHub app, sent by GitHub | A free GitHub account | Nothing with this site; GitHub knows you follow the project |
+| Atom feed | Your feed reader checks the list from time to time | Any RSS/Atom reader | Nothing: the reader fetches a public file |
+| Badge on the page | Shown when you come back to the flasher | Nothing | Nothing: the note stays in your browser |
+
+**On GitHub.** On the [project page](https://github.com/Pierre747/ats-mini-berndt-web-flasher), click **Watch**, then **Custom**, tick **Releases** and click **Apply**. GitHub then tells you about each new version (by e-mail or in its app, depending on your GitHub notification settings). You need a free GitHub account. Each [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) lists the builds, their SHA-256 and a link to the flasher; no firmware file is attached.
+
+**In a feed reader.** Add this address to your RSS/Atom reader (Feedly, Inoreader, NetNewsWire, Thunderbird…):
+
+**`https://ats-mini-berndt-web-flasher.netlify.app/releases.atom`**
+
+Most readers also find it by themselves if you give them the flasher's address.
+
+**On the flasher itself.** After a verified install, your browser keeps a tiny note of the build you installed. On your next visit, if a newer build of the same variant is available, a small **New version since your last flash** badge appears at the top; click it to install. The note stays in your browser (localStorage): it is not a cookie, it is never sent to anyone, and clearing the site's data removes it.
 
 ## Backup and restore {#backup}
 
@@ -770,7 +794,7 @@ The addresses live only in Netlify's settings, never in the repository. To test,
 ## Privacy and security {#privacy}
 
 - **Nothing personal is uploaded.** Archives, firmware, backups and logs stay in your browser and on your computer.
-- The page has **no analytics, no cookies, no third-party scripts and no external fonts**. Your language and theme are stored in your browser only.
+- The page has **no analytics, no cookies, no third-party scripts and no external fonts**. Your language and theme, and after a verified install the build you installed (for the [new version badge](#notifications)), are stored in your browser only (localStorage, never sent).
 - A strict **Content Security Policy** only allows code from the page itself and forbids framing.
 ::: if hosted
 - The firmware is fetched **from this site only** (an unmodified copy of the author's file), and accepted only if its size and SHA-256 match the catalogue. No proxy to any other website is used.
@@ -809,7 +833,9 @@ The image header says 4 MB. On radios with 8 or 16 MB of flash this is harmless:
 
 ### Update monitoring {#monitoring}
 
-Planned: a scheduled job will check the author's page for new builds. A new build is first **detected**, then checked automatically (size, SHA-256, image structure), then **tested on real hardware** before it is added to the catalogue and served by the flasher. The job never removes validated data if the page is unreachable, and asks a human to validate anything ambiguous. See the [statuses](#statuses) above. Until then, new builds are added by hand.
+Every day, a GitHub workflow (`.github/workflows/watch-upstream.yml`) reads the author's page, follows the download link after each anchor (`#download`, `#downloadble`) and downloads the archives **in memory** to compare their SHA-256 with the catalogue. A new archive goes through the same checks as in your browser (ZIP limits, ESP32-S3 merged image, bootloader, partition table, application). If it passes, the workflow adds it to the catalogue as **pending validation** and opens a **pull request**: nothing changes on the site until a maintainer reviews and merges it, ideally after a test from the pull request's preview. When the author replaced a file in place, the old entry is marked as no longer served. Anything unexpected (page layout changed, file missing, checks failed) opens an issue instead. The author's files are never stored in the repository, cached or attached anywhere.
+
+Once merged, a second workflow (`.github/workflows/firmware-releases.yml`) publishes a GitHub Release with the notes, the Atom feed is rebuilt with the site, and returning users see the badge: see [Be told about new versions](#notifications).
 
 ## For developers {#developers}
 
@@ -850,7 +876,7 @@ npm run build        # static site in dist/
 ```
 :::
 
-- `firmware/catalog.json` is the single source of truth for releases and their hashes.
+- `firmware/catalog.json` is the single source of truth for releases and their hashes. The Atom feed (`npm run feed`), the GitHub Releases (`scripts/publish-releases.mjs --dry-run` shows them) and the daily check of the author's page (`npm run watch-upstream`, which edits the catalogue locally) are all generated from it.
 - `npm run build` also runs `npm run firmware`, which downloads the author's archives into `public/firmware/` (ignored by Git) and keeps them only if their size and SHA-256 match the catalogue. To skip the download (as in CI), set `FETCH_FIRMWARE=skip`.
 - Sources of this documentation: `docs/DOCUMENTATION.md` and `docs/DOCUMENTATION.fr.md`, rendered by `scripts/build-docs.mjs`.
 - The README animations are SVG files generated by `scripts/readme-art/gen.py` (see the file for usage).
