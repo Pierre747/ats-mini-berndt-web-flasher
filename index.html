@@ -57,6 +57,7 @@
         <h2 id="s1" tabindex="-1" data-i18n="step1.title"></h2>
         <div id="hardware-list" class="tiles" role="radiogroup" aria-labelledby="s1"></div>
         <p id="hardware-note" class="hint"></p>
+        <p class="hint center"><a id="other-radios-link" class="subtle-link" target="_blank" rel="noopener" data-i18n="step1.other_link"></a></p>
       </section>
 
       <section id="panel-2" class="panel" data-step="2" aria-labelledby="s2" hidden>
@@ -91,22 +92,22 @@
       </section>
 
       <section id="panel-4" class="panel" data-step="4" aria-labelledby="s4" hidden>
-        <h2 id="s4" tabindex="-1" data-i18n="step4.title"></h2>
-        <ol class="ritual">
-          <li><span class="ritual-icon"><i data-lucide="cable" aria-hidden="true"></i></span><span data-i18n="step4.plug"></span></li>
-          <li class="power-on"><span class="ritual-icon"><i data-lucide="power" aria-hidden="true"></i></span><span data-i18n="step4.power_on"></span></li>
-          <li><span class="ritual-icon"><i data-lucide="usb" aria-hidden="true"></i></span><span data-i18n="step4.pick_port"></span></li>
+        <h2 id="s4" class="pre-install" tabindex="-1" data-i18n="step4.title"></h2>
+        <ol class="ritual pre-install">
+          <li data-r="plug"><span class="ritual-icon"><i data-lucide="cable" aria-hidden="true"></i></span><span data-i18n="step4.plug"></span></li>
+          <li data-r="power"><span class="ritual-icon"><i data-lucide="power" aria-hidden="true"></i></span><span data-i18n="step4.power_on"></span></li>
+          <li data-r="port"><span class="ritual-icon"><i data-lucide="usb" aria-hidden="true"></i></span><span data-i18n="step4.pick_port"></span></li>
         </ol>
-        <div class="row center">
+        <div class="row center pre-install">
           <button id="connect-btn" class="btn big" type="button"><i data-lucide="usb" aria-hidden="true"></i><span data-i18n="step4.connect"></span></button>
           <button id="disconnect-btn" class="btn ghost" type="button" hidden><i data-lucide="unplug" aria-hidden="true"></i><span data-i18n="step4.disconnect"></span></button>
         </div>
-        <div id="device-info" aria-live="polite"></div>
+        <div id="device-info" class="pre-install" aria-live="polite"></div>
 
-        <div class="row center">
+        <div class="row center pre-install">
           <button id="install-btn" class="btn primary big" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
         </div>
-        <p id="install-hint" class="hint center" data-i18n="step4.not_ready"></p>
+        <p id="install-hint" class="hint center pre-install" data-i18n="step4.not_ready"></p>
 
         <div id="progress" class="progress-wrap" hidden>
           <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
@@ -114,7 +115,7 @@
         </div>
         <div id="result" aria-live="assertive"></div>
 
-        <details class="advanced">
+        <details class="advanced pre-install">
           <summary><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span data-i18n="step4.advanced"></span></summary>
           <label class="check danger">
             <input id="clean-install" type="checkbox" />

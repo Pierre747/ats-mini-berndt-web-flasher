@@ -17,6 +17,7 @@
     "docs": "node scripts/build-docs.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.13",
     "esptool-js": "0.7.1",
     "fflate": "0.8.4",
     "lucide": "1.91.0",

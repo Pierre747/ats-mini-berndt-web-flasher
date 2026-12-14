@@ -33,7 +33,7 @@ describe("documentation pages", () => {
     for (const html of [en, fr]) {
       const known = new Set([...html.matchAll(/id="([\w-]+)"/g)].map((m) => m[1]));
       for (const h of hrefs(html)) expect(known.has(h), `#${h}`).toBe(true);
-      expect(html).not.toMatch(/\{\{catalog:|\[!(NOTE|TIP|WARNING|CAUTION|IMPORTANT)\]|::: tiles/);
+      expect(html).not.toMatch(/\{\{catalog:|\[!(NOTE|TIP|WARNING|CAUTION|IMPORTANT)\]|:::/);
     }
   });
 

@@ -22,6 +22,8 @@ import {
   LoaderCircle,
   Lock,
   PartyPopper,
+  RotateCcw,
+  Sparkles,
   Power,
   Radio,
   ShieldCheck,
@@ -41,6 +43,8 @@ import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
 import { radioArt, type RadioModel } from "./ui/art";
+import { celebrate } from "./ui/celebrate";
+import { reportVerifiedInstall } from "./ui/counter";
 
 const state: SelectionState & { busy: boolean } = {
   hardwareId: null,
@@ -51,6 +55,8 @@ const state: SelectionState & { busy: boolean } = {
   busy: false,
 };
 let session: FlasherSession | null = null;
+/** True once an install has been written, verified and the radio reset: step 4 then shows only the success screen. */
+let finished = false;
 let fileError: string | null = null;
 
 /* ---------------- logging ---------------- */
@@ -123,6 +129,7 @@ function canReach(s: Step): boolean {
 }
 function goTo(s: Step, focus = true): void {
   if (!canReach(s) || state.busy) return;
+  if (s !== 4) resetFinished();
   step = s;
   renderAll();
   if (s === 3) autoFetchIfHosted();
@@ -132,7 +139,7 @@ function goTo(s: Step, focus = true): void {
 function renderStepper(): void {
   $("stepper").replaceChildren(
     ...STEPS.map((s, i) => {
-      const done = s < step;
+      const done = s < step || (s === 4 && finished);
       const b = h(
         "button",
         { type: "button", class: "step-dot", disabled: !canReach(s) || state.busy, "aria-current": s === step ? "step" : undefined },
@@ -304,6 +311,7 @@ function errorText(e: unknown): string {
 }
 
 async function handleFile(file: File): Promise<void> {
+  resetFinished();
   state.firmware = null;
   state.unknownOverride = false;
   fileError = null;
@@ -413,6 +421,23 @@ function renderDevice(): void {
       h("div", {}, h("strong", {}, d.description), h("span", { class: "small muted" }, `${t("step4.flash")} ${d.flashSize ?? t("step4.unknown_size")} · ${d.mac}`)),
     ),
   );
+}
+
+/** The three "plug, power on, connect" cards follow progress: power on is highlighted until connected, then the port step. */
+function renderRitual(): void {
+  const active = state.connected ? "port" : "power";
+  for (const li of document.querySelectorAll<HTMLLIElement>(".ritual li")) {
+    const r = li.dataset.r;
+    li.classList.toggle("active", r === active);
+    li.classList.toggle("done", state.connected && r !== "port");
+  }
+  $("panel-4").classList.toggle("finished", finished);
+}
+
+function resetFinished(): void {
+  if (!finished) return;
+  finished = false;
+  $("result").replaceChildren();
 }
 
 function renderInstallState(): void {
@@ -547,6 +572,15 @@ async function install(): Promise<void> {
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
     await session.reset();
+    const imageSha = state.firmware.report.sha256;
+    finished = true;
+    const counter = h("p", { class: "flash-count", hidden: true });
+    const again = h("button", { type: "button", class: "btn ghost small-btn again" }, icon(RotateCcw), t("done.again"));
+    again.addEventListener("click", () => {
+      resetFinished();
+      renderAll();
+      $("s4").focus({ preventScroll: true });
+    });
     $("result").replaceChildren(
       h(
         "div",
@@ -563,8 +597,16 @@ async function install(): Promise<void> {
             : null,
           h("a", { class: "subtle-link", href: docsUrl("hardware-mods"), target: "_blank", rel: "noopener" }, t("done.wiring")),
         ),
+        counter,
+        again,
       ),
     );
+    celebrate($("result").querySelector(".success-badge"));
+    void reportVerifiedInstall(imageSha).then((total) => {
+      if (total === null) return;
+      counter.replaceChildren(icon(Sparkles), h("span", {}, t("done.count", { n: total.toLocaleString(getLang()) })));
+      counter.hidden = false;
+    });
     await disconnect();
   } catch (e) {
     showError(e);
@@ -623,6 +665,7 @@ function initFileInput(): void {
 
 function renderLinks(): void {
   for (const id of ["docs-link", "help-link"]) ($(id) as HTMLAnchorElement).href = docsUrl();
+  ($("other-radios-link") as HTMLAnchorElement).href = docsUrl("other-radios");
 }
 
 function renderAll(): void {
@@ -635,6 +678,7 @@ function renderAll(): void {
   renderFileReport();
   renderDevice();
   renderInstallState();
+  renderRitual();
   renderLinks();
 }
 

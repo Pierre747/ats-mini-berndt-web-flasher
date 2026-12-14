@@ -11,6 +11,9 @@
  *   > [!NOTE] / [!TIP] / [!WARNING] / [!CAUTION] / [!IMPORTANT]   admonitions
  *   ::: tiles ... :::          "I want to…" tiles, one "- icon | [Label](#anchor) | description" per line
  *   {{catalog:releases}} / {{catalog:compat}}   tables generated from firmware/catalog.json
+ *   ::: if hosted ... ::: endif / ::: if user-supplied ... ::: endif
+ *                              kept only when firmware/catalog.json "distribution" matches, so the docs always
+ *                              describe the flasher as it is deployed (firmware fetched for you, or file you download)
  * The Markdown sources are files of this repository (trusted), not user input.
  */
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
@@ -141,6 +144,8 @@ function catalogTables(lang) {
 function preprocess(md, lang) {
   const t = catalogTables(lang);
   md = md.replace("{{catalog:releases}}", t.releases).replace("{{catalog:compat}}", t.compat);
+  md = md.replace(/^::: if (hosted|user-supplied)\n([\s\S]*?)\n::: endif$/gm, (_, mode, body) => (mode === catalog.distribution ? body : ""));
+  if (/^::: (if|endif)/m.test(md)) throw new Error("Unbalanced ::: if / ::: endif block");
   // ::: os block -> one switcher (Windows / macOS / Linux) + one panel per OS.
   // Each fence inside is tagged with its OS: ```powershell windows, ```zsh macos, ```fish linux, ```bash linux.
   md = md.replace(/^::: os\n([\s\S]*?)\n:::$/gm, (_, body) => {

@@ -2,8 +2,14 @@
 
 Everything you need to install **H. J. Berndt's alternative firmware** on an **ATS Mini** receiver (ESP32-S3 + SI4732/SI4735) from your browser: what the flasher does, what it checks, what it erases, how to back up and restore your radio, and what to do when something goes wrong.
 
+::: if hosted
+> [!NOTE]
+> This flasher is an **unofficial** tool made by Sam & Pierrot. The firmware is the work of **H. J. Berndt**. On this site the flasher **fetches an unmodified copy** of the author's file for you and checks it (size and SHA-256) before anything can be written.
+::: endif
+::: if user-supplied
 > [!NOTE]
 > This flasher is an **unofficial** tool made by Sam & Pierrot. The firmware is the work of **H. J. Berndt** and is **not distributed** by this project: you download it from [the author's website](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html) and the flasher only installs the file you give it.
+::: endif
 
 ## I want to… {#i-want-to}
 
@@ -15,7 +21,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 - terminal | [Fix serial port permissions on Linux](#linux-permissions) | uucp, dialout, and what not to do.
 - usb | [Flash from an Android phone](#android) | Without a computer, with two apps.
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
-- shield | [Know what happens to my data](#privacy) | Nothing is uploaded. Ever.
+- shield | [Know what happens to my data](#privacy) | Nothing personal is uploaded. Ever.
 - list | [See the known releases](#releases) | Dates, statuses and SHA-256 of every build.
 :::
 
@@ -24,10 +30,15 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 1. Open the flasher in **desktop Chrome, Edge, Chromium or Opera**.
 2. Choose **your radio** (V1, V3, V4 or Other).
 3. Choose the **firmware variant**. On an ATS Mini V4 only the build **without Bluetooth** is offered.
+::: if hosted
+4. The flasher **fetches the firmware for you** and checks it. Wait for **File verified**, then **Continue**.
+::: endif
+::: if user-supplied
 4. **Download** the ZIP from Berndt's website and **drop it** into the flasher. It is checked locally.
+::: endif
 5. Plug in the radio with a **data** cable, **switch it ON**, click **Connect** and pick its port.
 6. Click **Install**, tick the confirmation, then **Install now**.
-7. When you see **Done!**, switch the radio off and on again.
+7. When you see **Done!** (and the confetti), switch the radio off and on again.
 
 > [!IMPORTANT]
 > Every install **resets the radio's settings and memories** (see [What gets erased](#what-is-erased)). If you care about them, [back up](#backup) or export them first.
@@ -45,7 +56,12 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 | Cable | A USB-C cable that carries **data** (many cheap cables only charge) |
 | Computer | Windows, macOS, Linux or ChromeOS with a desktop browser |
 | Browser | Chrome, Edge, Chromium or Opera, version 89 or later ([details](#browsers)) |
+::: if hosted
+| Firmware | Nothing to download: the flasher fetches the author's file and checks it |
+::: endif
+::: if user-supplied
 | Firmware | The ZIP archive from [Berndt's download section](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html#download) |
+::: endif
 | Time | About 2 minutes for an install, 2 to 5 minutes for a full backup |
 
 ### Identify your radio {#identify-your-radio}
@@ -55,7 +71,7 @@ The USB connection **cannot tell** which ATS Mini revision you own, so the flash
 - **ATS Mini V4**: "ATS MINI V4" is usually printed on the front of the case. Choose **V4**.
 - **ATS Mini V3 / V3S**: the box or the listing says V3. Choose **V3**.
 - **ATS Mini V1**: the original open-hardware design. Choose **V1**.
-- **Not sure?** Choose **Other**. You will only be offered the build without Bluetooth, which is the safe default.
+- **Not sure, a V2, or another ESP32-S3 + SI4732 receiver?** Choose **Other**. You will only be offered the build without Bluetooth, which is the safe default. See [Other radios](#other-radios).
 
 > [!TIP]
 > Choosing "Other" never blocks you from installing the recommended build. It only hides the experimental Bluetooth build.
@@ -90,6 +106,19 @@ A greyed card with a lock is **not offered** for the radio you chose. The full r
 
 ### Step 3: the firmware file {#step-file}
 
+::: if hosted
+![Step 3: the firmware, fetched and verified for you](assets/flasher-3-hosted-en.webp)
+
+There is **nothing to download**. As soon as you reach this step, the flasher fetches the author's file for the variant you chose (`targetTinySA.zip` without Bluetooth, `targetBLEtest.zip` with Bluetooth) from this site and checks it:
+
+- its **size** and its **SHA-256** must match the catalogue exactly, otherwise it is refused;
+- then the ZIP is opened **in your browser** and every check listed in [File checks explained](#file-checks) runs on the firmware inside.
+
+When **File verified** appears, click **Continue**. The file is not modified in any way: it is the author's original build.
+
+If the download fails (no connection, file changed), click **Get the firmware** to try again. **Use my own file instead** lets you drop a ZIP or `.bin` you already have, for example a newer build from the author's page; it goes through the same checks.
+::: endif
+::: if user-supplied
 ![Step 3: drop the firmware file](assets/flasher-3-en.webp)
 
 1. Click the big **Download** button. It points straight to the author's own file for the variant you chose (`targetTinySA.zip` without Bluetooth, from Berndt's site; `targetBLEtest.zip` with Bluetooth, from the author's Dropbox link). The flasher does not host or relay the file.
@@ -100,7 +129,10 @@ If you prefer, **or open the author's download page** takes you to the download 
 > [!TIP]
 > Berndt's website uses plain HTTP. Chrome and Edge may say the download "can't be downloaded securely" or is "insecure": open the downloads list and choose **Keep**. The flasher checks the SHA-256 of the file anyway before anything is written.
 
-The file is opened **in your browser**, never uploaded. The flasher then runs every check listed in [File checks explained](#file-checks) and shows a verdict:
+The file is opened **in your browser**, never uploaded. The flasher then runs every check listed in [File checks explained](#file-checks).
+::: endif
+
+The verdict:
 
 - **File verified** (green): the file is intact and its SHA-256 matches a known release. Click **Continue**.
 - **Unknown file** (amber): the file is a valid image but is not in the catalogue, for example a newer release that has not been checked yet. You must tick an explicit "I understand the risk" box to continue. See [Unknown files](#unknown-file).
@@ -111,6 +143,8 @@ Click **N checks passed** to see the detailed list and the file's SHA-256.
 ### Step 4: connect and install {#step-install}
 
 ![Step 4: plug, power on, flash](assets/flasher-4-en.webp)
+
+The three cards follow you: **Switch the radio ON** is highlighted until the radio is connected, then the cards turn green and **Connect and pick its port** is highlighted.
 
 1. **Plug in** the radio with a USB data cable.
 2. **Switch the radio ON.** A radio that is switched off does not appear as a serial port and cannot be detected. This is the most common cause of trouble.
@@ -125,6 +159,10 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 5. The progress bar shows the writing, then the verification. Do **not** unplug the radio during this time.
 6. When **Done!** appears, switch the radio off and on again.
 
+![Done: the success screen](assets/flasher-5-en.webp)
+
+The success screen replaces the steps: a short confetti burst (skipped if your system asks for reduced motion), the MD5 of the written data, and the number of verified installs made with this flasher (see [Privacy](#privacy)). **Flash another radio** brings the steps back for the next one.
+
 ### What happens during an install {#what-happens}
 
 1. The image is written **only at address 0x0**. The flasher refuses any other address.
@@ -132,6 +170,9 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 3. Data is sent compressed, then the chip computes the **MD5** of the written range.
 4. The flasher compares that MD5 with the MD5 of the file. If they differ, it reports an error and asks you to install again.
 5. The radio is reset. The flasher disconnects.
+::: if hosted
+6. Only now, the page adds one to the anonymous install counter (see [Privacy](#privacy)).
+::: endif
 
 ### After the install {#after-install}
 
@@ -220,6 +261,29 @@ Berndt publishes two builds of the same firmware:
 {{catalog:compat}}
 
 This table comes from the flasher's catalogue, the same data the flasher uses. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
+
+### Other radios {#other-radios}
+
+The **Other** tile is for any receiver that is not sold as an ATS Mini V1, V3 or V4. The author does **not** publish a list of other brands or models. What he does say about the hardware his firmware is made for:
+
+| Radio | What the author says | In this flasher |
+|---|---|---|
+| The original **ESP32-S3 + SI4732 pocket multiband receiver** (open-hardware design by Sunnygold, also called "Mini-Radio", the ATS Mini V1) | His **reference platform**: the firmware is written for this open V1 hardware, with the modifications described in [Hardware modifications](#hardware-mods). | **V1** tile |
+| **ATS Mini V2 and V3**, including AMNVOLT V3 units | He owns versions **V1 to V3**; both builds are tested on **V1 and V3**. He also decoded RTTY on a V3 with a modified high-impedance (hi-Z) antenna input. | **V3** tile for a V3. A V2 has no tile of its own: choose **Other**. |
+| **ATS Mini V4** | He has **no V4** and no official schematic, so he makes no statement about it. | **V4** tile, build without Bluetooth only (validated here on a real V4) |
+| **Compatible copies** of the open V1 hardware | The firmware is meant for the V1 hardware "and compatibles". He warns that long-term support for the commercial (AMNVOLT) iterations is not guaranteed. | **Other** tile |
+
+A radio is a reasonable candidate for **Other** only if it matches the open V1 design:
+
+- an **ESP32-S3** microcontroller with **at least 4 MB of flash** (the flasher checks both and refuses otherwise);
+- an **SI4732** (or SI4735) radio chip;
+- the same wiring as the V1: colour display of **320 × 170** pixels, rotary encoder with push button, audio amplifier and speaker;
+- a **USB-C** port that shows up as the ESP32-S3's own USB serial port (`303a:1001`).
+
+> [!WARNING]
+> A receiver built around a **different microcontroller** (for example the classic ATS-20 / ATS-25 family, which use other chips) is **not** compatible: the flasher refuses anything that is not an ESP32-S3. A radio that has an ESP32-S3 but **different wiring** may start with a blank screen or a dead encoder. [Back up first](#backup): with a backup you can always go back.
+
+On **Other**, only the build **without Bluetooth** is offered, marked **Not tested**.
 
 ### Why no Bluetooth build on the ATS Mini V4 {#ble-on-v4}
 
@@ -508,7 +572,13 @@ Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another b
 |---|---|
 | Web Serial is not available in this browser | Use desktop Chrome, Edge, Chromium or Opera ([details](#browsers)). |
 | Web Serial needs a secure page | Open the flasher over `https://`. |
+::: if hosted
+| The firmware could not be downloaded | Check your internet connection and click **Get the firmware**. If it keeps failing, use **Use my own file instead** with the ZIP from the author's page. |
+| The downloaded file does not match the catalogue / does not have the expected size | The file was changed or damaged on the way: it is refused and nothing is written. Reload the page and try again. If it persists, report it on GitHub. |
+::: endif
+::: if user-supplied
 | Chrome says the download is insecure | The author's site uses HTTP. Choose **Keep** in the downloads list; the file is verified by SHA-256 afterwards. |
+::: endif
 | No serial port was selected | Click Connect again and choose the port in the list. If the list is empty, see "The radio did not answer". |
 | The serial port could not be opened | Another program is using the port: close serial terminals, the Arduino IDE or another tab. On Linux check [permissions](#linux-permissions). |
 | The radio did not answer | Is the radio **switched ON**? Is the cable a **data** cable? Try another USB port. If it still fails, force download mode ([Recovery](#recovery)). |
@@ -517,9 +587,11 @@ Close any serial terminal (Arduino IDE, CoolTerm, `screen`, `minicom`, another b
 | The flash memory is too small | This image needs at least 4 MB of flash. |
 | The written data does not match the file | Do not unplug the radio. Install again. If it keeps failing, try another cable or port. |
 | The USB connection was lost | Reconnect and install again. If the radio does not start, see [Recovery](#recovery). |
-| This is an application-only image meant for 0x10000 | You dropped an app-only file. Use the merged image from Berndt's ZIP. |
+| This is an application-only image meant for 0x10000 | You dropped an app-only file (only possible with **Use my own file instead**). Use the merged image from Berndt's ZIP. |
 | SHA-256 is not in the catalogue | See [Unknown files](#unknown-file). |
 | Several .bin files were found | The archive is not the author's original ZIP. Drop the `.bin` itself, or download the ZIP again. |
+| The steps stay highlighted on "Switch the radio ON" | The radio is not connected yet. Switch it on, click **Connect** and pick its port; the highlight moves on once the chip answers. |
+| No install number under "Done!" | The counter could not be reached (offline, blocked by an extension). This does not affect the install, which was verified by MD5. |
 
 ### The port does not appear at all {#no-port}
 
@@ -545,7 +617,7 @@ The ESP32-S3 **boot ROM cannot be overwritten**: a radio that no longer starts a
 This flasher needs a computer. The author describes another way that works from an **Android** phone or tablet, with two apps and a **USB-C OTG** cable. It does not have this flasher's checks, so read [What gets erased](#what-is-erased) first.
 
 1. Install **Serial USB Terminal** (Kai Morich) and **ESP32_Flash** from the Play Store.
-2. Download the ZIP and unzip the `.bin` into the folder Serial USB Terminal created in Downloads (a file manager such as Total Commander does it).
+2. Get the ZIP from the author's download section and unzip the `.bin` into the folder Serial USB Terminal created in Downloads (a file manager such as Total Commander does it).
 3. In Serial USB Terminal, before connecting: Settings, then set **Flow control** to DTR/DSR or RTS/CTS.
 4. Connect, then use the two line buttons (DTR/RTS) until the radio waits in **download mode**. Alternatively, open the radio and use its BOOT/RESET buttons.
 5. Disconnect, open **ESP32_Flash**, choose **ESP32-S3**, set **Bootloader Auto** to **OFF**, select the `.bin` and enter **0x0000** as the address.
@@ -556,15 +628,25 @@ This flasher needs a computer. The author describes another way that works from 
 
 ## Privacy and security {#privacy}
 
-- **Nothing is uploaded.** Archives, firmware, backups and logs stay in your browser and on your computer.
+- **Nothing personal is uploaded.** Archives, firmware, backups and logs stay in your browser and on your computer.
 - The page has **no analytics, no cookies, no third-party scripts and no external fonts**. Your language and theme are stored in your browser only.
 - A strict **Content Security Policy** only allows code from the page itself and forbids framing.
+::: if hosted
+- The firmware is fetched **from this site only** (an unmodified copy of the author's file), and accepted only if its size and SHA-256 match the catalogue. No proxy to any other website is used.
+- **Install counter.** After an install has been written **and verified by MD5**, the page sends one anonymous request to this site containing only the **SHA-256 of the firmware image** (a public value, the same for everyone). Nothing about you or your radio is sent: no MAC address, no cookie, no identifier. The site stores a single total (plus one total per variant) and no IP address or date per install. The number shown is indicative: it counts verified installs, not people.
+::: endif
+::: if user-supplied
 - The flasher never downloads firmware by itself and does not use any proxy to reach the author's website.
+::: endif
 - Every write is confirmed by you, written at a fixed address and verified by MD5.
 
 ## How it works {#how-it-works}
 
 The flasher is a static web page written in TypeScript. It uses [esptool-js](https://github.com/espressif/esptool-js), Espressif's JavaScript port of esptool, to talk to the ESP32-S3 ROM bootloader over Web Serial, and [fflate](https://github.com/101arrowz/fflate) to open ZIP files in the browser.
+::: if hosted
+
+On this site, a small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter. It is the only part that is not static.
+::: endif
 
 ### Image layout {#image-layout}
 
@@ -592,8 +674,17 @@ A scheduled job will check the author's page for new releases. It never removes 
 **Is this the official flasher?**
 No. It is an independent tool. Questions about the firmware itself go to the author; questions about the flasher go to [the project's GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher).
 
+::: if hosted
+**Where does the firmware come from?**
+From the author's own builds, copied **unmodified**. The flasher accepts the file only if its size and SHA-256 match the catalogue, which lists the same values as the author's original download. You can always use **Use my own file instead** with a ZIP from the author's page instead.
+
+**What is the number on the success screen?**
+The number of installs made with this flasher that were written **and verified**. It is anonymous (see [Privacy](#privacy)) and only appears after a successful install.
+::: endif
+::: if user-supplied
 **Why do I have to download the firmware myself?**
 The author has not given permission to redistribute his files, so this project does not host them. The Download button links to the author's own file, and you drop it into the flasher. If the author agrees one day, the flasher is ready to fetch a verified copy by itself.
+::: endif
 
 **Can I go back to the stock firmware?**
 Yes, with your [backup](#restore). Without a backup, you need the stock firmware file from its maker.
@@ -611,7 +702,7 @@ Not this flasher: Web Serial is a desktop browser feature. On Android there is [
 
 - **Firmware**: H. J. Berndt, all rights reserved. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
-- **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT).
+- **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter (MIT).
 - **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.
 - Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 

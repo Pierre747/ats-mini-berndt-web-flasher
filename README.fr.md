@@ -10,7 +10,7 @@
 </p>
 
 > [!NOTE]
-> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt et n'est **pas** distribué ici : vous le téléchargez sur son site et le flasheur l'ouvre localement.
+> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt. Pendant la phase de test privée, le site de test embarque une copie **non modifiée** de ses deux archives de novembre 2026 pour que le flasheur les récupère et les vérifie pour vous ; elles seront retirées avant toute publication si l'auteur n'est pas d'accord.
 
 <p align="center"><img src="docs/assets/hero-fr.webp" width="760" alt="Le flasheur : choisissez votre radio, votre firmware, déposez le fichier, installez" /></p>
 
@@ -18,9 +18,9 @@
 
 | 1. Radio | 2. Variante | 3. Fichier | 4. Installation |
 |:---:|:---:|:---:|:---:|
-| V1, V3, V4 ou autre | Sans Bluetooth (recommandée) ou Avec Bluetooth (expérimentale) | Déposez le ZIP du site de Berndt, vérifié dans le navigateur | Contrôle ESP32-S3, confirmation explicite, écriture à 0x0, vérification MD5 |
+| V1, V3, V4 ou autre | Sans Bluetooth (recommandée) ou Avec Bluetooth (expérimentale) | Récupéré pour vous et vérifié (taille, SHA-256, structure de l'image), ou votre propre ZIP | Contrôle ESP32-S3, confirmation explicite, écriture à 0x0, vérification MD5 |
 
-<p align="center"><img src="docs/assets/flasher-3-fr.webp" width="640" alt="Le fichier est vérifié dans le navigateur avant toute écriture" /></p>
+<p align="center"><img src="docs/assets/flasher-3-hosted-fr.webp" width="640" alt="Le fichier est vérifié dans le navigateur avant toute écriture" /></p>
 
 ## Variantes
 

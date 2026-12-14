@@ -111,7 +111,8 @@ describe("user interface", () => {
     expect(q<HTMLButtonElement>("#to-step-4").disabled).toBe(false);
     q<HTMLButtonElement>("#to-step-4").click();
     expect(q("#panel-4").hidden).toBe(false);
-    expect(q(".ritual .power-on").textContent).toMatch(/Switch the radio ON/);
+    expect(q(".ritual li.active").dataset.r).toBe("power");
+    expect(q(".ritual li.active").textContent).toMatch(/Switch the radio ON/);
     // still not connected: install stays disabled
     expect(q<HTMLButtonElement>("#install-btn").disabled).toBe(true);
   });

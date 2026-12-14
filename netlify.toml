@@ -32,3 +32,7 @@
   [headers.values]
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Anonymous counter of verified installs (netlify/functions/flash-count.mts, stored in Netlify Blobs).
+[functions]
+  node_bundler = "esbuild"

@@ -5,6 +5,9 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 ## [Unreleased]
 
 ### Changed
+- Step 4: the "plug, power on, connect" cards follow progress (power on highlighted until connected, then the port step); after a verified install only the success screen remains, with a "Flash another radio" button.
+- Success screen: confetti and sparkles (skipped with reduced motion) and an anonymous counter of verified installs (Netlify Function + Netlify Blobs; only the image SHA-256 is sent, nothing personal is stored).
+- Documentation follows the deployed mode (`::: if hosted` / `::: if user-supplied`): firmware fetched for you, new troubleshooting rows, new screenshots, privacy note on the counter, and a new "Other radios" section linked from step 1.
 - Redesigned flasher: a four-step wizard (radio, firmware, file, install) with original animated illustrations and very little text. Every safety gate is kept.
 - Step 3 has a one-click Download button to the author's own file for the chosen variant (no hosting, no proxy); the build without Bluetooth is preselected on every radio.
 - Hosted mode (`distribution: "hosted"` + `hostedPath`) ready for when the author allows redistribution: same-origin fetch, size and SHA-256 must match the catalogue. Off for now.

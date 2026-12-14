@@ -2,8 +2,14 @@
 
 Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur un récepteur **ATS Mini** (ESP32-S3 + SI4732/SI4735) depuis votre navigateur : ce que fait le flasheur, ce qu'il vérifie, ce qu'il efface, comment sauvegarder et restaurer votre radio, et que faire quand quelque chose ne va pas.
 
+::: if hosted
+> [!NOTE]
+> Ce flasheur est un outil **non officiel** réalisé par Sam & Pierrot. Le firmware est l'œuvre de **H. J. Berndt**. Sur ce site, le flasheur **récupère pour vous une copie non modifiée** du fichier de l'auteur et la vérifie (taille et SHA-256) avant toute écriture.
+::: endif
+::: if user-supplied
 > [!NOTE]
 > Ce flasheur est un outil **non officiel** réalisé par Sam & Pierrot. Le firmware est l'œuvre de **H. J. Berndt** et **n'est pas distribué** par ce projet : vous le téléchargez sur [le site de l'auteur](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html) et le flasheur installe seulement le fichier que vous lui donnez.
+::: endif
 
 ## Je veux… {#i-want-to}
 
@@ -15,7 +21,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - terminal | [Régler les droits du port série sous Linux](#linux-permissions) | uucp, dialout, et ce qu'il ne faut pas faire.
 - usb | [Flasher depuis un téléphone Android](#android) | Sans ordinateur, avec deux applications.
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
-- shield | [Savoir ce que deviennent mes données](#privacy) | Rien n'est envoyé. Jamais.
+- shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
 :::
 
@@ -24,10 +30,15 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 1. Ouvrez le flasheur dans **Chrome, Edge, Chromium ou Opera sur ordinateur**.
 2. Choisissez **votre radio** (V1, V3, V4 ou Autre).
 3. Choisissez la **variante du firmware**. Sur un ATS Mini V4, seule la version **sans Bluetooth** est proposée.
+::: if hosted
+4. Le flasheur **récupère le firmware pour vous** et le vérifie. Attendez **Fichier vérifié**, puis **Continuer**.
+::: endif
+::: if user-supplied
 4. **Téléchargez** le ZIP sur le site de Berndt et **déposez-le** dans le flasheur. Il est vérifié localement.
+::: endif
 5. Branchez la radio avec un câble de **données**, **allumez-la**, cliquez sur **Connecter** et choisissez son port.
 6. Cliquez sur **Installer**, cochez la confirmation, puis **Installer maintenant**.
-7. Quand **C'est fait !** s'affiche, éteignez puis rallumez la radio.
+7. Quand **C'est fait !** s'affiche (avec les confettis), éteignez puis rallumez la radio.
 
 > [!IMPORTANT]
 > Chaque installation **réinitialise les réglages et les mémoires** de la radio (voir [Ce qui est effacé](#what-is-erased)). Si vous y tenez, [sauvegardez](#backup) ou exportez-les d'abord.
@@ -45,7 +56,12 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 | Câble | Un câble USB-C qui transporte les **données** (beaucoup de câbles bon marché ne font que charger) |
 | Ordinateur | Windows, macOS, Linux ou ChromeOS avec un navigateur de bureau |
 | Navigateur | Chrome, Edge, Chromium ou Opera, version 89 ou plus récente ([détails](#browsers)) |
+::: if hosted
+| Firmware | Rien à télécharger : le flasheur récupère le fichier de l'auteur et le vérifie |
+::: endif
+::: if user-supplied
 | Firmware | L'archive ZIP de la [section de téléchargement de Berndt](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html#download) |
+::: endif
 | Temps | Environ 2 minutes pour une installation, 2 à 5 minutes pour une sauvegarde complète |
 
 ### Identifier votre radio {#identify-your-radio}
@@ -55,7 +71,7 @@ La connexion USB **ne permet pas de savoir** quelle révision d'ATS Mini vous av
 - **ATS Mini V4** : « ATS MINI V4 » est généralement imprimé sur la façade. Choisissez **V4**.
 - **ATS Mini V3 / V3S** : la boîte ou l'annonce indique V3. Choisissez **V3**.
 - **ATS Mini V1** : le modèle d'origine, en matériel libre. Choisissez **V1**.
-- **Pas sûr ?** Choisissez **Autre**. Seule la version sans Bluetooth vous sera proposée, c'est le choix sûr par défaut.
+- **Pas sûr, une V2, ou un autre récepteur ESP32-S3 + SI4732 ?** Choisissez **Autre**. Seule la version sans Bluetooth vous sera proposée, c'est le choix sûr par défaut. Voir [Autres radios](#other-radios).
 
 > [!TIP]
 > Choisir « Autre » ne vous empêche jamais d'installer la version recommandée. Cela masque seulement la version Bluetooth expérimentale.
@@ -90,6 +106,19 @@ Une carte grisée avec un cadenas n'est **pas proposée** pour la radio choisie.
 
 ### Étape 3 : le fichier du firmware {#step-file}
 
+::: if hosted
+![Étape 3 : le firmware, récupéré et vérifié pour vous](assets/flasher-3-hosted-fr.webp)
+
+Il n'y a **rien à télécharger**. Dès que vous arrivez à cette étape, le flasheur récupère sur ce site le fichier de l'auteur pour la variante choisie (`targetTinySA.zip` sans Bluetooth, `targetBLEtest.zip` avec Bluetooth) et le vérifie :
+
+- sa **taille** et son **SHA-256** doivent correspondre exactement au catalogue, sinon il est refusé ;
+- puis le ZIP est ouvert **dans votre navigateur** et toutes les vérifications décrites dans [Les vérifications expliquées](#file-checks) s'appliquent au firmware qu'il contient.
+
+Quand **Fichier vérifié** s'affiche, cliquez sur **Continuer**. Le fichier n'est modifié en rien : c'est la compilation d'origine de l'auteur.
+
+Si la récupération échoue (pas de connexion, fichier modifié), cliquez sur **Obtenir le firmware** pour réessayer. **Utiliser mon propre fichier** vous permet de déposer un ZIP ou un `.bin` que vous avez déjà, par exemple une version plus récente prise sur la page de l'auteur ; il passe par les mêmes vérifications.
+::: endif
+::: if user-supplied
 ![Étape 3 : déposer le fichier](assets/flasher-3-fr.webp)
 
 1. Cliquez sur le grand bouton **Télécharger**. Il pointe directement vers le fichier de l'auteur pour la variante choisie (`targetTinySA.zip` sans Bluetooth, sur le site de Berndt ; `targetBLEtest.zip` avec Bluetooth, via le lien Dropbox de l'auteur). Le flasheur n'héberge ni ne relaie le fichier.
@@ -100,7 +129,10 @@ Si vous préférez, **ou ouvrir la page de téléchargement de l'auteur** vous a
 > [!TIP]
 > Le site de Berndt est en HTTP simple. Chrome et Edge peuvent dire que le téléchargement « n'est pas sécurisé » : ouvrez la liste des téléchargements et choisissez **Conserver**. Le flasheur vérifie de toute façon le SHA-256 du fichier avant toute écriture.
 
-Le fichier est ouvert **dans votre navigateur**, jamais envoyé. Le flasheur lance alors toutes les vérifications décrites dans [Les vérifications expliquées](#file-checks) et affiche un verdict :
+Le fichier est ouvert **dans votre navigateur**, jamais envoyé. Le flasheur lance alors toutes les vérifications décrites dans [Les vérifications expliquées](#file-checks).
+::: endif
+
+Le verdict :
 
 - **Fichier vérifié** (vert) : le fichier est intact et son SHA-256 correspond à une version connue. Cliquez sur **Continuer**.
 - **Fichier inconnu** (orange) : l'image est valide mais absente du catalogue, par exemple une version plus récente pas encore vérifiée. Vous devez cocher une case explicite « Je comprends le risque » pour continuer. Voir [Fichiers inconnus](#unknown-file).
@@ -111,6 +143,8 @@ Cliquez sur **N vérifications réussies** pour voir la liste détaillée et le 
 ### Étape 4 : connecter et installer {#step-install}
 
 ![Étape 4 : brancher, allumer, flasher](assets/flasher-4-fr.webp)
+
+Les trois cartes vous suivent : **Allumez la radio** est mise en avant tant que la radio n'est pas connectée, puis les cartes passent au vert et **Connectez-vous et choisissez son port** prend le relais.
 
 1. **Branchez** la radio avec un câble USB de données.
 2. **Allumez la radio.** Une radio éteinte n'apparaît pas comme port série et ne peut pas être détectée. C'est la cause de problème la plus fréquente.
@@ -125,6 +159,10 @@ Le flasheur dialogue avec le bootloader de l'ESP32-S3 et affiche la puce, la tai
 5. La barre de progression montre l'écriture, puis la vérification. Ne **débranchez pas** la radio pendant ce temps.
 6. Quand **C'est fait !** s'affiche, éteignez puis rallumez la radio.
 
+![C'est fait : l'écran de réussite](assets/flasher-5-fr.webp)
+
+L'écran de réussite remplace les étapes : une courte pluie de confettis (absente si votre système demande de réduire les animations), le MD5 des données écrites, et le nombre d'installations vérifiées faites avec ce flasheur (voir [Confidentialité](#privacy)). **Flasher une autre radio** fait revenir les étapes pour la suivante.
+
 ### Ce qui se passe pendant l'installation {#what-happens}
 
 1. L'image est écrite **uniquement à l'adresse 0x0**. Le flasheur refuse toute autre adresse.
@@ -132,6 +170,9 @@ Le flasheur dialogue avec le bootloader de l'ESP32-S3 et affiche la puce, la tai
 3. Les données sont envoyées compressées, puis la puce calcule le **MD5** de la zone écrite.
 4. Le flasheur compare ce MD5 avec celui du fichier. S'ils diffèrent, il signale une erreur et vous demande de recommencer.
 5. La radio est redémarrée et le flasheur se déconnecte.
+::: if hosted
+6. Seulement à ce moment, la page ajoute un au compteur anonyme d'installations (voir [Confidentialité](#privacy)).
+::: endif
 
 ### Après l'installation {#after-install}
 
@@ -220,6 +261,29 @@ Berndt publie deux versions du même firmware :
 {{catalog:compat}}
 
 Ce tableau provient du catalogue du flasheur, les mêmes données que celles qu'il utilise. Détecter un ESP32-S3 ne garantit pas la compatibilité avec toutes les révisions matérielles.
+
+### Autres radios {#other-radios}
+
+La tuile **Autre** concerne tout récepteur qui n'est pas vendu comme ATS Mini V1, V3 ou V4. L'auteur **ne publie pas** de liste d'autres marques ou modèles. Voici ce qu'il dit du matériel pour lequel son firmware est fait :
+
+| Radio | Ce qu'en dit l'auteur | Dans ce flasheur |
+|---|---|---|
+| Le **récepteur de poche multibande ESP32-S3 + SI4732** d'origine (conception en matériel libre de Sunnygold, aussi appelé « Mini-Radio », l'ATS Mini V1) | Sa **plateforme de référence** : le firmware est écrit pour ce matériel V1 libre, avec les modifications décrites dans [Modifications matérielles](#hardware-mods). | Tuile **V1** |
+| **ATS Mini V2 et V3**, y compris les V3 d'AMNVOLT | Il possède les versions **V1 à V3** ; les deux versions sont testées sur **V1 et V3**. Il a aussi décodé du RTTY sur une V3 à l'entrée d'antenne modifiée en haute impédance (hi-Z). | Tuile **V3** pour une V3. Une V2 n'a pas de tuile : choisissez **Autre**. |
+| **ATS Mini V4** | Il n'a **pas de V4** ni de schéma officiel, il ne se prononce donc pas. | Tuile **V4**, version sans Bluetooth uniquement (validée ici sur une vraie V4) |
+| **Copies compatibles** du matériel V1 libre | Le firmware vise le matériel V1 « et les compatibles ». Il prévient que le support à long terme des itérations commerciales (AMNVOLT) n'est pas garanti. | Tuile **Autre** |
+
+Une radio n'est une candidate raisonnable pour **Autre** que si elle reprend la conception V1 libre :
+
+- un microcontrôleur **ESP32-S3** avec **au moins 4 Mo de flash** (le flasheur vérifie les deux et refuse sinon) ;
+- une puce radio **SI4732** (ou SI4735) ;
+- le même câblage que la V1 : écran couleur de **320 × 170** pixels, encodeur rotatif avec bouton, amplificateur audio et haut-parleur ;
+- un port **USB-C** qui apparaît comme le port série USB propre à l'ESP32-S3 (`303a:1001`).
+
+> [!WARNING]
+> Un récepteur construit autour d'un **autre microcontrôleur** (par exemple la famille classique ATS-20 / ATS-25, qui utilise d'autres puces) n'est **pas** compatible : le flasheur refuse tout ce qui n'est pas un ESP32-S3. Une radio avec un ESP32-S3 mais un **câblage différent** peut démarrer avec un écran noir ou un encodeur inactif. [Sauvegardez d'abord](#backup) : avec une sauvegarde, vous pouvez toujours revenir en arrière.
+
+Sur **Autre**, seule la version **sans Bluetooth** est proposée, marquée **Non testé**.
 
 ### Pourquoi pas de version Bluetooth sur l'ATS Mini V4 {#ble-on-v4}
 
@@ -508,7 +572,13 @@ Fermez tout terminal série (Arduino IDE, CoolTerm, `screen`, `minicom`, un autr
 |---|---|
 | Web Serial n'est pas disponible dans ce navigateur | Utilisez Chrome, Edge, Chromium ou Opera sur ordinateur ([détails](#browsers)). |
 | Web Serial nécessite une page sécurisée | Ouvrez le flasheur en `https://`. |
+::: if hosted
+| Le firmware n'a pas pu être téléchargé | Vérifiez votre connexion internet et cliquez sur **Obtenir le firmware**. Si l'échec persiste, utilisez **Utiliser mon propre fichier** avec le ZIP de la page de l'auteur. |
+| Le fichier téléchargé ne correspond pas au catalogue / n'a pas la taille attendue | Le fichier a été modifié ou abîmé en route : il est refusé et rien n'est écrit. Rechargez la page et réessayez. Si cela continue, signalez-le sur GitHub. |
+::: endif
+::: if user-supplied
 | Chrome dit que le téléchargement n'est pas sécurisé | Le site de l'auteur est en HTTP. Choisissez **Conserver** dans la liste des téléchargements ; le fichier est ensuite vérifié par SHA-256. |
+::: endif
 | Aucun port série n'a été sélectionné | Cliquez à nouveau sur Connecter et choisissez le port. Si la liste est vide, voir « La radio n'a pas répondu ». |
 | Le port série n'a pas pu être ouvert | Un autre programme utilise le port : fermez les terminaux série, l'Arduino IDE ou un autre onglet. Sous Linux, vérifiez les [droits](#linux-permissions). |
 | La radio n'a pas répondu | La radio est-elle **allumée** ? Le câble est-il un câble de **données** ? Essayez un autre port USB. Si cela échoue encore, forcez le mode téléchargement ([Récupération](#recovery)). |
@@ -517,9 +587,11 @@ Fermez tout terminal série (Arduino IDE, CoolTerm, `screen`, `minicom`, un autr
 | La mémoire flash est trop petite | Cette image demande au moins 4 Mo de flash. |
 | Les données écrites ne correspondent pas au fichier | Ne débranchez pas la radio. Réinstallez. Si cela persiste, essayez un autre câble ou un autre port. |
 | La connexion USB a été perdue | Reconnectez et réinstallez. Si la radio ne démarre pas, voir [Récupération](#recovery). |
-| Image d'application seule prévue pour 0x10000 | Vous avez déposé un fichier d'application seule. Utilisez l'image fusionnée du ZIP de Berndt. |
+| Image d'application seule prévue pour 0x10000 | Vous avez déposé un fichier d'application seule (possible seulement avec **Utiliser mon propre fichier**). Utilisez l'image fusionnée du ZIP de Berndt. |
 | SHA-256 absent du catalogue | Voir [Fichiers inconnus](#unknown-file). |
 | Plusieurs fichiers .bin trouvés | L'archive n'est pas le ZIP d'origine de l'auteur. Déposez directement le `.bin`, ou retéléchargez le ZIP. |
+| Les étapes restent sur « Allumez la radio » | La radio n'est pas encore connectée. Allumez-la, cliquez sur **Connecter** et choisissez son port ; la mise en avant passe à la suite dès que la puce répond. |
+| Pas de numéro d'installation sous « C'est fait ! » | Le compteur n'a pas pu être joint (hors ligne, bloqué par une extension). Cela ne change rien à l'installation, vérifiée par MD5. |
 
 ### Le port n'apparaît pas du tout {#no-port}
 
@@ -545,7 +617,7 @@ La **ROM de démarrage** de l'ESP32-S3 **ne peut pas être effacée** : une radi
 Ce flasheur demande un ordinateur. L'auteur décrit une autre méthode qui fonctionne depuis un téléphone ou une tablette **Android**, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
 
 1. Installez **Serial USB Terminal** (Kai Morich) et **ESP32_Flash** depuis le Play Store.
-2. Téléchargez le ZIP et décompressez le `.bin` dans le dossier que Serial USB Terminal a créé dans Téléchargements (un gestionnaire de fichiers comme Total Commander le fait).
+2. Récupérez le ZIP dans la section de téléchargement de l'auteur et décompressez le `.bin` dans le dossier que Serial USB Terminal a créé dans Téléchargements (un gestionnaire de fichiers comme Total Commander le fait).
 3. Dans Serial USB Terminal, avant de vous connecter : Settings, puis réglez **Flow control** sur DTR/DSR ou RTS/CTS.
 4. Connectez-vous, puis utilisez les deux boutons de lignes (DTR/RTS) jusqu'à ce que la radio attende en **mode téléchargement**. Vous pouvez aussi ouvrir la radio et utiliser ses boutons BOOT/RESET.
 5. Déconnectez-vous, ouvrez **ESP32_Flash**, choisissez **ESP32-S3**, mettez **Bootloader Auto** sur **OFF**, sélectionnez le `.bin` et indiquez **0x0000** comme adresse.
@@ -556,15 +628,25 @@ Ce flasheur demande un ordinateur. L'auteur décrit une autre méthode qui fonct
 
 ## Confidentialité et sécurité {#privacy}
 
-- **Rien n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur.
+- **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur.
 - La page n'a **ni statistiques, ni cookies, ni scripts tiers, ni polices externes**. Votre langue et votre thème sont stockés uniquement dans votre navigateur.
 - Une **Content Security Policy** stricte n'autorise que le code de la page elle-même et interdit son intégration dans un cadre.
+::: if hosted
+- Le firmware est récupéré **sur ce site uniquement** (une copie non modifiée du fichier de l'auteur) et n'est accepté que si sa taille et son SHA-256 correspondent au catalogue. Aucun proxy vers un autre site n'est utilisé.
+- **Compteur d'installations.** Une fois l'installation écrite **et vérifiée par MD5**, la page envoie à ce site une seule requête anonyme qui contient uniquement le **SHA-256 de l'image du firmware** (une valeur publique, identique pour tout le monde). Rien sur vous ni sur votre radio : pas d'adresse MAC, pas de cookie, pas d'identifiant. Le site garde un seul total (plus un total par variante), sans adresse IP ni date par installation. Le nombre affiché est indicatif : il compte des installations vérifiées, pas des personnes.
+::: endif
+::: if user-supplied
 - Le flasheur ne télécharge jamais de firmware de lui-même et n'utilise aucun proxy pour joindre le site de l'auteur.
+::: endif
 - Chaque écriture est confirmée par vous, faite à une adresse fixe et vérifiée par MD5.
 
 ## Fonctionnement {#how-it-works}
 
 Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial, et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
+::: if hosted
+
+Sur ce site, une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations. C'est la seule partie qui n'est pas statique.
+::: endif
 
 ### Organisation de l'image {#image-layout}
 
@@ -592,8 +674,17 @@ Une tâche planifiée vérifiera la page de l'auteur pour détecter les nouvelle
 **Est-ce le flasheur officiel ?**
 Non. C'est un outil indépendant. Les questions sur le firmware vont à l'auteur ; celles sur le flasheur vont sur [le GitHub du projet](https://github.com/Pierre747/ats-mini-berndt-web-flasher).
 
+::: if hosted
+**D'où vient le firmware ?**
+Des compilations de l'auteur, copiées **sans modification**. Le flasheur n'accepte le fichier que si sa taille et son SHA-256 correspondent au catalogue, qui reprend les valeurs du téléchargement d'origine de l'auteur. Vous pouvez toujours passer par **Utiliser mon propre fichier** avec un ZIP pris sur la page de l'auteur.
+
+**Quel est ce numéro sur l'écran de réussite ?**
+Le nombre d'installations faites avec ce flasheur qui ont été écrites **et vérifiées**. Il est anonyme (voir [Confidentialité](#privacy)) et n'apparaît qu'après une installation réussie.
+::: endif
+::: if user-supplied
 **Pourquoi dois-je télécharger le firmware moi-même ?**
 L'auteur n'a pas donné l'autorisation de redistribuer ses fichiers, ce projet ne les héberge donc pas. Le bouton Télécharger pointe vers le fichier de l'auteur, et vous le déposez dans le flasheur. Si l'auteur est d'accord un jour, le flasheur est prêt à récupérer lui-même une copie vérifiée.
+::: endif
 
 **Puis-je revenir au firmware d'origine ?**
 Oui, avec votre [sauvegarde](#restore). Sans sauvegarde, il vous faut le fichier d'origine fourni par le fabricant.
@@ -611,7 +702,7 @@ Pas ce flasheur : Web Serial est une fonction des navigateurs de bureau. Sous An
 
 - **Firmware** : H. J. Berndt, tous droits réservés. [Page d'origine](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasheur** : Sam & Pierrot, licence MIT. La licence MIT ne s'applique pas au firmware.
-- **Bibliothèques** : [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), icônes [Lucide](https://lucide.dev) (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL ou MIT), [pako](https://github.com/nodeca/pako) (MIT et Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) pour cette page (MIT).
+- **Bibliothèques** : [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), icônes [Lucide](https://lucide.dev) (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL ou MIT), [pako](https://github.com/nodeca/pako) (MIT et Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) pour cette page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) pour le compteur d'installations (MIT).
 - **Illustrations** : dessins originaux réalisés pour ce projet. Ils sont stylisés et sans lien avec un fabricant.
 - Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks.
 
