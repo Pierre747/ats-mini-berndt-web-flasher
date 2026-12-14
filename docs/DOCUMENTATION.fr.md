@@ -23,6 +23,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
+- code | [Construire le flasheur moi-même](#developers) | Le lancer en local, le tester, contribuer.
 :::
 
 ## Démarrage rapide {#quick-start}
@@ -758,6 +759,14 @@ L'envoi passe par l'API d'e-mails transactionnels de [Brevo](https://www.brevo.c
 
 Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. Pour tester, ouvrez **Logs & metrics › Functions › guestbook-digest** et utilisez **Run now** : le journal indique combien de messages sont partis.
 
+## Sûr par conception {#safe-by-design}
+
+- **Seulement la bonne puce.** À la connexion, le flasheur lit la puce et refuse tout ce qui n'est pas un **ESP32-S3** avec au moins **4 Mo** de flash.
+- **Seulement le bon fichier, au bon endroit.** Il n'installe qu'une **image fusionnée**, et uniquement à l'adresse **0x0** (voir [Ce qui se passe pendant l'installation](#what-happens)).
+- **Chaque fichier vérifié.** Taille et SHA-256 sont comparées à un catalogue relu, et la structure de l'image est inspectée (voir [Les vérifications expliquées](#file-checks)). Chaque écriture est relue et vérifiée par **MD5**.
+- **Rien sans vous.** Rien n'est écrit sans votre confirmation explicite. L'effacement complet n'a lieu que si vous demandez une [installation propre](#standard-vs-clean).
+- **Rien de personnel ne quitte votre ordinateur.** Pas de pistage, pas de cookies, pas de scripts tiers (voir [Confidentialité et sécurité](#privacy)).
+
 ## Confidentialité et sécurité {#privacy}
 
 - **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur.
@@ -801,6 +810,51 @@ L'en-tête de l'image indique 4 Mo. Sur les radios avec 8 ou 16 Mo de flash c'es
 ### Surveillance des mises à jour {#monitoring}
 
 Prévu : une tâche planifiée vérifiera la page de l'auteur pour repérer les nouvelles compilations. Une nouvelle compilation est d'abord **détectée**, puis vérifiée automatiquement (taille, SHA-256, structure de l'image), puis **testée sur du vrai matériel** avant d'être ajoutée au catalogue et servie par le flasheur. La tâche ne supprime jamais les données validées si la page est injoignable, et demande une validation humaine en cas de doute. Voir les [statuts](#statuses) ci-dessus. En attendant, les nouvelles versions sont ajoutées à la main.
+
+## Pour les développeurs {#developers}
+
+Le flasheur est un projet Vite + TypeScript. Il vous faut [Node.js](https://nodejs.org) 22.12 ou plus récent et Git. Les commandes sont les mêmes sur tous les systèmes ; seul le terminal change.
+
+::: os
+```powershell windows
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+npm ci
+npm run dev          # http://localhost:5173
+npm test             # tests unitaires et d'interface
+npm run build        # site statique dans dist/
+```
+```zsh macos
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+npm ci
+npm run dev          # http://localhost:5173
+npm test             # tests unitaires et d'interface
+npm run build        # site statique dans dist/
+```
+```fish linux
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+npm ci
+npm run dev          # http://localhost:5173
+npm test             # tests unitaires et d'interface
+npm run build        # site statique dans dist/
+```
+```bash linux
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+npm ci
+npm run dev          # http://localhost:5173
+npm test             # tests unitaires et d'interface
+npm run build        # site statique dans dist/
+```
+:::
+
+- `firmware/catalog.json` est la source unique de vérité pour les versions et leurs empreintes.
+- `npm run build` lance aussi `npm run firmware`, qui télécharge les archives de l'auteur dans `public/firmware/` (ignoré par Git) et ne les garde que si leur taille et leur SHA-256 correspondent au catalogue. Pour ne pas les télécharger (comme en CI), définissez `FETCH_FIRMWARE=skip`.
+- Sources de cette documentation : `docs/DOCUMENTATION.md` et `docs/DOCUMENTATION.fr.md`, rendues par `scripts/build-docs.mjs`.
+- Les animations du README sont des SVG générés par `scripts/readme-art/gen.py` (voir le fichier pour l'utilisation).
+- Voir [CONTRIBUTING.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/CONTRIBUTING.md) et [SECURITY.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/SECURITY.md).
 
 ## FAQ {#faq}
 
