@@ -44,6 +44,8 @@ export interface Entry extends Submission {
   flags?: string[];
   /** When this approved entry was included in the weekly e-mail digest to the author (never sent twice). */
   digestSentAt?: string;
+  /** When the moderator was alerted that this entry is waiting (never alerted twice). */
+  notifiedAt?: string;
 }
 
 export type FieldError = "name" | "message" | "country" | "radio";

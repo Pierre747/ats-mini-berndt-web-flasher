@@ -5,6 +5,7 @@ import { deriveKey } from "altcha-lib/algorithms/web/pbkdf2";
 import { handleAdmin, handleGuestbook, isModerator } from "../../server/guestbook";
 import { moderate } from "../../server/guestbook-moderation";
 import { buildDigest, isoWeek, runDigest, translateToGerman } from "../../server/guestbook-digest";
+import { runNotify } from "../../server/guestbook-notify";
 import { cleanText, flagEmoji, parseSubmission, type Entry } from "../../src/guestbook/model";
 import { memoryGuestbook } from "../helpers/memory-guestbook";
 
@@ -196,5 +197,34 @@ describe("weekly digest", () => {
   it("still sends the originals when the translation fails", async () => {
     const items = await translateToGerman([entry("a", "Merci")], "key:fx", (async () => new Response("", { status: 456 })) as typeof fetch);
     expect(items).toEqual([{ entry: entry("a", "Merci") }]);
+  });
+});
+
+describe("moderator alert", () => {
+  const pending = (id: string, message: string): Entry => ({ id, createdAt: `2026-12-14T1${id.length}:00:00.000Z`, name: "Sam", country: "FR", radio: "v4", message, lang: "fr" });
+
+  it("is off without a channel", async () => {
+    expect(await runNotify(memoryGuestbook(), {}, vi.fn())).toBe("disabled");
+    expect(await runNotify(memoryGuestbook(), { GUESTBOOK_NTFY_TOPIC: "short" }, vi.fn())).toBe("disabled");
+  });
+
+  it("announces waiting messages once, by e-mail and phone, and skips quiet hours", async () => {
+    const store = memoryGuestbook();
+    await store.set("pending/a", pending("a", "Merci beaucoup !"));
+    await store.set("pending/b", pending("b", "Danke!"));
+    const f = vi.fn(async () => new Response("{}", { status: 200 }));
+    const env = { GUESTBOOK_NOTIFY_TO: "me@example.test", BREVO_API_KEY: "k", GUESTBOOK_NTFY_TOPIC: "gb-0123456789abcdef" };
+    expect(await runNotify(store, env, f)).toEqual({ notified: 2, channels: ["email", "push"] });
+    const push = JSON.parse((f.mock.calls[1] as unknown as [string, RequestInit])[1].body as string);
+    expect(push).toMatchObject({ topic: "gb-0123456789abcdef", title: "Livre d'or : 2 messages à valider", click: expect.stringContaining("/guestbook/admin/") });
+    expect(await runNotify(store, env, f)).toBe("nothing_new");
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again next hour when every channel failed", async () => {
+    const store = memoryGuestbook();
+    await store.set("pending/a", pending("a", "Merci"));
+    await expect(runNotify(store, { GUESTBOOK_NTFY_TOPIC: "gb-0123456789abcdef" }, async () => new Response("", { status: 500 }))).rejects.toThrow();
+    expect((await store.get<Entry>("pending/a"))?.notifiedAt).toBeUndefined();
   });
 });

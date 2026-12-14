@@ -676,6 +676,7 @@ Quand un message est refusé, le formulaire dit pourquoi et rien n'est enregistr
 - **Uniquement ce que vous écrivez** (prénom ou pseudo, pays si vous l'avez choisi, radio, message), la langue de la page, ainsi que la date et l'heure d'envoi. Seul le jour est affiché publiquement.
 - **Pas de compte, pas d'adresse e-mail, pas de cookie.** Rien ne vous est demandé qui permette de vous identifier, en dehors de ce que vous choisissez d'écrire.
 - **Anti-spam sans pistage.** La page résout un petit calcul en arrière-plan ([ALTCHA](https://altcha.org), hébergé par le site : aucun service tiers, aucun cookie). Pour limiter chaque connexion à 3 messages par jour, le site garde une **empreinte chiffrée de votre adresse IP pour la journée en cours seulement**, jamais l'adresse elle-même ; ces empreintes sont effacées au bout de deux jours au plus.
+- Les alertes du modérateur (si elles sont activées) transmettent le nom et le début d'un message en attente à son téléphone via le service ntfy, ou à sa boîte mail via Brevo.
 - Un message refusé est **supprimé**, pas archivé. Pour faire retirer un message publié, ouvrez une [issue sur GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher/issues) ou demandez au modérateur.
 
 ### Modération (propriétaire du site) {#guestbook-moderation}
@@ -710,6 +711,36 @@ openssl rand -hex 32
 
 > [!WARNING]
 > Gardez le secret pour vous. Quiconque le possède peut publier ou supprimer des messages. S'il a fuité, créez-en un nouveau et remplacez la variable sur Netlify (puis redéployez).
+
+### Alertes pour le modérateur {#guestbook-alerts}
+
+Le site peut vous prévenir quand des messages attendent d'être relus, **au plus toutes les 15 minutes** et seulement s'il y a du nouveau : une notification sur votre téléphone, un e-mail, ou les deux. Chaque message en attente n'est annoncé qu'une fois. L'alerte montre le nom et le début de chaque message (pas encore public) et ouvre la page de modération quand on la touche.
+
+**Sur votre téléphone (recommandé), avec [ntfy](https://ntfy.sh)**, une application de notifications libre et gratuite, sans compte :
+
+1. Installez **ntfy** ([Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy), [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/) ou [iPhone](https://apps.apple.com/app/ntfy/id1625396347)).
+2. Créez un long nom de sujet aléatoire ; il sert de mot de passe, car quiconque le connaît peut lire les alertes :
+
+::: os
+```powershell windows
+$b = New-Object byte[] 12; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); "livre-dor-" + (-join ($b | ForEach-Object { $_.ToString('x2') }))
+```
+```zsh macos
+echo "livre-dor-$(openssl rand -hex 12)"
+```
+```fish linux
+echo "livre-dor-"(openssl rand -hex 12)
+```
+```bash linux
+echo "livre-dor-$(openssl rand -hex 12)"
+```
+:::
+
+3. Dans l'application, touchez **+ (Subscribe to topic)** et collez ce nom (serveur : `ntfy.sh`).
+4. Sur Netlify, ajoutez la variable `GUESTBOOK_NTFY_TOPIC` avec le même nom (marquée comme secrète), puis redéployez. Pour utiliser votre propre serveur ntfy, définissez aussi `GUESTBOOK_NTFY_SERVER` (par exemple `https://ntfy.example.org`).
+5. Testez : envoyez un message dans le livre d'or, puis attendez jusqu'à 15 minutes, ou ouvrez **Logs & metrics › Functions › guestbook-notify** sur Netlify et utilisez **Run now**.
+
+**Par e-mail (facultatif)**, via Brevo (voir [l'e-mail hebdomadaire](#guestbook-digest) pour le compte et la clé) : définissez `GUESTBOOK_NOTIFY_TO` avec votre adresse, qui doit être un expéditeur vérifié dans Brevo, ainsi que `BREVO_API_KEY`.
 
 ### E-mail hebdomadaire à l'auteur (facultatif) {#guestbook-digest}
 
@@ -747,7 +778,7 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial, et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
 ::: if hosted
 
-Les archives de l'auteur ne sont pas stockées dans le dépôt Git du projet : la construction du site les télécharge depuis ses liens et ne les déploie que si leur taille et leur SHA-256 correspondent au catalogue. Une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations, et trois autres font tourner le [livre d'or](#guestbook) (messages, modération, e-mail hebdomadaire facultatif). Ce sont les seules parties qui ne sont pas statiques.
+Les archives de l'auteur ne sont pas stockées dans le dépôt Git du projet : la construction du site les télécharge depuis ses liens et ne les déploie que si leur taille et leur SHA-256 correspondent au catalogue. Une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations, et quatre autres font tourner le [livre d'or](#guestbook) (messages, modération, alertes du modérateur, e-mail hebdomadaire facultatif). Ce sont les seules parties qui ne sont pas statiques.
 ::: endif
 
 ### Organisation de l'image {#image-layout}
