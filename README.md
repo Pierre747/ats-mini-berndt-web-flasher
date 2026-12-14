@@ -14,9 +14,10 @@
 </p>
 
 <p align="center">
-  🖥️ Chrome, Edge or Opera on a computer &nbsp;·&nbsp; 🔌 a USB-C <b>data</b> cable &nbsp;·&nbsp; 📻 any ATS Mini<br/>
-  <sub><a href="README.fr.md">🇫🇷 Lire en français</a></sub>
+  🖥️ Chrome, Edge or Opera on a computer &nbsp;·&nbsp; 🔌 a USB-C <b>data</b> cable &nbsp;·&nbsp; 📻 any ATS Mini
 </p>
+
+<p align="center"><sub><a href="README.fr.md">🇫🇷 Lire en français</a></sub></p>
 
 <br/>
 
@@ -73,10 +74,8 @@ Plug the radio in, switch it on, click **Connect**, then **Install**. Two minute
 
 <br/>
 
-<p align="center"><sub>
-  Firmware by <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html"><b>H. J. Berndt</b></a>, all rights reserved, served unmodified with his permission and never stored in this repository.<br/>
-  Flasher code under the <a href="LICENSE">MIT licence</a>, which does not cover the firmware. Unofficial tool, not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.<br/>
-  Developers: <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#developers">build it yourself</a>.
-</sub></p>
+<p align="center"><sub>Firmware by <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html"><b>H. J. Berndt</b></a>, all rights reserved, served unmodified with his permission and never stored in this repository.</sub></p>
+<p align="center"><sub>Flasher code under the <a href="LICENSE">MIT licence</a>, which does not cover the firmware. Unofficial tool, not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.</sub></p>
+<p align="center"><sub>Developers: <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#developers">build it yourself</a>.</sub></p>
 
 <p align="center"><b>Made with passion by Sam &amp; Pierrot.</b></p>
