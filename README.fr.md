@@ -65,7 +65,7 @@ Branchez la radio, allumez-la, cliquez sur **Connecter**, puis **Installer**. De
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/docs-button-fr-dark.svg" />
       <img src="docs/assets/readme/docs-button-fr-light.svg" width="380" alt="Une question ? La documentation : sauvegarde, dépannage, FAQ" />
     </picture></a>
-  <a href="https://ats-mini-berndt-web-flasher.netlify.app/guestbook/?lang=fr#write">
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/guestbook/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/guestbook-button-fr-dark.svg" />
       <img src="docs/assets/readme/guestbook-button-fr-light.svg" width="380" alt="Dites merci à Berndt : un petit mot dans le livre d'or" />
