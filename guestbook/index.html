@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-US" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <title>Guestbook — ATS Mini Berndt Flasher</title>
+    <script type="module" src="../src/guestbook/page.ts"></script>
+  </head>
+  <body class="gb" data-title-key="gb.meta_title" data-description-key="gb.meta_description">
+    <a class="skip" href="#main" data-i18n="header.skip">Skip to content</a>
+    <div class="aurora" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../logo.svg" alt="" width="34" height="34" />
+        <span>ATS Mini <b>Berndt</b> Flasher</span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <a href="../" data-i18n-attr="aria-label:gb.to_flasher;title:gb.to_flasher">
+          <i data-lucide="zap" aria-hidden="true"></i><span data-i18n="gb.flasher">Flasher</span>
+        </a>
+        <a id="docs-link" href="../documentation/">
+          <i data-lucide="book-open" aria-hidden="true"></i><span data-i18n="header.docs">Documentation</span>
+        </a>
+        <label class="lang">
+          <i data-lucide="languages" aria-hidden="true"></i>
+          <span class="sr-only" data-i18n="header.language">Language</span>
+          <select id="lang-select"></select>
+        </label>
+        <button id="theme-toggle" class="icon-btn" type="button" data-i18n-attr="aria-label:header.theme;title:header.theme">
+          <i data-lucide="sun-moon" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="gb-hero">
+        <div class="gb-art" aria-hidden="true">
+          <svg viewBox="0 0 200 160" role="presentation">
+            <defs>
+              <linearGradient id="gb-page" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2a2245" />
+                <stop offset="1" stop-color="#1b1630" />
+              </linearGradient>
+              <linearGradient id="gb-heart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#f0abfc" />
+                <stop offset="1" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <g class="gb-waves" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round">
+              <path class="w0" d="M84 40 a22 22 0 0 1 32 0" />
+              <path class="w1" d="M74 30 a36 36 0 0 1 52 0" />
+              <path class="w2" d="M64 20 a50 50 0 0 1 72 0" />
+            </g>
+            <g class="gb-book">
+              <path d="M100 70 C80 58 50 56 26 62 V146 C50 140 80 142 100 154 Z" fill="url(#gb-page)" stroke="#8b5cf6" stroke-width="2" />
+              <path d="M100 70 C120 58 150 56 174 62 V146 C150 140 120 142 100 154 Z" fill="url(#gb-page)" stroke="#8b5cf6" stroke-width="2" />
+              <g stroke="#a49cbf" stroke-width="2.5" stroke-linecap="round" opacity="0.55">
+                <path d="M40 84 H86" /><path d="M40 98 H80" /><path d="M40 112 H86" /><path d="M40 126 H70" />
+                <path d="M114 84 H160" /><path d="M120 98 H160" /><path d="M114 112 H150" />
+              </g>
+            </g>
+            <path class="gb-heart" d="M100 66 C100 66 82 55 82 44 C82 37 87 33 92 33 C96 33 99 36 100 38 C101 36 104 33 108 33 C113 33 118 37 118 44 C118 55 100 66 100 66 Z" fill="url(#gb-heart)" />
+          </svg>
+        </div>
+        <div class="gb-hero-text">
+          <h1 data-i18n="gb.title"></h1>
+          <p class="lead" data-i18n="gb.lead"></p>
+          <button id="write-btn" class="btn primary big" type="button"><i data-lucide="pen-line" aria-hidden="true"></i><span data-i18n="gb.write"></span></button>
+        </div>
+      </section>
+
+      <section id="write" class="panel gb-form-panel" aria-labelledby="gb-form-title" hidden>
+        <h2 id="gb-form-title" tabindex="-1" data-i18n="gb.form_title"></h2>
+        <form id="gb-form" novalidate>
+          <div class="gb-grid">
+            <label class="field">
+              <span data-i18n="gb.name"></span>
+              <input id="gb-name" name="name" type="text" autocomplete="nickname" maxlength="40" required data-i18n-attr="placeholder:gb.name_ph" />
+            </label>
+            <label class="field">
+              <span data-i18n="gb.country"></span>
+              <select id="gb-country" name="country"></select>
+            </label>
+            <label class="field">
+              <span data-i18n="gb.radio"></span>
+              <select id="gb-radio" name="radio"></select>
+            </label>
+          </div>
+          <label class="field">
+            <span data-i18n="gb.message"></span>
+            <textarea id="gb-message" name="message" rows="5" maxlength="600" required data-i18n-attr="placeholder:gb.message_ph"></textarea>
+            <span id="gb-count" class="field-count" aria-live="polite"></span>
+          </label>
+          <!-- Honeypot: hidden from people, filled in by some bots. -->
+          <div class="hp" aria-hidden="true">
+            <label>Website <input id="gb-website" name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="gb-rules">
+            <i data-lucide="heart-handshake" aria-hidden="true"></i>
+            <p data-i18n="gb.rules"></p>
+          </div>
+          <p class="small muted gb-privacy"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="gb.privacy"></span> <a id="gb-privacy-link" href="../documentation/#guestbook" data-i18n="gb.privacy_more"></a></p>
+          <div id="gb-status" class="gb-status" role="status" aria-live="polite"></div>
+          <div class="row end">
+            <button id="gb-submit" class="btn primary" type="submit"><i data-lucide="send" aria-hidden="true"></i><span data-i18n="gb.send"></span></button>
+          </div>
+        </form>
+        <div id="gb-thanks" class="gb-thanks" hidden>
+          <div class="success-badge"><i data-lucide="heart" aria-hidden="true"></i></div>
+          <h3 data-i18n="gb.thanks_title"></h3>
+          <p data-i18n="gb.thanks"></p>
+        </div>
+      </section>
+
+      <section class="gb-list-section" aria-labelledby="gb-list-title">
+        <h2 id="gb-list-title"><span data-i18n="gb.messages"></span> <span id="gb-total" class="gb-total"></span></h2>
+        <div id="gb-list" class="gb-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="small muted"><span data-i18n="footer.credit"></span> <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html" rel="noopener external" target="_blank" data-i18n="header.berndt"></a></p>
+      <p class="small muted" data-i18n="footer.affiliation"></p>
+      <p class="signature" data-i18n="footer.signature"></p>
+    </footer>
+  </body>
+</html>

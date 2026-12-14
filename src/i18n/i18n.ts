@@ -93,8 +93,10 @@ export function applyTranslations(root: ParentNode): void {
     }
   });
   const title = document.querySelector("title");
-  if (title) title.textContent = t("meta.title");
-  document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta.description"));
+  // Each page names its own title and description keys on <body data-title-key data-description-key>.
+  const body = typeof document !== "undefined" ? document.body : null;
+  if (title) title.textContent = t(body?.dataset.titleKey ?? "meta.title");
+  document.querySelector('meta[name="description"]')?.setAttribute("content", t(body?.dataset.descriptionKey ?? "meta.description"));
 }
 
 export function formatBytes(n: number, lang: Lang = current): string {

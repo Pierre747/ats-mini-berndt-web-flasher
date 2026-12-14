@@ -19,9 +19,12 @@
   },
   "dependencies": {
     "@netlify/blobs": "11.1.13",
+    "altcha-lib": "2.10.0",
     "esptool-js": "0.7.1",
     "fflate": "0.8.4",
     "lucide": "1.91.0",
+    "naughty-words": "1.2.0",
+    "obscenity": "0.4.6",
     "spark-md5": "3.0.2"
   },
   "devDependencies": {

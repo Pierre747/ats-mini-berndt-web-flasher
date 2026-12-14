@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-US" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <title>Guestbook moderation</title>
+    <script type="module" src="../../src/guestbook/admin.ts"></script>
+  </head>
+  <body class="gb" data-title-key="gba.title">
+    <div class="aurora" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../../logo.svg" alt="" width="34" height="34" />
+        <span data-i18n="gba.title">Moderation</span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <button id="logout-btn" class="btn ghost small-btn" type="button" hidden><i data-lucide="log-out" aria-hidden="true"></i><span data-i18n="gba.logout"></span></button>
+        <label class="lang">
+          <i data-lucide="languages" aria-hidden="true"></i>
+          <span class="sr-only" data-i18n="header.language">Language</span>
+          <select id="lang-select"></select>
+        </label>
+        <button id="theme-toggle" class="icon-btn" type="button" data-i18n-attr="aria-label:header.theme;title:header.theme">
+          <i data-lucide="sun-moon" aria-hidden="true"></i>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section id="login" class="panel gb-login">
+        <div class="card-icon"><i data-lucide="key-round" aria-hidden="true"></i></div>
+        <h1 data-i18n="gba.login_title"></h1>
+        <p class="muted small" data-i18n="gba.login_lead"></p>
+        <form id="login-form">
+          <label class="field">
+            <span data-i18n="gba.token"></span>
+            <input id="token" type="password" autocomplete="current-password" required />
+          </label>
+          <p id="login-status" class="gb-status error" role="status"></p>
+          <div class="row end"><button class="btn primary" type="submit" data-i18n="gba.login"></button></div>
+        </form>
+      </section>
+
+      <section id="board" hidden>
+        <h2><span data-i18n="gba.pending"></span> <span id="pending-count" class="gb-total"></span></h2>
+        <div id="pending" class="gb-list"></div>
+        <h2><span data-i18n="gba.published"></span> <span id="approved-count" class="gb-total"></span></h2>
+        <div id="approved" class="gb-list"></div>
+      </section>
+    </main>
+  </body>
+</html>

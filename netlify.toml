@@ -33,6 +33,13 @@
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow, noarchive"
 
+# Guestbook moderation page: never indexed (it is useless without the secret anyway).
+[[headers]]
+  for = "/guestbook/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Anonymous counter of verified installs (netlify/functions/flash-count.mts, stored in Netlify Blobs).
 [functions]
   node_bundler = "esbuild"

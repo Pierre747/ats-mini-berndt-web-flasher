@@ -14,6 +14,8 @@
   &nbsp;·&nbsp;
   <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/"><b>📖 Documentation</b></a>
   &nbsp;·&nbsp;
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/guestbook/?lang=en"><b>💜 Guestbook</b></a>
+  &nbsp;·&nbsp;
   <a href="README.fr.md">🇫🇷 Français</a>
 </p>
 
@@ -42,6 +44,10 @@ You need **desktop Chrome, Edge, Chromium or Opera** and a USB-C **data** cable.
 
 > [!IMPORTANT]
 > Installing resets the radio's settings and memories. [Back up first](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#backup).
+
+## Say thanks to Berndt
+
+Been using the firmware for a while and enjoying it? Leave H. J. Berndt a few words in the **[guestbook](https://ats-mini-berndt-web-flasher.netlify.app/guestbook/?lang=en#write)**. No money involved, just a thank-you he can read. Messages are reviewed before they appear.
 
 ## Learn more
 
