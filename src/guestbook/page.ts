@@ -7,16 +7,17 @@ import { celebrate } from "../ui/celebrate";
 import { initLang, initTheme } from "../ui/chrome";
 import { $, h, icon } from "../ui/dom";
 import { loadEntries, sendEntry, solvePow, type PublicEntry } from "./api";
-import { COUNTRIES, LIMITS, RADIOS, flagEmoji, textLength, type EntryLang, type RadioModel } from "./model";
+import { CountryPicker } from "./country-picker";
+import { LIMITS, RADIOS, flagEmoji, textLength, type EntryLang, type RadioModel } from "./model";
 
 let entries: PublicEntry[] | null = null;
 let loadFailed = false;
 let pow: ReturnType<typeof solvePow> | null = null;
 let sending = false;
+let countryPicker: CountryPicker | null = null;
 
 const form = () => $("gb-form") as HTMLFormElement;
 const nameInput = () => $("gb-name") as HTMLInputElement;
-const countrySelect = () => $("gb-country") as HTMLSelectElement;
 const radioSelect = () => $("gb-radio") as HTMLSelectElement;
 const messageInput = () => $("gb-message") as HTMLTextAreaElement;
 
@@ -39,11 +40,7 @@ export function radioLabel(radio: RadioModel): string {
 
 /* ---------------- form ---------------- */
 function fillSelects(): void {
-  const country = countrySelect().value;
-  const collator = new Intl.Collator(htmlLang());
-  const options = COUNTRIES.map((c) => ({ c, name: countryName(c) })).sort((a, b) => collator.compare(a.name, b.name));
-  countrySelect().replaceChildren(h("option", { value: "" }, t("gb.country_none")), ...options.map((o) => h("option", { value: o.c }, `${flagEmoji(o.c)} ${o.name}`)));
-  countrySelect().value = country;
+  countryPicker?.refresh();
 
   const radio = radioSelect().value || "v4";
   radioSelect().replaceChildren(...RADIOS.map((r) => h("option", { value: r }, radioLabel(r))));
@@ -101,7 +98,7 @@ async function submit(e: SubmitEvent): Promise<void> {
     const entry = {
       name,
       message,
-      country: countrySelect().value,
+      country: countryPicker?.value ?? "",
       radio: radioSelect().value as RadioModel,
       lang: getLang() as EntryLang,
       website: ($("gb-website") as HTMLInputElement).value,
@@ -191,6 +188,7 @@ function renderAll(): void {
 function init(): void {
   createIcons({ icons: { BookOpen, HeartHandshake, Heart, Languages, PenLine, Send, ShieldCheck, SunMoon, Zap } });
   initTheme();
+  countryPicker = new CountryPicker($("gb-country") as HTMLInputElement, $("gb-country-list") as HTMLUListElement, () => getLang());
   initLang(() => renderAll());
   $("write-btn").addEventListener("click", () => openForm());
   form().addEventListener("submit", (e) => void submit(e));
