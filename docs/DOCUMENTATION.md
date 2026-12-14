@@ -240,7 +240,7 @@ Berndt publishes two builds of the same firmware:
 | Archive / binary | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
 | CW and RTTY decoders | yes, **with the [GPIO 11 wire](#hardware-mods)** | yes, **with the [GPIO 11 wire](#hardware-mods)** |
 | SSTV and WeFAX decoders | yes, **with the I2S microphone mod** | no |
-| Audio spectrum | yes | yes |
+| Audio spectrum and waterfall with peaks (I2S) | yes, **with the I2S microphone mod** | **no** (no I2S in this build) |
 | USB serial remote control | yes | yes |
 | Bluetooth LE serial remote control | no | yes |
 | TinySA integration (experimental) | yes | yes |
@@ -287,14 +287,14 @@ The Bluetooth build is offered on every radio, the V4 included, because the auth
 The firmware runs on an unmodified radio, but two features need a small hardware change. The author develops and tests with both, on V1 and V3, built with an older ESP32-S3 Arduino core; settings are tuned for exactly this setup, and a different sound path may need different parameters.
 
 - **CW and RTTY decoders: a wire to GPIO 11.** So that the ESP32-S3 can hear the audio, a simple wire must connect **pin 8 of the audio amplifier IC** to **IO11** of the ESP32-S3. Without it, the decoders receive nothing. With it, tones around 1 kHz are detected from volume **30** upwards.
-- **SSTV, WeFAX and the fast waterfall: the I2S microphone** (next section).
+- **SSTV, WeFAX, the audio spectrum and its fast waterfall: the I2S microphone** (next section, build without Bluetooth only).
 
 > [!WARNING]
 > These are modifications inside the radio, at your own risk. The author documents them for the open V1 hardware. He has no V4 and no official V4 schematic, and he states that long-term support for the commercial (AMNVOLT) variants is not guaranteed.
 
 ### The I2S microphone mod {#i2s-mod}
 
-SSTV and WeFAX decoding need an **INMP441** I2S microphone wired to **GPIO 12, 13 and 14**, plus 3.3 V and GND, as described by the author on a V1. Without it those decoders have no audio input. Unshielded wires can disturb reception while an I2S decoder is running.
+SSTV and WeFAX decoding, and the audio spectrum with its fast waterfall, need an **INMP441** I2S microphone wired to **GPIO 12, 13 and 14**, plus 3.3 V and GND, as described by the author on a V1. Without it these functions have no audio input. The Bluetooth build has no I2S at all, so none of them is available there, even with the microphone. Unshielded wires can disturb reception while an I2S decoder is running.
 
 ### After installing the Bluetooth build {#ble-setup}
 

@@ -90,7 +90,7 @@
         "rtty",
         "sstv_i2s",
         "wefax_i2s",
-        "audio_spectrum",
+        "audio_spectrum_i2s",
         "usb_serial",
         "tinysa"
       ],
@@ -135,7 +135,6 @@
       "features": [
         "cw",
         "rtty",
-        "audio_spectrum",
         "usb_serial",
         "ble_serial",
         "tinysa"
@@ -146,6 +145,7 @@
       ],
       "limitations": [
         "no_i2s",
+        "no_audio_spectrum",
         "no_sstv_wefax",
         "low_ram",
         "higher_power",

@@ -240,7 +240,7 @@ Berndt publie deux versions du même firmware :
 | Archive / binaire | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
 | Décodeurs CW et RTTY | oui, **avec le [fil GPIO 11](#hardware-mods)** | oui, **avec le [fil GPIO 11](#hardware-mods)** |
 | Décodeurs SSTV et WeFAX | oui, **avec le mod micro I2S** | non |
-| Spectre audio | oui | oui |
+| Spectre audio et cascade avec pics (I2S) | oui, **avec le mod micro I2S** | **non** (pas d'I2S dans cette version) |
 | Contrôle à distance par USB série | oui | oui |
 | Contrôle à distance par Bluetooth LE | non | oui |
 | Intégration TinySA (expérimentale) | oui | oui |
@@ -287,14 +287,14 @@ La version Bluetooth est proposée sur toutes les radios, V4 comprise, car le fi
 Le firmware fonctionne sur une radio non modifiée, mais deux fonctions demandent une petite modification matérielle. L'auteur développe et teste avec les deux, sur V1 et V3, compilé avec un ancien cœur Arduino ESP32-S3 ; les réglages sont optimisés pour exactement cette configuration, et un autre chemin audio peut demander d'autres paramètres.
 
 - **Décodeurs CW et RTTY : un fil vers la GPIO 11.** Pour que l'ESP32-S3 entende le son, un simple fil doit relier la **broche 8 du circuit amplificateur audio** à l'**IO11** de l'ESP32-S3. Sans lui, les décodeurs ne reçoivent rien. Avec lui, les tons autour de 1 kHz sont détectés à partir du volume **30**.
-- **SSTV, WeFAX et la cascade rapide : le micro I2S** (section suivante).
+- **SSTV, WeFAX, le spectre audio et sa cascade rapide : le micro I2S** (section suivante, version sans Bluetooth uniquement).
 
 > [!WARNING]
 > Ce sont des modifications à l'intérieur de la radio, à vos risques. L'auteur les documente pour le matériel ouvert V1. Il n'a ni V4 ni schéma officiel du V4, et il indique que le support à long terme des variantes commerciales (AMNVOLT) n'est pas garanti.
 
 ### Le mod micro I2S {#i2s-mod}
 
-Le décodage SSTV et WeFAX demande un micro I2S **INMP441** relié aux **GPIO 12, 13 et 14**, plus le 3,3 V et la masse, comme décrit par l'auteur sur un V1. Sans lui, ces décodeurs n'ont pas d'entrée audio. Des fils non blindés peuvent perturber la réception quand un décodeur I2S tourne.
+Le décodage SSTV et WeFAX, ainsi que le spectre audio et sa cascade rapide, demandent un micro I2S **INMP441** relié aux **GPIO 12, 13 et 14**, plus le 3,3 V et la masse, comme décrit par l'auteur sur un V1. Sans lui, ces fonctions n'ont pas d'entrée audio. La version Bluetooth n'a pas du tout d'I2S : aucune d'elles n'y est disponible, même avec le micro. Des fils non blindés peuvent perturber la réception quand un décodeur I2S tourne.
 
 ### Après l'installation de la version Bluetooth {#ble-setup}
 

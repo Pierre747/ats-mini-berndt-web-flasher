@@ -47,7 +47,10 @@ describe("user interface", () => {
     expect(cards()).toHaveLength(2);
     expect(cards()[0].querySelector(".badge")!.textContent).toBe("Recommended");
     expect(cards()[1].querySelector(".badge")!.textContent).toBe("Experimental");
-    expect(cards()[1].textContent).toMatch(/no SSTV or WeFAX/);
+    expect(cards()[1].textContent).toMatch(/no SSTV, WeFAX or audio spectrum/);
+    // the BLE build has no I2S, hence no audio spectrum (the author's correction, 2026-12-14)
+    expect(cards()[1].textContent).not.toMatch(/Audio spectrum/);
+    expect(cards()[0].textContent).toMatch(/Audio spectrum · I2S mod/);
   });
 
   it("preselects the build without Bluetooth and offers the Bluetooth build to everyone, flagged untested on V4", () => {
