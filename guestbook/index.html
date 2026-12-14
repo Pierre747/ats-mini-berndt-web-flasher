@@ -82,10 +82,11 @@
               <span data-i18n="gb.name"></span>
               <input id="gb-name" name="name" type="text" autocomplete="nickname" maxlength="40" required data-i18n-attr="placeholder:gb.name_ph" />
             </label>
-            <label class="field">
-              <span data-i18n="gb.country"></span>
-              <select id="gb-country" name="country"></select>
-            </label>
+            <div class="field country-field">
+              <label for="gb-country" data-i18n="gb.country"></label>
+              <input id="gb-country" name="country" type="text" spellcheck="false" />
+              <ul id="gb-country-list" class="country-list"></ul>
+            </div>
             <label class="field">
               <span data-i18n="gb.radio"></span>
               <select id="gb-radio" name="radio"></select>
