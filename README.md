@@ -65,7 +65,7 @@ Plug the radio in, switch it on, click **Connect**, then **Install**. Two minute
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/docs-button-en-dark.svg" />
       <img src="docs/assets/readme/docs-button-en-light.svg" width="350" alt="Questions? Read the docs: backup, troubleshooting, FAQ" />
     </picture></a>
-  <a href="https://ats-mini-berndt-web-flasher.netlify.app/guestbook/?lang=en#write">
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/guestbook/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/guestbook-button-en-dark.svg" />
       <img src="docs/assets/readme/guestbook-button-en-light.svg" width="350" alt="Say thanks to Berndt: leave a word in the guestbook" />
