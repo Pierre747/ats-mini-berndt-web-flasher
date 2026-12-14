@@ -7,6 +7,7 @@
     <meta name="description" content="" />
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/atom+xml" title="ATS Mini Berndt firmware releases" href="./releases.atom" />
     <title>ATS Mini — Berndt Web Flasher</title>
     <script type="module" src="./src/main.ts"></script>
   </head>
@@ -48,6 +49,7 @@
           <p class="lead" data-i18n="hero.lead"></p>
           <div class="hero-meta">
             <span id="serial-status" class="pill" role="status"></span>
+            <button id="update-pill" class="pill new" type="button" hidden></button>
             <span class="pill subtle"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="hero.local"></span></span>
           </div>
           <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>

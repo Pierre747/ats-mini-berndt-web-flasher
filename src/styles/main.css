@@ -123,6 +123,11 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .pill.bad { color: var(--danger); }
 .pill.subtle { color: var(--muted); }
 .pill svg.lucide { width: 16px; height: 16px; }
+/* "New version since your last flash": small, quiet, only shown to returning users. */
+.pill.new { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); cursor: pointer; font: inherit; font-size: 0.86rem; }
+.pill.new:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.pill.new .spark { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: ping 2.4s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
 
 /* Radio illustration */
 .radio-art .freq { font-family: var(--mono); font-weight: 700; letter-spacing: -0.5px; }
@@ -205,6 +210,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .badge { font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; font-weight: 600; }
 .badge.recommended { color: var(--ok); }
 .badge.experimental { color: var(--warn); }
+.badge.new { color: var(--accent); }
 .feature-pills { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
 .feature-pills li { font-size: 0.78rem; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
 .hw-status, .note { display: flex; gap: 7px; align-items: flex-start; margin: 0; font-size: 0.86rem; }

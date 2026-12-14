@@ -48,6 +48,7 @@ const LANGS = {
       footer: "Unofficial tool. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks. The firmware is the work of H. J. Berndt, all rights reserved; it is not distributed by this project. Flasher code under the MIT licence.",
       admon: { NOTE: "Note", TIP: "Tip", IMPORTANT: "Important", WARNING: "Warning", CAUTION: "Caution" },
       status: { detected: "Detected", pending_validation: "Pending validation", validated: "Validated" },
+      retired: "no longer served by the author",
       hw: { "author-tested": "Tested by the author", "user-reported": "Reported by a user", validated: "Validated with this flasher", untested: "Not tested" },
       notOffered: "**not offered**",
       variant: { "no-ble": "Without Bluetooth", ble: "With Bluetooth" },
@@ -76,6 +77,7 @@ const LANGS = {
       footer: "Outil non officiel. Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks. Le firmware est l'œuvre de H. J. Berndt, tous droits réservés ; il n'est pas distribué par ce projet. Code du flasheur sous licence MIT.",
       admon: { NOTE: "Remarque", TIP: "Astuce", IMPORTANT: "Important", WARNING: "Attention", CAUTION: "Prudence" },
       status: { detected: "Détectée", pending_validation: "En attente de validation", validated: "Validée" },
+      retired: "plus diffusée par l'auteur",
       hw: { "author-tested": "Testé par l'auteur", "user-reported": "Signalé par un utilisateur", validated: "Validé avec ce flasheur", untested: "Non testé" },
       notOffered: "**non proposé**",
       variant: { "no-ble": "Sans Bluetooth", ble: "Avec Bluetooth" },
@@ -101,6 +103,7 @@ const ICONS = {
   "life-buoy": '<circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/><circle cx="12" cy="12" r="4"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   bluetooth: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   list: '<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
   usb: '<circle cx="10" cy="7" r="1"/><circle cx="4" cy="20" r="1"/><path d="M4.7 19.3 19 5"/><path d="m21 3-3 1 2 2z"/><path d="M9.26 7.68 5 12l2 5"/><path d="m10 14 5 2 3.5-3.5"/><path d="m18 12 1-1 1 1-1 1z"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
@@ -127,7 +130,7 @@ function catalogTables(lang) {
     ...catalog.variants.flatMap((v) =>
       v.releases.map(
         (r) =>
-          `| ${u.variant[v.id] ?? v.id} | ${r.label} | ${fmtDate(r.buildDate, L.htmlLang)} | ${new Intl.NumberFormat(L.htmlLang).format(r.binary.size)} | ${u.status[r.status]}${r.validatedAt ? ` (${fmtDate(r.validatedAt, L.htmlLang)})` : ""} | \`${r.binary.sha256}\` |`,
+          `| ${u.variant[v.id] ?? v.id} | ${r.label} | ${fmtDate(r.buildDate, L.htmlLang)} | ${new Intl.NumberFormat(L.htmlLang).format(r.binary.size)} | ${u.status[r.status]}${r.validatedAt ? ` (${fmtDate(r.validatedAt, L.htmlLang)})` : ""}${r.retiredAt ? ` · ${u.retired}` : ""} | \`${r.binary.sha256}\` |`,
       ),
     ),
   ].join("\n");

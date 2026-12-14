@@ -23,6 +23,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
+- bell | [Être prévenu des nouvelles versions](#notifications) | Par GitHub, un lecteur de flux, ou une petite pastille sur la page.
 - code | [Construire le flasheur moi-même](#developers) | Le lancer en local, le tester, contribuer.
 :::
 
@@ -323,7 +324,30 @@ Les noms de version sont ceux de l'auteur. Ce projet n'invente jamais de numéro
 2. **En attente de validation** : l'archive a passé les vérifications automatiques et attend un test sur du vrai matériel.
 3. **Validée** : installée et testée à la main sur du vrai matériel.
 
-Seule une version **validée** peut devenir la version recommandée. Les deux variantes sont suivies séparément.
+Le flasheur propose la dernière version **validée** de chaque variante. Quand l'auteur remplace son fichier, l'ancien ne peut plus être servi : il est marqué **plus diffusée par l'auteur** (toujours reconnu par son SHA-256), et la nouvelle version est proposée en attendant son test sur du matériel. Les deux variantes sont suivies séparément.
+
+### Être prévenu des nouvelles versions {#notifications}
+
+Trois façons, toutes facultatives. Choisissez celle qui vous convient, ou aucune : le flasheur fonctionne pareil. Rien n'est annoncé avant que la nouvelle version soit vérifiée et publiée ici.
+
+> [!TIP]
+> **Jamais de cookie.** Aucune de ces options ne vous demande d'accepter un cookie, et le site n'en utilise aucun. GitHub sait seulement ce que vous choisissez de suivre avec votre propre compte ; un lecteur de flux télécharge seulement une liste publique de versions, comme n'importe quel visiteur ; la pastille est une note gardée par votre propre navigateur, qui ne quitte jamais votre ordinateur. Aucun compte n'est nécessaire pour le flux ni pour la pastille.
+
+| Option | Comment elle vous prévient | Ce qu'il vous faut | Ce qui est partagé |
+|---|---|---|---|
+| Releases GitHub | E-mail ou application GitHub, envoyés par GitHub | Un compte GitHub gratuit | Rien avec ce site ; GitHub sait que vous suivez le projet |
+| Flux Atom | Votre lecteur consulte la liste de temps en temps | N'importe quel lecteur RSS/Atom | Rien : le lecteur récupère un fichier public |
+| Pastille sur la page | Affichée quand vous revenez sur le flasheur | Rien | Rien : la note reste dans votre navigateur |
+
+**Sur GitHub.** Sur la [page du projet](https://github.com/Pierre747/ats-mini-berndt-web-flasher), cliquez sur **Watch**, puis **Custom**, cochez **Releases** et cliquez sur **Apply**. GitHub vous prévient alors de chaque nouvelle version (par e-mail ou dans son application, selon vos réglages de notifications GitHub). Il faut un compte GitHub gratuit. Chaque [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) liste les versions, leur SHA-256 et un lien vers le flasheur ; aucun fichier de firmware n'y est joint.
+
+**Dans un lecteur de flux.** Ajoutez cette adresse à votre lecteur RSS/Atom (Feedly, Inoreader, NetNewsWire, Thunderbird…) :
+
+**`https://ats-mini-berndt-web-flasher.netlify.app/releases.atom`**
+
+La plupart des lecteurs le trouvent aussi tout seuls si vous leur donnez l'adresse du flasheur.
+
+**Sur le flasheur lui-même.** Après une installation vérifiée, votre navigateur garde une toute petite note de la version installée. À votre visite suivante, si une version plus récente de la même variante est disponible, une petite pastille **Nouvelle version depuis votre dernier flash** apparaît en haut ; cliquez dessus pour l'installer. La note reste dans votre navigateur (localStorage) : ce n'est pas un cookie, elle n'est jamais envoyée à personne, et effacer les données du site la supprime.
 
 ## Sauvegarde et restauration {#backup}
 
@@ -770,7 +794,7 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 ## Confidentialité et sécurité {#privacy}
 
 - **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur.
-- La page n'a **ni statistiques, ni cookies, ni scripts tiers, ni polices externes**. Votre langue et votre thème sont stockés uniquement dans votre navigateur.
+- La page n'a **ni statistiques, ni cookies, ni scripts tiers, ni polices externes**. Votre langue, votre thème et, après une installation vérifiée, la version installée (pour la [pastille de nouvelle version](#notifications)) sont stockés uniquement dans votre navigateur (localStorage, jamais envoyés).
 - Une **Content Security Policy** stricte n'autorise que le code de la page elle-même et interdit son intégration dans un cadre.
 ::: if hosted
 - Le firmware est récupéré **sur ce site uniquement** (une copie non modifiée du fichier de l'auteur) et n'est accepté que si sa taille et son SHA-256 correspondent au catalogue. Aucun proxy vers un autre site n'est utilisé.
@@ -809,7 +833,9 @@ L'en-tête de l'image indique 4 Mo. Sur les radios avec 8 ou 16 Mo de flash c'es
 
 ### Surveillance des mises à jour {#monitoring}
 
-Prévu : une tâche planifiée vérifiera la page de l'auteur pour repérer les nouvelles compilations. Une nouvelle compilation est d'abord **détectée**, puis vérifiée automatiquement (taille, SHA-256, structure de l'image), puis **testée sur du vrai matériel** avant d'être ajoutée au catalogue et servie par le flasheur. La tâche ne supprime jamais les données validées si la page est injoignable, et demande une validation humaine en cas de doute. Voir les [statuts](#statuses) ci-dessus. En attendant, les nouvelles versions sont ajoutées à la main.
+Chaque jour, un workflow GitHub (`.github/workflows/watch-upstream.yml`) lit la page de l'auteur, suit le lien de téléchargement après chaque ancre (`#download`, `#downloadble`) et télécharge les archives **en mémoire** pour comparer leur SHA-256 au catalogue. Une nouvelle archive passe les mêmes vérifications que dans votre navigateur (limites du ZIP, image fusionnée ESP32-S3, bootloader, table des partitions, application). Si elle les réussit, le workflow l'ajoute au catalogue comme **en attente de validation** et ouvre une **pull request** : rien ne change sur le site tant qu'un mainteneur ne l'a pas relue et fusionnée, idéalement après un test depuis l'aperçu de la pull request. Quand l'auteur a remplacé un fichier sur place, l'ancienne entrée est marquée comme plus diffusée. Tout imprévu (page modifiée, fichier absent, vérifications échouées) ouvre plutôt une issue. Les fichiers de l'auteur ne sont jamais stockés dans le dépôt, mis en cache ni joints nulle part.
+
+Une fois fusionnée, un second workflow (`.github/workflows/firmware-releases.yml`) publie une Release GitHub avec les notes, le flux Atom est reconstruit avec le site, et les visiteurs habituels voient la pastille : voir [Être prévenu des nouvelles versions](#notifications).
 
 ## Pour les développeurs {#developers}
 
@@ -850,7 +876,7 @@ npm run build        # site statique dans dist/
 ```
 :::
 
-- `firmware/catalog.json` est la source unique de vérité pour les versions et leurs empreintes.
+- `firmware/catalog.json` est la source unique de vérité pour les versions et leurs empreintes. Le flux Atom (`npm run feed`), les Releases GitHub (`scripts/publish-releases.mjs --dry-run` les affiche) et la vérification quotidienne de la page de l'auteur (`npm run watch-upstream`, qui modifie le catalogue en local) en découlent.
 - `npm run build` lance aussi `npm run firmware`, qui télécharge les archives de l'auteur dans `public/firmware/` (ignoré par Git) et ne les garde que si leur taille et leur SHA-256 correspondent au catalogue. Pour ne pas les télécharger (comme en CI), définissez `FETCH_FIRMWARE=skip`.
 - Sources de cette documentation : `docs/DOCUMENTATION.md` et `docs/DOCUMENTATION.fr.md`, rendues par `scripts/build-docs.mjs`.
 - Les animations du README sont des SVG générés par `scripts/readme-art/gen.py` (voir le fichier pour l'utilisation).

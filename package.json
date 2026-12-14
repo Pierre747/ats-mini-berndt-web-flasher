@@ -9,13 +9,15 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "npm run docs && vite",
-    "build": "npm run typecheck && npm run docs && npm run firmware && vite build",
+    "dev": "npm run docs && npm run feed && vite",
+    "build": "npm run typecheck && npm run docs && npm run feed && npm run firmware && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "docs": "node scripts/build-docs.mjs",
-    "firmware": "node scripts/fetch-firmware.mjs"
+    "firmware": "node scripts/fetch-firmware.mjs",
+    "feed": "node scripts/build-feed.mjs",
+    "watch-upstream": "node scripts/watch-upstream.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.13",
