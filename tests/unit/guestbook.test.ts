@@ -4,7 +4,7 @@ import { solveChallenge, type Challenge } from "altcha-lib";
 import { deriveKey } from "altcha-lib/algorithms/web/pbkdf2";
 import { handleAdmin, handleGuestbook, isModerator } from "../../server/guestbook";
 import { moderate } from "../../server/guestbook-moderation";
-import { buildDigest, runDigest } from "../../server/guestbook-digest";
+import { buildDigest, isoWeek, runDigest, translateToGerman } from "../../server/guestbook-digest";
 import { cleanText, flagEmoji, parseSubmission, type Entry } from "../../src/guestbook/model";
 import { memoryGuestbook } from "../helpers/memory-guestbook";
 
@@ -158,14 +158,14 @@ describe("weekly digest", () => {
     await store.set("approved/a", entry("a", "Danke"));
     await store.set("approved/b", entry("b", "Merci"));
     const f = vi.fn(async () => new Response("{}", { status: 201 }));
-    expect(await runDigest(store, env, f)).toEqual({ sent: 2 });
+    expect(await runDigest(store, env, f)).toEqual({ sent: 2, translated: 0 });
     expect(f).toHaveBeenCalledTimes(1);
     const body = JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(body.to).toEqual([{ email: "author@example.test" }]);
     expect(body.htmlContent).toContain("Sam &lt;b&gt;");
     expect(await runDigest(store, env, f)).toBe("nothing_new");
     await store.set("approved/c", entry("c", "Thanks"));
-    expect(await runDigest(store, env, f)).toEqual({ sent: 1 });
+    expect(await runDigest(store, env, f)).toEqual({ sent: 1, translated: 0 });
   });
 
   it("does not mark anything when the e-mail fails", async () => {
@@ -176,6 +176,25 @@ describe("weekly digest", () => {
   });
 
   it("writes in German", () => {
-    expect(buildDigest([entry("a", "Danke")]).subject).toMatch(/Eine neue Nachricht/);
+    expect(buildDigest([{ entry: entry("a", "Danke") }]).subject).toMatch(/Eine neue Nachricht/);
+    expect(isoWeek(new Date("2026-12-13T12:00:00Z"))).toBe(50);
+  });
+
+  it("adds German translations from DeepL, but not for German messages", async () => {
+    const deepl = vi.fn(async (_url: string, init: RequestInit) => {
+      expect(JSON.parse(init.body as string)).toMatchObject({ text: ["Merci !", "Danke!"], target_lang: "DE" });
+      return Response.json({ translations: [{ detected_source_language: "FR", text: "Danke!" }, { detected_source_language: "DE", text: "Danke!" }] });
+    });
+    const items = await translateToGerman([entry("a", "Merci !"), entry("b", "Danke!")], "key:fx", deepl as unknown as typeof fetch);
+    expect(deepl.mock.calls[0]![0]).toBe("https://api-free.deepl.com/v2/translate");
+    expect(items.map((i) => i.german)).toEqual(["Danke!", undefined]);
+    const mail = buildDigest(items);
+    expect(mail.html).toContain("Deutsche Übersetzung · Original: Französisch");
+    expect(mail.html).toContain("„Merci !“");
+  });
+
+  it("still sends the originals when the translation fails", async () => {
+    const items = await translateToGerman([entry("a", "Merci")], "key:fx", (async () => new Response("", { status: 456 })) as typeof fetch);
+    expect(items).toEqual([{ entry: entry("a", "Merci") }]);
   });
 });
