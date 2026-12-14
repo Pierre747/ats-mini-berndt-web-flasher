@@ -152,7 +152,7 @@ Le flasheur dialogue avec le bootloader de l'ESP32-S3 et affiche la puce, la tai
 
 ![C'est fait : l'écran de réussite](assets/flasher-4-fr.webp)
 
-L'écran de réussite remplace les étapes : une courte pluie de confettis (absente si votre système demande de réduire les animations), le MD5 des données écrites, et le nombre d'installations vérifiées faites avec ce flasheur (voir [Confidentialité](#privacy)). **Flasher une autre radio** fait revenir les étapes pour la suivante.
+L'écran de réussite remplace les étapes : une courte pluie de confettis (absente si votre système demande de réduire les animations), le MD5 des données écrites, et le nombre d'installations vérifiées faites avec ce flasheur (voir [Confidentialité](#privacy)). **Flasher une autre radio** repart de l'étape 1, comme une nouvelle visite : le port est libéré et vous choisissez à nouveau le firmware (avec ou sans Bluetooth) pour la radio suivante.
 
 ### Ce qui se passe pendant l'installation {#what-happens}
 

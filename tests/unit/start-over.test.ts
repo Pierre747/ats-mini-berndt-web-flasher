@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { makeMergedImage, makeZip } from "../helpers/synth";
+
+// A fake serial session: enough to reach the success screen without hardware.
+const closed = vi.fn();
+vi.mock("../../src/flasher/session", async (orig) => {
+  const real = await orig<typeof import("../../src/flasher/session")>();
+  class FakeSession {
+    device = { chipName: "ESP32-S3", description: "ESP32-S3 (QFN56) (revision v0.2)", flashSize: "16MB", mac: "f4:12:fa:00:00:01" };
+    static async connect() {
+      return new FakeSession();
+    }
+    assertCompatible() {}
+    async install() {
+      return { md5: "0".repeat(32) };
+    }
+    async reset() {}
+    async close() {
+      closed();
+    }
+  }
+  return { ...real, FlasherSession: FakeSession };
+});
+
+const html = readFileSync(resolve(__dirname, "../../index.html"), "utf8");
+const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+const tick = (ms = 50) => new Promise((r) => setTimeout(r, ms));
+
+beforeAll(async () => {
+  document.documentElement.innerHTML = html.replace(/<script[^>]*><\/script>/, "");
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  Object.defineProperty(navigator, "serial", { value: { requestPort: async () => ({}) }, configurable: true });
+  Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
+  window.scrollTo = () => undefined;
+  // hosted download never answers here: the test supplies its own file
+  globalThis.fetch = (() => new Promise<Response>(() => undefined)) as typeof fetch;
+  await import("../../src/main");
+});
+
+describe("Flash another radio", () => {
+  it("goes back to the very first step with every choice cleared and the port released", async () => {
+    // Pick the Bluetooth build, load a file, connect and install.
+    const ble = document.querySelectorAll<HTMLElement>("#variant-cards .card")[1];
+    expect(ble.querySelector("a.read-first")).not.toBeNull();
+    ble.querySelector<HTMLButtonElement>("button")!.click();
+    expect(q("#panel-3").hidden).toBe(false);
+    q<HTMLButtonElement>("#own-file-btn").click();
+    const input = q<HTMLInputElement>("#file-input");
+    const file = new File([makeZip({ "targetBLEtest.bin": makeMergedImage() }) as BlobPart], "x.zip");
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    await tick(200);
+    const override = q<HTMLInputElement>("#unknown-override");
+    override.checked = true;
+    override.dispatchEvent(new Event("change"));
+    q<HTMLButtonElement>("#to-step-4").click();
+    q<HTMLButtonElement>("#connect-btn").click();
+    await tick();
+    q<HTMLButtonElement>("#install-btn").click();
+    await tick();
+    const ack = q<HTMLInputElement>("#ack-settings");
+    ack.checked = true;
+    ack.dispatchEvent(new Event("change"));
+    const dlg = q<HTMLDialogElement>("#confirm-dialog");
+    dlg.returnValue = "go";
+    dlg.dispatchEvent(new Event("close"));
+    await tick(100);
+    expect(q("#panel-4").classList.contains("finished")).toBe(true);
+
+    q<HTMLButtonElement>("#result .again").click();
+    await tick();
+
+    expect(closed).toHaveBeenCalled();
+    expect(q("#panel-2").hidden).toBe(false);
+    expect(q("#panel-4").hidden).toBe(true);
+    expect(q("#panel-4").classList.contains("finished")).toBe(false);
+    expect(q("#result").textContent).toBe("");
+    expect(q("#file-report").textContent).toBe("");
+    // install step locked again until a file is checked
+    expect([...document.querySelectorAll<HTMLButtonElement>(".step-dot")].map((b) => b.disabled)).toEqual([false, false, true]);
+    // the recommended build (without Bluetooth) is preselected again, as on a fresh visit
+    const [noble, bleAgain] = document.querySelectorAll<HTMLElement>("#variant-cards .card");
+    expect(noble.classList.contains("selected")).toBe(true);
+    expect(bleAgain.classList.contains("selected")).toBe(false);
+  });
+});

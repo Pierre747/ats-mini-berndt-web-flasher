@@ -152,7 +152,7 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 
 ![Done: the success screen](assets/flasher-4-en.webp)
 
-The success screen replaces the steps: a short confetti burst (skipped if your system asks for reduced motion), the MD5 of the written data, and the number of verified installs made with this flasher (see [Privacy](#privacy)). **Flash another radio** brings the steps back for the next one.
+The success screen replaces the steps: a short confetti burst (skipped if your system asks for reduced motion), the MD5 of the written data, and the number of verified installs made with this flasher (see [Privacy](#privacy)). **Flash another radio** starts over from step 1, as on a fresh visit: the port is released and you choose the firmware (with or without Bluetooth) again for the next radio.
 
 ### What happens during an install {#what-happens}
 

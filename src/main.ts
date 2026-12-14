@@ -44,10 +44,11 @@ import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
 import { reportVerifiedInstall } from "./ui/counter";
 
+const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
   // The author's recommended build (without Bluetooth) is preselected. His firmware runs on every ATS Mini,
   // so the flasher does not ask which radio you own: the chip itself is checked when you connect.
-  variantId: catalog.variants.find((v) => v.channel === "recommended")?.id ?? null,
+  variantId: DEFAULT_VARIANT,
   firmware: null,
   unknownOverride: false,
   connected: false,
@@ -393,6 +394,31 @@ function resetFinished(): void {
   $("result").replaceChildren();
 }
 
+/** "Flash another radio": back to the very start, as on a fresh visit (port released, every choice cleared). */
+async function startOver(): Promise<void> {
+  if (state.busy) return;
+  const closing = session;
+  session = null;
+  state.connected = false;
+  await closing?.close().catch(() => undefined);
+  state.variantId = DEFAULT_VARIANT;
+  state.firmware = null;
+  state.unknownOverride = false;
+  fileError = null;
+  showOwnFile = false;
+  fetchedFor = null;
+  finished = false;
+  ($("file-input") as HTMLInputElement).value = "";
+  ($("clean-install") as HTMLInputElement).checked = false;
+  $("file-report").replaceChildren();
+  $("result").replaceChildren();
+  hideProgress();
+  step = 2;
+  renderAll();
+  window.scrollTo?.({ top: 0, behavior: "smooth" });
+  $("s2").focus({ preventScroll: true });
+}
+
 function renderInstallState(): void {
   const blockers = installBlockers(state, catalog);
   const btn = $("install-btn") as HTMLButtonElement;
@@ -529,11 +555,7 @@ async function install(): Promise<void> {
     finished = true;
     const counter = h("p", { class: "flash-count", hidden: true });
     const again = h("button", { type: "button", class: "btn ghost small-btn again" }, icon(RotateCcw), t("done.again"));
-    again.addEventListener("click", () => {
-      resetFinished();
-      renderAll();
-      $("s4").focus({ preventScroll: true });
-    });
+    again.addEventListener("click", () => void startOver());
     $("result").replaceChildren(
       h(
         "div",
