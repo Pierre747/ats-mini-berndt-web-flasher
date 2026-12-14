@@ -652,6 +652,80 @@ This flasher needs a computer. The author describes another way that works from 
 > [!IMPORTANT]
 > Use the address **0x0000** only, as for every install of this firmware. On an iPhone or iPad there is no way to flash the radio.
 
+## Guestbook {#guestbook}
+
+The [guestbook](../guestbook/) is where you can leave H. J. Berndt a few kind words about his firmware. **It has nothing to do with money**: no donation, no payment, just a thank-you. He can open the page at any time and read every published message.
+
+You reach it from the **Show some love** button on the "Done!" screen after an install, from the top bar and from the bottom of every page. Write a first name or nickname, optionally your country and your radio, and your message (600 characters at most).
+
+### What gets published {#guestbook-rules}
+
+Every message is **read by a person before it appears**. Before that, the site automatically refuses messages that contain:
+
+- swear words or insults, in English, French or German;
+- threats, calls to violence or suicide, hateful slogans;
+- links (`http://…`, `www.…`), which are how guestbook spam usually looks.
+
+When a message is refused, the form says why and nothing is stored, so you can rephrase it. A message that passes the checks waits for approval; the moderator may still decline it.
+
+> [!TIP]
+> Automatic filters are never perfect. If a perfectly friendly message is refused, rephrase the word that looks rude in another language, or write in English.
+
+### What is stored {#guestbook-data}
+
+- **Only what you type** (name or nickname, country if you chose one, radio, message), the page language and the date and time of sending. Only the day is shown publicly.
+- **No account, no e-mail address, no cookie.** Nothing is asked for that could identify you, apart from what you choose to write.
+- **Anti-spam without tracking.** The page solves a small calculation in the background ([ALTCHA](https://altcha.org), self-hosted: no third-party service, no cookie). To limit each connection to 3 messages a day, the site keeps a **keyed hash of your IP address for the current day only**, never the address itself; these hashes are deleted after two days at most.
+- A refused message is **deleted**, not archived. To have a published message removed, open an [issue on GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher/issues) or ask the moderator.
+
+### Moderation (site owner) {#guestbook-moderation}
+
+Messages are approved on the moderation page, `/guestbook/admin/` (not linked from the site, not indexed). It asks for a secret that only exists in the site's settings on Netlify; until it is set, nothing can be approved and the moderation page says so.
+
+**1. Create a long random secret** (64 characters) on your computer:
+
+::: os
+```powershell windows
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | ForEach-Object { $_.ToString('x2') })
+```
+```zsh macos
+openssl rand -hex 32
+```
+```fish linux
+openssl rand -hex 32
+```
+```bash linux
+openssl rand -hex 32
+```
+:::
+
+**2. Add it on Netlify.** Open the site on [app.netlify.com](https://app.netlify.com), then **Site configuration › Environment variables › Add a variable › Add a single variable**:
+
+- Key: `GUESTBOOK_ADMIN_TOKEN`
+- Value: the secret from step 1. Tick **Contains secret values** and keep the **Functions** scope.
+
+**3. Redeploy**, so that the functions see the new variable: **Deploys › Trigger deploy › Deploy site**.
+
+**4. Moderate.** Open `/guestbook/admin/`, paste the secret and sign in. The page lists the messages **waiting for review**, with a note when a message mentions a website or is written in capitals. **Publish** shows it to everyone, **Reject** deletes it, **Remove** takes a published message down. The secret is kept in that browser tab only, until you sign out or close it.
+
+> [!WARNING]
+> Keep the secret private. Anyone who has it can publish or delete messages. If it leaks, create a new one and replace the variable on Netlify (then redeploy).
+
+### Weekly e-mail to the author (optional) {#guestbook-digest}
+
+The site can send the author **one e-mail a week** (Sundays, 17:00 UTC) with every message published since the previous e-mail, in German. A week without new messages sends nothing, and a message is never sent twice. **This is off** until it is set up, and only with the author's agreement.
+
+It uses [Brevo](https://www.brevo.com)'s transactional e-mail API (free plan: 300 e-mails a day). Set these variables on Netlify like the secret above, then redeploy:
+
+| Variable | Value |
+|---|---|
+| `GUESTBOOK_DIGEST_ENABLED` | `true` (anything else turns it off) |
+| `GUESTBOOK_DIGEST_TO` | the author's address |
+| `GUESTBOOK_DIGEST_FROM` | a sender address verified in Brevo (**Senders, domains & dedicated IPs › Senders**); replies go to it |
+| `BREVO_API_KEY` | an API key from Brevo (**SMTP & API › API keys**), marked as secret |
+
+The addresses live only in Netlify's settings, never in the repository. To test, open **Logs & metrics › Functions › guestbook-digest** and use **Run now**: the log says how many messages were sent.
+
 ## Privacy and security {#privacy}
 
 - **Nothing personal is uploaded.** Archives, firmware, backups and logs stay in your browser and on your computer.
@@ -665,13 +739,14 @@ This flasher needs a computer. The author describes another way that works from 
 - The flasher never downloads firmware by itself and does not use any proxy to reach the author's website.
 ::: endif
 - Every write is confirmed by you, written at a fixed address and verified by MD5.
+- **Guestbook.** Only what you choose to write is stored, with the date; no account, no e-mail, no cookie, and anti-spam without any third party. Details in [What is stored](#guestbook-data).
 
 ## How it works {#how-it-works}
 
 The flasher is a static web page written in TypeScript. It uses [esptool-js](https://github.com/espressif/esptool-js), Espressif's JavaScript port of esptool, to talk to the ESP32-S3 ROM bootloader over Web Serial, and [fflate](https://github.com/101arrowz/fflate) to open ZIP files in the browser.
 ::: if hosted
 
-The author's archives are not stored in the project's Git repository: the site's build downloads them from his links and deploys them only if their size and SHA-256 match the catalogue. A small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter. It is the only part that is not static.
+The author's archives are not stored in the project's Git repository: the site's build downloads them from his links and deploys them only if their size and SHA-256 match the catalogue. A small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter, and three more run the [guestbook](#guestbook) (messages, moderation, optional weekly e-mail). These are the only parts that are not static.
 ::: endif
 
 ### Image layout {#image-layout}
@@ -734,7 +809,7 @@ Not this flasher: Web Serial is a desktop browser feature. On Android there is [
 
 - **Firmware**: H. J. Berndt, all rights reserved. Served unmodified by this site with his permission (December 2026, until revoked); never stored in the project's GitHub repository. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
-- **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter (MIT).
+- **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter and the guestbook (MIT), [altcha-lib](https://github.com/altcha-org/altcha-lib) for the guestbook's anti-spam check (MIT), [obscenity](https://github.com/jo3-l/obscenity) (MIT) and the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0, French and German lists, a few everyday words removed) for its automatic moderation.
 - **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.
 - Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 

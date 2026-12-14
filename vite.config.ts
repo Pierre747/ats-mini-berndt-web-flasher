@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vitest/config";
 
 // Strict Content-Security-Policy for the production build only (the dev server needs websockets for HMR).
@@ -27,7 +28,18 @@ function cspPlugin(): Plugin {
 export default defineConfig({
   base: "./",
   plugins: [cspPlugin()],
-  build: { target: "es2022", sourcemap: true },
+  build: {
+    target: "es2022",
+    sourcemap: true,
+    // Three pages: the flasher, the guestbook and its moderation page.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        guestbook: fileURLToPath(new URL("./guestbook/index.html", import.meta.url)),
+        moderation: fileURLToPath(new URL("./guestbook/admin/index.html", import.meta.url)),
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.ts"],

@@ -1,4 +1,5 @@
 import "./styles/main.css";
+import "./styles/guestbook.css";
 import {
   createIcons,
   ArrowDown,
@@ -6,6 +7,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Bluetooth,
+  BookHeart,
   BookOpen,
   Cable,
   Check,
@@ -39,10 +41,11 @@ import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
 import { detectSerialSupport } from "./flasher/support";
-import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
+import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
 import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
+import { initLang, initTheme } from "./ui/chrome";
 import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
@@ -72,37 +75,6 @@ const terminal = {
   writeLine: (s: string) => log(s),
   write: (s: string) => (logEl().textContent += s),
 };
-
-/* ---------------- theme ---------------- */
-function initTheme(): void {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem("ats-flasher.theme");
-  } catch {
-    /* storage unavailable */
-  }
-  document.documentElement.dataset.theme = saved === "light" ? "light" : "dark"; // dark by default
-  $("theme-toggle").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("ats-flasher.theme", next);
-    } catch {
-      /* ignore */
-    }
-  });
-}
-
-/* ---------------- language ---------------- */
-function initLang(): void {
-  const select = $("lang-select") as HTMLSelectElement;
-  for (const [code, l] of Object.entries(LOCALES)) select.append(h("option", { value: code }, l.label));
-  const lang = initialLang();
-  select.value = lang;
-  select.addEventListener("change", () => isLang(select.value) && setLang(select.value));
-  onLangChange(() => renderAll());
-  setLang(lang, false);
-}
 
 /* ---------------- Web Serial status ---------------- */
 function renderSerialStatus(): void {
@@ -575,6 +547,12 @@ async function install(): Promise<void> {
           h("a", { class: "subtle-link", href: docsUrl("hardware-mods"), target: "_blank", rel: "noopener" }, t("done.wiring")),
         ),
         counter,
+        h(
+          "div",
+          { class: "love" },
+          h("a", { class: "btn", href: guestbookUrl(true) }, icon(BookHeart), t("done.love")),
+          h("p", {}, t("done.love_note")),
+        ),
         again,
       ),
     );
@@ -647,6 +625,12 @@ function initFileInput(): void {
 
 function renderLinks(): void {
   for (const id of ["docs-link", "help-link"]) ($(id) as HTMLAnchorElement).href = docsUrl();
+  for (const id of ["guestbook-link", "footer-guestbook"]) ($(id) as HTMLAnchorElement).href = guestbookUrl();
+}
+
+/** The guestbook page, in the current language; `write` opens its form straight away. */
+function guestbookUrl(write = false): string {
+  return `./guestbook/?lang=${getLang()}${write ? "#write" : ""}`;
 }
 
 function renderAll(): void {
@@ -663,7 +647,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
@@ -681,7 +665,7 @@ function init(): void {
   window.addEventListener("beforeunload", (e) => {
     if (state.busy) e.preventDefault();
   });
-  initLang();
+  initLang(() => renderAll());
   applyTranslations(document);
 }
 
