@@ -6,7 +6,12 @@
     "pageUrl": "http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html",
     "pageEncoding": "windows-1252",
     "lastChecked": null,
-    "licence": "No licence stated by the author. All rights reserved. Not redistributed by this project."
+    "licence": "No licence stated by the author. All rights reserved by H. J. Berndt. Redistribution through this flasher permitted by the author by email on 2026-12-14, until revoked (\"bis auf Widerruf\").",
+    "permission": {
+      "granted": "2026-12-14",
+      "scope": "Hosting the author's unmodified archives so that the flasher fetches and verifies them for the user",
+      "revocable": true
+    }
   },
   "hardware": [
     {
@@ -42,20 +47,28 @@
     {
       "id": "ats-mini-v4",
       "name": "ATS Mini V4",
-      "notes": "Not available to the author, who makes no statement about V4. The Bluetooth build is deliberately not offered for V4.",
+      "notes": "Not available to the author, who makes no statement about V4. Both builds can be installed (the author: his firmware runs on all these devices); the Bluetooth build has not been tested on a V4.",
       "variants": {
         "no-ble": {
           "status": "validated",
           "source": "2026-12-13: installed with this flasher on the maintainer's V4 (16 MB flash), write verified by MD5, radio works after power cycle. See docs/hardware-tests.md."
+        },
+        "ble": {
+          "status": "untested",
+          "source": "Not tested on a V4 by the author or by the maintainers."
         }
       }
     },
     {
       "id": "other",
       "name": "Other or unknown",
-      "notes": "Any other ESP32-S3 + SI4732/SI4735 receiver, or an ATS Mini whose revision is unknown. Only the build without Bluetooth is offered, untested.",
+      "notes": "Any other ESP32-S3 + SI4732/SI4735 receiver compatible with the open V1 design. Untested.",
       "variants": {
         "no-ble": {
+          "status": "untested",
+          "source": "No information"
+        },
+        "ble": {
           "status": "untested",
           "source": "No information"
         }

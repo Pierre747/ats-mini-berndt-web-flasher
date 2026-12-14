@@ -17,7 +17,6 @@ beforeAll(async () => {
 
 const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const cards = () => [...document.querySelectorAll<HTMLElement>("#variant-cards .card")];
-const chip = (label: string) => [...document.querySelectorAll<HTMLButtonElement>("#hardware-list .chip")].find((b) => b.textContent?.includes(label))!;
 
 describe("user interface", () => {
   it("starts in US English, dark theme, with install disabled", () => {
@@ -27,14 +26,16 @@ describe("user interface", () => {
     expect(q("h1").textContent).toMatch(/Flash your ATS Mini/);
   });
 
-  it("shows a four-step wizard starting on the radio choice, later steps locked", () => {
+  it("shows a three-step wizard that starts on the firmware choice (no radio question), later steps locked", () => {
     const dots = [...document.querySelectorAll<HTMLButtonElement>("#stepper .step-dot")];
-    expect(dots).toHaveLength(4);
+    expect(dots).toHaveLength(3);
+    expect(dots.map((d) => d.textContent)).toEqual(["Firmware", "File", "Install"]);
     expect(dots[0].getAttribute("aria-current")).toBe("step");
-    expect(dots.slice(1).every((d) => d.disabled)).toBe(true);
-    expect(q("#panel-1").hidden).toBe(false);
+    expect(dots[2].disabled).toBe(true);
+    expect(document.getElementById("panel-1")).toBeNull();
+    expect(document.getElementById("hardware-list")).toBeNull();
+    expect(q("#panel-2").hidden).toBe(false);
     expect(q("#panel-4").hidden).toBe(true);
-    expect(document.querySelectorAll("#hardware-list .tile svg").length).toBe(4);
   });
 
   it("shows Web Serial as unavailable in a browser without it", () => {
@@ -49,33 +50,24 @@ describe("user interface", () => {
     expect(cards()[1].textContent).toMatch(/no SSTV or WeFAX/);
   });
 
-  it("does not offer the BLE build on an ATS Mini V4 and preselects the only allowed variant", () => {
-    chip("ATS Mini V4").click();
-    expect(q("#panel-2").hidden).toBe(false);
-    expect(q("#panel-1").hidden).toBe(true);
+  it("preselects the build without Bluetooth and offers the Bluetooth build to everyone, flagged untested on V4", () => {
     const [noble, ble] = cards();
     expect(noble.classList.contains("selected")).toBe(true);
-    expect(ble.classList.contains("disabled")).toBe(true);
-    expect(ble.querySelector<HTMLButtonElement>("button")!.disabled).toBe(true);
-    expect(ble.textContent).toMatch(/Not offered for ATS Mini V4/);
-    expect(ble.textContent).toMatch(/only tested it on V1 and V3/);
-    expect(noble.textContent).toMatch(/Validated with this flasher/);
-  });
-
-  it("offers the BLE build on a V3 as an option, but preselects the build without Bluetooth", () => {
-    q<HTMLButtonElement>("#back-btn").click();
-    chip("ATS Mini V3").click();
-    expect(cards()[0].classList.contains("selected")).toBe(true);
-    expect(cards()[1].classList.contains("selected")).toBe(false);
-    expect(cards()[1].querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
+    expect(ble.classList.contains("selected")).toBe(false);
+    expect(document.querySelectorAll("#variant-cards .card.disabled")).toHaveLength(0);
+    expect(ble.querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
+    expect(noble.textContent).toMatch(/Every ATS Mini · validated on V4/);
+    expect(ble.textContent).toMatch(/not tested on V4/);
     // the BLE card carries one discreet "Read first" link to the BLE setup section of the docs
-    const pill = cards()[1].querySelector<HTMLAnchorElement>("a.read-first")!;
+    const pill = ble.querySelector<HTMLAnchorElement>("a.read-first")!;
     expect(pill.textContent).toBe("Read first");
     expect(pill.getAttribute("href")).toBe("./documentation/#ble-setup");
-    expect(cards()[0].querySelector("a.read-first")).toBeNull();
-    cards()[1].querySelector<HTMLButtonElement>("button")!.click();
+    expect(noble.querySelector("a.read-first")).toBeNull();
+    ble.querySelector<HTMLButtonElement>("button")!.click();
+    expect(q("#panel-3").hidden).toBe(false);
     expect(q<HTMLAnchorElement>("#download-link").href).toMatch(/^https:\/\/www\.dropbox\.com\/.+targetBLEtest\.zip/);
     q<HTMLButtonElement>("#back-btn").click();
+    expect(q("#panel-2").hidden).toBe(false);
     cards()[0].querySelector<HTMLButtonElement>("button")!.click();
     expect(q("#panel-3").hidden).toBe(false);
     // one click to the author's own file for the chosen variant (the link exists in both modes)

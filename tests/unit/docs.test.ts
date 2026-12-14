@@ -40,8 +40,9 @@ describe("documentation pages", () => {
   it("renders the release and compatibility tables from the catalogue", () => {
     expect(en).toContain("7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906");
     expect(fr).toContain("Validé avec ce flasheur");
-    // BLE is not offered on the V4
-    expect(en).toMatch(/ATS Mini V4<\/td>\s*<td>Validated with this flasher<\/td>\s*<td><strong>not offered<\/strong>/);
+    // both builds for every radio (the author's advice); BLE is simply untested on the V4
+    expect(en).toMatch(/ATS Mini V4<\/td>\s*<td>Validated with this flasher<\/td>\s*<td>Not tested<\/td>/);
+    expect(en).not.toMatch(/not offered/i);
   });
 
   it("loads no third-party script, style or font and has no inline script", () => {

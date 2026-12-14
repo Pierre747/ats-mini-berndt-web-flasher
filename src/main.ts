@@ -10,7 +10,6 @@ import {
   Cable,
   Check,
   CircleCheck,
-  CircleHelp,
   CircleX,
   CodeXml,
   Cpu,
@@ -20,7 +19,6 @@ import {
   Languages,
   LifeBuoy,
   LoaderCircle,
-  Lock,
   PartyPopper,
   RotateCcw,
   Sparkles,
@@ -34,7 +32,7 @@ import {
   Usb,
   Zap,
 } from "lucide";
-import { catalog, latestRelease, releaseToOffer, variantsForHardware, type Variant } from "./firmware/catalog";
+import { catalog, latestRelease, releaseToOffer, type Variant } from "./firmware/catalog";
 import { ArchiveError } from "./firmware/archive";
 import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
@@ -42,13 +40,14 @@ import { FlashError, FlasherSession, type ProgressEvent } from "./flasher/sessio
 import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, initialLang, isLang, onLangChange, setLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
-import { radioArt, type RadioModel } from "./ui/art";
+import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
 import { reportVerifiedInstall } from "./ui/counter";
 
 const state: SelectionState & { busy: boolean } = {
-  hardwareId: null,
-  variantId: null,
+  // The author's recommended build (without Bluetooth) is preselected. His firmware runs on every ATS Mini,
+  // so the flasher does not ask which radio you own: the chip itself is checked when you connect.
+  variantId: catalog.variants.find((v) => v.channel === "recommended")?.id ?? null,
   firmware: null,
   unknownOverride: false,
   connected: false,
@@ -113,18 +112,18 @@ function renderSerialStatus(): void {
 }
 
 /* ---------------- wizard navigation ---------------- */
-const STEPS = [1, 2, 3, 4] as const;
+// Panels keep their historical ids (2 = firmware, 3 = file, 4 = install); there is no radio step any more.
+const STEPS = [2, 3, 4] as const;
 type Step = (typeof STEPS)[number];
-let step: Step = 1;
-const STEP_ICONS = [Radio, Cpu, FileArchive, Zap];
+let step: Step = 2;
+const STEP_ICONS = [Cpu, FileArchive, Zap];
 
 function fileReady(): boolean {
   return installBlockers(state, catalog).every((b) => b === "not_connected");
 }
 function canReach(s: Step): boolean {
-  if (s === 1) return true;
-  if (s === 2) return Boolean(state.hardwareId);
-  if (s === 3) return Boolean(state.hardwareId && state.variantId);
+  if (s === 2) return true;
+  if (s === 3) return Boolean(state.variantId);
   return fileReady();
 }
 function goTo(s: Step, focus = true): void {
@@ -151,40 +150,10 @@ function renderStepper(): void {
     }),
   );
   for (const s of STEPS) $(`panel-${s}`).hidden = s !== step;
-  document.body.classList.toggle("started", step > 1);
-  $("back-btn").hidden = step === 1;
+  document.body.classList.toggle("started", step > 2);
+  $("back-btn").hidden = step === 2;
   ($("back-btn") as HTMLButtonElement).disabled = state.busy;
   ($("to-step-4") as HTMLButtonElement).disabled = !canReach(4);
-}
-
-/* ---------------- step 1: hardware ---------------- */
-function hardwareName(id: string): string {
-  return id === "other" ? t("step1.other") : (catalog.hardware.find((x) => x.id === id)?.name ?? id);
-}
-
-function renderHardware(): void {
-  const list = $("hardware-list");
-  list.replaceChildren(
-    ...catalog.hardware.map((hw) => {
-      const checked = state.hardwareId === hw.id;
-      const b = h(
-        "button",
-        { class: `tile chip${checked ? " selected" : ""}`, type: "button", role: "radio", "aria-checked": String(checked) },
-        radioArt(hw.id as RadioModel),
-        h("span", { class: "tile-name" }, hardwareName(hw.id)),
-      );
-      b.addEventListener("click", () => {
-        state.hardwareId = hw.id;
-        const offered = variantsForHardware(catalog, hw.id);
-        if (state.variantId && !offered.some((v) => v.id === state.variantId)) state.variantId = null;
-        // Default everywhere: the author's recommended build (without Bluetooth). BLE stays an opt-in choice on V1/V3.
-        if (!state.variantId) state.variantId = (offered.find((v) => v.channel === "recommended") ?? offered[0])?.id ?? null;
-        goTo(2);
-      });
-      return b;
-    }),
-  );
-  $("hardware-note").textContent = state.hardwareId === "other" ? t("step1.other_note") : "";
 }
 
 /* ---------------- step 2: variants ---------------- */
@@ -194,39 +163,26 @@ function variantName(v: Variant): string {
 
 function renderVariants(): void {
   const wrap = $("variant-cards");
-  const hw = state.hardwareId ? catalog.hardware.find((x) => x.id === state.hardwareId) : undefined;
   wrap.replaceChildren(
     ...catalog.variants.map((v) => {
       const rel = latestRelease(v);
-      const offered = hw ? v.id in hw.variants : true;
-      const hwStatus = hw?.variants[v.id]?.status;
       const selected = state.variantId === v.id;
       const card = h(
         "article",
-        { class: `card${selected ? " selected" : ""}${offered ? "" : " disabled"}`, "aria-label": variantName(v) },
+        { class: `card${selected ? " selected" : ""}`, "aria-label": variantName(v) },
         h("div", { class: "card-icon" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio)),
         h("header", {}, h("h3", {}, variantName(v)), h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`))),
         rel ? h("p", { class: "release" }, rel.label, " · ", formatDate(rel.buildDate)) : null,
-        v.id === "ble" && offered
-          ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first"))
-          : null,
+        v.id === "ble" ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first")) : null,
         h("ul", { class: "feature-pills" }, ...v.features.map((f) => h("li", {}, t(`feature.${f}`)))),
-        hw && offered ? h("p", { class: `hw-status ${hwStatus ?? "untested"}` }, icon(hwStatus === "validated" || hwStatus === "author-tested" ? BadgeCheck : CircleHelp), t(`hwstatus.${hwStatus ?? "untested"}`)) : null,
-        v.channel === "experimental" && offered ? h("p", { class: "note warn" }, icon(TriangleExclamationPoint), t("variant.ble_short")) : null,
-        !offered && hw
-          ? h(
-              "p",
-              { class: "note danger" },
-              icon(Lock),
-              h("span", {}, t("variant.not_offered", { hardware: hardwareName(hw.id) }), v.id === "ble" && hw.id === "ats-mini-v4" ? ` ${t("variant.ble_v4_reason")}` : ""),
-            )
-          : null,
+        h("p", { class: "hw-status" }, icon(BadgeCheck), t(`variant.${v.id}.tested`)),
+        v.channel === "experimental" ? h("p", { class: "note warn" }, icon(TriangleExclamationPoint), t("variant.ble_short")) : null,
       );
       const btn = h(
         "button",
-        { class: `btn${selected ? " primary" : ""}`, type: "button", disabled: !offered || !state.hardwareId, "aria-pressed": String(selected) },
-        state.hardwareId ? t(selected ? "nav.next" : "variant.select") : t("variant.choose_radio_first"),
-        selected && state.hardwareId ? icon(ArrowRight) : null,
+        { class: `btn${selected ? " primary" : ""}`, type: "button", "aria-pressed": String(selected) },
+        t(selected ? "nav.next" : "variant.select"),
+        selected ? icon(ArrowRight) : null,
       );
       btn.addEventListener("click", () => {
         state.variantId = v.id;
@@ -359,9 +315,6 @@ function renderFileReport(): void {
     if (state.variantId && fw.known.variant.id !== state.variantId) {
       const sel = selectedVariant();
       issues.push(checkItem("bad", t("check.variant_mismatch", { found: variantName(fw.known.variant), selected: sel ? variantName(sel) : "" })));
-    }
-    if (state.hardwareId && !(fw.known.variant.id in (catalog.hardware.find((x) => x.id === state.hardwareId)?.variants ?? {}))) {
-      issues.push(checkItem("bad", t("check.variant_not_allowed", { hardware: hardwareName(state.hardwareId) })));
     }
   } else {
     issues.push(checkItem("warn", t("check.unknown")));
@@ -665,14 +618,12 @@ function initFileInput(): void {
 
 function renderLinks(): void {
   for (const id of ["docs-link", "help-link"]) ($(id) as HTMLAnchorElement).href = docsUrl();
-  ($("other-radios-link") as HTMLAnchorElement).href = docsUrl("other-radios");
 }
 
 function renderAll(): void {
-  if (!canReach(step)) step = ([4, 3, 2, 1] as Step[]).find((s) => s < step && canReach(s)) ?? 1;
+  if (!canReach(step)) step = ([4, 3, 2] as Step[]).find((s) => s < step && canReach(s)) ?? 2;
   renderSerialStatus();
   renderStepper();
-  renderHardware();
   renderVariants();
   renderDownloadHint();
   renderFileReport();
@@ -691,7 +642,7 @@ function init(): void {
   $("disconnect-btn").addEventListener("click", () => void disconnect());
   $("install-btn").addEventListener("click", () => void install());
   $("backup-btn").addEventListener("click", () => void backup());
-  $("back-btn").addEventListener("click", () => goTo((step > 1 ? step - 1 : 1) as Step));
+  $("back-btn").addEventListener("click", () => goTo((step > 2 ? step - 1 : 2) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
   $("own-file-btn").addEventListener("click", () => {

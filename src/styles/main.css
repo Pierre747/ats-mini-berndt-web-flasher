@@ -144,7 +144,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 @keyframes wave { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
 
 /* Stepper */
-.stepper { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; margin: 8px 0 18px; position: relative; }
+.stepper { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; margin: 8px 0 18px; position: relative; }
 .stepper li { position: relative; display: flex; justify-content: center; }
 .stepper li + li::before {
   content: ""; position: absolute; top: 21px; right: 50%; width: 100%; height: 2px; z-index: -1;
@@ -401,3 +401,4 @@ dialog #confirm-summary, dialog #confirm-target { text-align: center; }
 .flash-count svg.lucide { width: 16px; height: 16px; color: #facc15; }
 .success .again { display: flex; margin: 14px auto 0; }
 canvas.celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1000; }
+.hw-status svg.lucide { flex: none; }

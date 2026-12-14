@@ -4,7 +4,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 
 ::: if hosted
 > [!NOTE]
-> This flasher is an **unofficial** tool made by Sam & Pierrot. The firmware is the work of **H. J. Berndt**. On this site the flasher **fetches an unmodified copy** of the author's file for you and checks it (size and SHA-256) before anything can be written.
+> This flasher is an **unofficial** tool made by Sam & Pierrot. The firmware is the work of **H. J. Berndt**. With the author's permission, the flasher **fetches an unmodified copy** of his file for you and checks it (size and SHA-256) before anything can be written.
 ::: endif
 ::: if user-supplied
 > [!NOTE]
@@ -14,10 +14,10 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 ## I want to… {#i-want-to}
 
 ::: tiles
-- zap | [Install the firmware](#install) | The four steps of the flasher, one by one.
+- zap | [Install the firmware](#install) | The three steps of the flasher, one by one.
 - hard-drive | [Back up my radio first](#backup) | A full copy of the flash, from the browser or with esptool.
 - undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio.
-- radio | [Know which version to choose](#variants) | With or without Bluetooth, and why the V4 gets no BLE.
+- radio | [Know which version to choose](#variants) | With or without Bluetooth, and what is tested on which radio.
 - terminal | [Fix serial port permissions on Linux](#linux-permissions) | uucp, dialout, and what not to do.
 - usb | [Flash from an Android phone](#android) | Without a computer, with two apps.
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
@@ -28,17 +28,16 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 ## Quick start {#quick-start}
 
 1. Open the flasher in **desktop Chrome, Edge, Chromium or Opera**.
-2. Choose **your radio** (V1, V3, V4 or Other).
-3. Choose the **firmware variant**. On an ATS Mini V4 only the build **without Bluetooth** is offered.
+2. Keep the **firmware without Bluetooth** (recommended, preselected) or choose the experimental Bluetooth build. You do **not** need to know which ATS Mini model you own.
 ::: if hosted
-4. The flasher **fetches the firmware for you** and checks it. Wait for **File verified**, then **Continue**.
+3. The flasher **fetches the firmware for you** and checks it. Wait for **File verified**, then **Continue**.
 ::: endif
 ::: if user-supplied
-4. **Download** the ZIP from Berndt's website and **drop it** into the flasher. It is checked locally.
+3. **Download** the ZIP from Berndt's website and **drop it** into the flasher. It is checked locally.
 ::: endif
-5. Plug in the radio with a **data** cable, **switch it ON**, click **Connect** and pick its port.
-6. Click **Install**, tick the confirmation, then **Install now**.
-7. When you see **Done!** (and the confetti), switch the radio off and on again.
+4. Plug in the radio with a **data** cable, **switch it ON**, click **Connect** and pick its port.
+5. Click **Install**, tick the confirmation, then **Install now**.
+6. When you see **Done!** (and the confetti), switch the radio off and on again.
 
 > [!IMPORTANT]
 > Every install **resets the radio's settings and memories** (see [What gets erased](#what-is-erased)). If you care about them, [back up](#backup) or export them first.
@@ -64,17 +63,16 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 ::: endif
 | Time | About 2 minutes for an install, 2 to 5 minutes for a full backup |
 
-### Identify your radio {#identify-your-radio}
+### Do I need to know my radio model? {#identify-your-radio}
 
-The USB connection **cannot tell** which ATS Mini revision you own, so the flasher asks you. Your choice decides which variants are offered.
+**No.** The author's firmware runs on every ATS Mini, and there is no flash-size distinction to make: the same file fits all of them. Many people do not know exactly which version they bought, so the flasher does not ask. When you connect, it reads the chip itself and **refuses** anything that is not an ESP32-S3 with at least 4 MB of flash.
 
-- **ATS Mini V4**: "ATS MINI V4" is usually printed on the front of the case. Choose **V4**.
-- **ATS Mini V3 / V3S**: the box or the listing says V3. Choose **V3**.
-- **ATS Mini V1**: the original open-hardware design. Choose **V1**.
-- **Not sure, a V2, or another ESP32-S3 + SI4732 receiver?** Choose **Other**. You will only be offered the build without Bluetooth, which is the safe default. See [Other radios](#other-radios).
+Your model only matters in two cases:
 
-> [!TIP]
-> Choosing "Other" never blocks you from installing the recommended build. It only hides the experimental Bluetooth build.
+- **The Bluetooth build**: the author tested it on **V1 and V3**. Nobody has tested it on a **V4** yet. See [Bluetooth on the ATS Mini V4](#ble-on-v4).
+- **Hardware modifications** for the decoders: the author documents them for the open V1 design. See [Hardware modifications](#hardware-mods).
+
+If you want to know: "ATS MINI V4" is usually printed on the front of a V4; the box or the listing of a V3 says V3; the V1 is the original open-hardware design. Other compatible receivers are listed in [Which radios it runs on](#other-radios).
 
 ### Back up first {#backup-first}
 
@@ -84,30 +82,23 @@ The author specifically recommends saving the firmware the radio came with, beca
 
 ## Install step by step {#install}
 
-### Step 1: your radio {#step-radio}
+### Step 1: the firmware variant {#step-variant}
 
-![Step 1: choose your radio](assets/flasher-1-en.webp)
+![Step 1: choose the firmware variant](assets/flasher-1-en.webp)
 
-Click the picture of your radio. The flasher goes to the next step on its own. You can always come back with **Back** or by clicking a finished step in the progress bar.
+The flasher opens directly on this step: there is no question about your radio. The build **without Bluetooth**, recommended by the author, is **preselected**: click **Continue**. You can choose the experimental **Bluetooth** build instead; its card has a **Read first** link to [what to do after installing it](#ble-setup).
 
-### Step 2: the firmware variant {#step-variant}
+Each card shows the latest known release, its build date, its features and on which radios it has been tested:
 
-![Step 2: choose the firmware variant](assets/flasher-2-en.webp)
+- **Without Bluetooth**: every ATS Mini; validated on a V4 with this flasher, tested by the author on V1 and V3.
+- **With Bluetooth**: tested by the author on V1 and V3, **not tested on the V4**.
 
-The build **without Bluetooth**, recommended by the author, is **preselected** on every radio: click **Continue**. On V1 and V3 you can choose the experimental Bluetooth build instead.
+The full table is in [Compatibility by radio](#compatibility).
 
-Each card shows the latest known release, its build date, its features and how well it is known on **your** radio:
-
-- **Validated with this flasher**: installed and checked on real hardware by the maintainers.
-- **Tested by the author**: H. J. Berndt reports it working on this hardware.
-- **Not tested**: nobody has confirmed it yet.
-
-A greyed card with a lock is **not offered** for the radio you chose. The full rules are in [Variants and compatibility](#variants).
-
-### Step 3: the firmware file {#step-file}
+### Step 2: the firmware file {#step-file}
 
 ::: if hosted
-![Step 3: the firmware, fetched and verified for you](assets/flasher-3-hosted-en.webp)
+![Step 2: the firmware, fetched and verified for you](assets/flasher-2-hosted-en.webp)
 
 There is **nothing to download**. As soon as you reach this step, the flasher fetches the author's file for the variant you chose (`targetTinySA.zip` without Bluetooth, `targetBLEtest.zip` with Bluetooth) from this site and checks it:
 
@@ -119,7 +110,7 @@ When **File verified** appears, click **Continue**. The file is not modified in 
 If the download fails (no connection, file changed), click **Get the firmware** to try again. **Use my own file instead** lets you drop a ZIP or `.bin` you already have, for example a newer build from the author's page; it goes through the same checks.
 ::: endif
 ::: if user-supplied
-![Step 3: drop the firmware file](assets/flasher-3-en.webp)
+![Step 2: drop the firmware file](assets/flasher-2-en.webp)
 
 1. Click the big **Download** button. It points straight to the author's own file for the variant you chose (`targetTinySA.zip` without Bluetooth, from Berndt's site; `targetBLEtest.zip` with Bluetooth, from the author's Dropbox link). The flasher does not host or relay the file.
 2. Drop the downloaded ZIP on the flasher, or click the drop zone to choose it. You can also drop the `.bin` from inside the ZIP.
@@ -140,9 +131,9 @@ The verdict:
 
 Click **N checks passed** to see the detailed list and the file's SHA-256.
 
-### Step 4: connect and install {#step-install}
+### Step 3: connect and install {#step-install}
 
-![Step 4: plug, power on, flash](assets/flasher-4-en.webp)
+![Step 3: plug, power on, flash](assets/flasher-3-en.webp)
 
 The three cards follow you: **Switch the radio ON** is highlighted until the radio is connected, then the cards turn green and **Connect and pick its port** is highlighted.
 
@@ -159,7 +150,7 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 5. The progress bar shows the writing, then the verification. Do **not** unplug the radio during this time.
 6. When **Done!** appears, switch the radio off and on again.
 
-![Done: the success screen](assets/flasher-5-en.webp)
+![Done: the success screen](assets/flasher-4-en.webp)
 
 The success screen replaces the steps: a short confetti burst (skipped if your system asks for reduced motion), the MD5 of the written data, and the number of verified installs made with this flasher (see [Privacy](#privacy)). **Flash another radio** brings the steps back for the next one.
 
@@ -215,7 +206,7 @@ Copy those files to your computer before installing.
 | Files on the USB drive | normally kept | **deleted** |
 | When to use | always, first | only if the firmware misbehaves after a standard install |
 
-A clean install is in **Advanced** at step 4. It is off by default and needs a **second confirmation** in the install window.
+A clean install is in **Advanced** at step 3. It is off by default and needs a **second confirmation** in the install window.
 
 ## File checks explained {#file-checks}
 
@@ -238,7 +229,7 @@ A file that passes every structural check but whose SHA-256 is **not in the cata
 
 ### Variant mismatch {#variant-mismatch}
 
-If you chose "Without Bluetooth" and drop the Bluetooth build (or the opposite), the flasher shows the mismatch and blocks the install. Go back to step 2 or drop the right file. On an ATS Mini V4 the Bluetooth build is blocked even if you drop it.
+If you chose "Without Bluetooth" and drop the Bluetooth build (or the opposite), the flasher shows the mismatch and blocks the install. Go back to step 1 or drop the right file.
 
 ## Variants and compatibility {#variants}
 
@@ -260,20 +251,20 @@ Berndt publishes two builds of the same firmware:
 
 {{catalog:compat}}
 
-This table comes from the flasher's catalogue, the same data the flasher uses. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
+Both builds can be installed on every radio: the author states that his firmware runs on all these devices. The table only says **who has tested what**. It comes from the flasher's catalogue. Detecting an ESP32-S3 does not guarantee compatibility with every hardware revision.
 
-### Other radios {#other-radios}
+### Which radios it runs on {#other-radios}
 
-The **Other** tile is for any receiver that is not sold as an ATS Mini V1, V3 or V4. The author does **not** publish a list of other brands or models. What he does say about the hardware his firmware is made for:
+The author does **not** publish a list of brands or models. What he does say about the hardware his firmware is made for:
 
-| Radio | What the author says | In this flasher |
+| Radio | What the author says | Tested |
 |---|---|---|
-| The original **ESP32-S3 + SI4732 pocket multiband receiver** (open-hardware design by Sunnygold, also called "Mini-Radio", the ATS Mini V1) | His **reference platform**: the firmware is written for this open V1 hardware, with the modifications described in [Hardware modifications](#hardware-mods). | **V1** tile |
-| **ATS Mini V2 and V3**, including AMNVOLT V3 units | He owns versions **V1 to V3**; both builds are tested on **V1 and V3**. He also decoded RTTY on a V3 with a modified high-impedance (hi-Z) antenna input. | **V3** tile for a V3. A V2 has no tile of its own: choose **Other**. |
-| **ATS Mini V4** | He has **no V4** and no official schematic, so he makes no statement about it. | **V4** tile, build without Bluetooth only (validated here on a real V4) |
-| **Compatible copies** of the open V1 hardware | The firmware is meant for the V1 hardware "and compatibles". He warns that long-term support for the commercial (AMNVOLT) iterations is not guaranteed. | **Other** tile |
+| The original **ESP32-S3 + SI4732 pocket multiband receiver** (open-hardware design by Sunnygold, also called "Mini-Radio", the ATS Mini V1) | His **reference platform**: the firmware is written for this open V1 hardware, with the modifications described in [Hardware modifications](#hardware-mods). | both builds, by the author |
+| **ATS Mini V2 and V3**, including AMNVOLT V3 units | He owns versions **V1 to V3**. He also decoded RTTY on a V3 with a modified high-impedance (hi-Z) antenna input. | both builds on the V3, by the author |
+| **ATS Mini V4** | He has **no V4** and no official schematic. His firmware runs on it like on the others. | without Bluetooth: validated with this flasher; with Bluetooth: **not tested** |
+| **Compatible copies** of the open V1 hardware | The firmware is meant for the V1 hardware "and compatibles". He warns that long-term support for the commercial (AMNVOLT) iterations is not guaranteed. | not tested |
 
-A radio is a reasonable candidate for **Other** only if it matches the open V1 design:
+Another receiver is a reasonable candidate only if it matches the open V1 design:
 
 - an **ESP32-S3** microcontroller with **at least 4 MB of flash** (the flasher checks both and refuses otherwise);
 - an **SI4732** (or SI4735) radio chip;
@@ -283,11 +274,13 @@ A radio is a reasonable candidate for **Other** only if it matches the open V1 d
 > [!WARNING]
 > A receiver built around a **different microcontroller** (for example the classic ATS-20 / ATS-25 family, which use other chips) is **not** compatible: the flasher refuses anything that is not an ESP32-S3. A radio that has an ESP32-S3 but **different wiring** may start with a blank screen or a dead encoder. [Back up first](#backup): with a backup you can always go back.
 
-On **Other**, only the build **without Bluetooth** is offered, marked **Not tested**.
+### Bluetooth on the ATS Mini V4 {#ble-on-v4}
 
-### Why no Bluetooth build on the ATS Mini V4 {#ble-on-v4}
+The Bluetooth build is offered on every radio, the V4 included, because the author's firmware runs on all of them. But it has been developed and tested **on V1 and V3 only**: the author has never had a V4, and the maintainers have not tested it on one yet. It also leaves very little free memory. On a V4 you are among the first to try it:
 
-The author developed and tested the Bluetooth build **on V1 and V3 only**, and states that he has never had a V4. The Bluetooth build also leaves very little free memory. Until it has been tested properly on a V4, the flasher does **not** offer it for the V4. The build without Bluetooth has been installed and checked on a V4 with this flasher.
+- [back up](#backup) first;
+- follow [After installing the Bluetooth build](#ble-setup);
+- if it misbehaves, install the build **without Bluetooth** again: USB keeps working, and that build is validated on a V4.
 
 ### Hardware modifications used by the author {#hardware-mods}
 
@@ -336,7 +329,7 @@ Only a **validated** release can become the recommended one. The two variants ar
 
 ### Backup from the browser {#web-backup}
 
-At step 4, connect the radio, open **Advanced** and click **Back up the whole flash**. The flasher:
+At step 3, connect the radio, open **Advanced** and click **Back up the whole flash**. The flasher:
 
 1. reads the whole flash (4, 8 or 16 MB depending on your radio),
 2. asks the chip to compute the MD5 of the same range and compares it with what was received,
@@ -676,7 +669,7 @@ No. It is an independent tool. Questions about the firmware itself go to the aut
 
 ::: if hosted
 **Where does the firmware come from?**
-From the author's own builds, copied **unmodified**. The flasher accepts the file only if its size and SHA-256 match the catalogue, which lists the same values as the author's original download. You can always use **Use my own file instead** with a ZIP from the author's page instead.
+From the author's own builds, copied **unmodified** with his permission. The flasher accepts the file only if its size and SHA-256 match the catalogue, which lists the same values as the author's original download. You can always use **Use my own file instead** with a ZIP from the author's page instead.
 
 **What is the number on the success screen?**
 The number of installs made with this flasher that were written **and verified**. It is anonymous (see [Privacy](#privacy)) and only appears after a successful install.
@@ -692,15 +685,18 @@ Yes, with your [backup](#restore). Without a backup, you need the stock firmware
 **Will I lose my station lists?**
 Settings and memories in NVS are reset by every install. Files on the radio's USB drive are normally kept by a standard install. [Export your memories](#export-memories) to be safe.
 
-**Can I use the Bluetooth build on my V4 anyway?**
-Not through this flasher. See [why](#ble-on-v4).
+**Can I use the Bluetooth build on my V4?**
+Yes, it is offered, but nobody has tested it on a V4 yet. [Read this first](#ble-on-v4).
+
+**Why does the flasher not ask which radio I have?**
+On the author's advice: his firmware runs on all these devices and needs no flash-size distinction, while many people do not know which version they bought. The flasher checks the chip and the flash itself when you connect. See [Do I need to know my radio model?](#identify-your-radio).
 
 **Does it work on a phone?**
 Not this flasher: Web Serial is a desktop browser feature. On Android there is [another method with two apps](#android). An iPhone cannot flash the radio.
 
 ## Credits and licences {#credits}
 
-- **Firmware**: H. J. Berndt, all rights reserved. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
+- **Firmware**: H. J. Berndt, all rights reserved. Shared here unmodified with his permission (December 2026, until revoked). [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
 - **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter (MIT).
 - **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.

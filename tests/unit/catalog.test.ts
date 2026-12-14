@@ -2,12 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   catalog,
   findBinaryByHash,
-  isVariantAllowed,
   latestRelease,
   latestValidatedRelease,
   releaseToOffer,
   validateCatalog,
-  variantsForHardware,
   type Catalog,
 } from "../../src/firmware/catalog";
 
@@ -17,18 +15,16 @@ describe("catalog.json (single source of truth)", () => {
   it("is consistent", () => {
     expect(validateCatalog(catalog)).toEqual([]);
   });
-  it("never offers the Bluetooth build for the ATS Mini V4", () => {
-    expect(isVariantAllowed(catalog, "ats-mini-v4", "ble")).toBe(false);
-    expect(variantsForHardware(catalog, "ats-mini-v4").map((v) => v.id)).toEqual(["no-ble"]);
+  it("follows the author's advice: both builds for every radio, BLE marked untested where nobody tested it", () => {
+    for (const h of catalog.hardware) expect(Object.keys(h.variants).sort()).toEqual(["ble", "no-ble"]);
+    const v4 = catalog.hardware.find((h) => h.id === "ats-mini-v4")!;
+    expect(v4.variants.ble.status).toBe("untested");
+    expect(v4.variants["no-ble"].status).toBe("validated");
+    for (const id of ["ats-mini-v1", "ats-mini-v3"]) expect(catalog.hardware.find((h) => h.id === id)!.variants.ble.status).toBe("author-tested");
   });
-  it("offers BLE only on the hardware the author tested it on (V1, V3)", () => {
-    const withBle = catalog.hardware.filter((h) => "ble" in h.variants).map((h) => h.id);
-    expect(withBle.sort()).toEqual(["ats-mini-v1", "ats-mini-v3"]);
-    for (const h of catalog.hardware.filter((x) => "ble" in x.variants)) expect(h.variants.ble.status).toBe("author-tested");
-  });
-  it("offers only the no-BLE build for unknown hardware", () => {
-    expect(variantsForHardware(catalog, "other").map((v) => v.id)).toEqual(["no-ble"]);
-    expect(variantsForHardware(catalog, "does-not-exist")).toEqual([]);
+  it("records the author's permission to host his files", () => {
+    expect(catalog.upstream.permission?.granted).toBe("2026-12-14");
+    expect(catalog.upstream.permission?.revocable).toBe(true);
   });
   it("records the verified November 2026 hashes at 0x0 and their validation states", () => {
     const noble = catalog.variants.find((v) => v.id === "no-ble")!;

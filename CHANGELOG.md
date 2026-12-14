@@ -5,6 +5,7 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 ## [Unreleased]
 
 ### Changed
+- On the author's advice (email of 2026-12-14, which also grants permission to host his unmodified files until revoked): the radio-choice step is gone. The wizard has three steps (firmware, file, install); the chip and flash size are checked at connection. Both builds are offered for every radio; the Bluetooth build keeps its "Read first" link and says it is not tested on the V4.
 - Step 4: the "plug, power on, connect" cards follow progress (power on highlighted until connected, then the port step); after a verified install only the success screen remains, with a "Flash another radio" button.
 - Success screen: confetti and sparkles (skipped with reduced motion) and an anonymous counter of verified installs (Netlify Function + Netlify Blobs; only the image SHA-256 is sent, nothing personal is stored).
 - Documentation follows the deployed mode (`::: if hosted` / `::: if user-supplied`): firmware fetched for you, new troubleshooting rows, new screenshots, privacy note on the counter, and a new "Other radios" section linked from step 1.

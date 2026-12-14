@@ -47,3 +47,4 @@ On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth 
 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
 - Confirm individually the remaining checks of the validation protocol (settings reset, drive files kept, CW/RTTY, USB serial).
+- Test the Bluetooth build on a V4 (now offered to every radio, on the author's advice; marked "Not tested" until then).

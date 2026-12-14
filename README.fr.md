@@ -10,17 +10,17 @@
 </p>
 
 > [!NOTE]
-> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt. Pendant la phase de test privée, le site de test embarque une copie **non modifiée** de ses deux archives de novembre 2026 pour que le flasheur les récupère et les vérifie pour vous ; elles seront retirées avant toute publication si l'auteur n'est pas d'accord.
+> Outil non officiel, en cours de développement. Le firmware appartient à H. J. Berndt et il est proposé ici **sans modification, avec son accord** (décembre 2026, révocable) : le flasheur le récupère pour vous et le vérifie avant toute écriture.
 
-<p align="center"><img src="docs/assets/hero-fr.webp" width="760" alt="Le flasheur : choisissez votre radio, votre firmware, déposez le fichier, installez" /></p>
+<p align="center"><img src="docs/assets/hero-fr.webp" width="760" alt="Le flasheur : choisissez votre firmware, il est récupéré et vérifié, installez" /></p>
 
 ## Fonctionnement
 
-| 1. Radio | 2. Variante | 3. Fichier | 4. Installation |
-|:---:|:---:|:---:|:---:|
-| V1, V3, V4 ou autre | Sans Bluetooth (recommandée) ou Avec Bluetooth (expérimentale) | Récupéré pour vous et vérifié (taille, SHA-256, structure de l'image), ou votre propre ZIP | Contrôle ESP32-S3, confirmation explicite, écriture à 0x0, vérification MD5 |
+| 1. Firmware | 2. Fichier | 3. Installation |
+|:---:|:---:|:---:|
+| Sans Bluetooth (recommandée) ou Avec Bluetooth (expérimentale) | Récupéré pour vous et vérifié (taille, SHA-256, structure de l'image), ou votre propre ZIP | Contrôle ESP32-S3, confirmation explicite, écriture à 0x0, vérification MD5 |
 
-<p align="center"><img src="docs/assets/flasher-3-hosted-fr.webp" width="640" alt="Le fichier est vérifié dans le navigateur avant toute écriture" /></p>
+<p align="center"><img src="docs/assets/flasher-2-hosted-fr.webp" width="640" alt="Le fichier est vérifié dans le navigateur avant toute écriture" /></p>
 
 ## Variantes
 
@@ -30,7 +30,7 @@
 | CW · RTTY · spectre audio · USB série · TinySA | ✓ | ✓ |
 | SSTV · WeFAX (modification micro I2S) | ✓ | — |
 | Contrôle Bluetooth LE | — | ✓ |
-| ATS Mini V4 | proposée | **non proposée** |
+| ATS Mini V4 | validée | pas encore testée |
 
 Berndt a testé les deux versions uniquement sur V1 et V3. Voir la [compatibilité](docs/DOCUMENTATION.fr.md).
 

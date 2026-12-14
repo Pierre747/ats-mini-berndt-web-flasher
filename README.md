@@ -10,17 +10,17 @@
 </p>
 
 > [!NOTE]
-> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt. During the private test phase, the test site bundles an **unmodified** copy of his two November 2026 archives so the flasher can fetch and verify them for you; they will be removed before any public release unless the author agrees.
+> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt and is shared here **unmodified, with his permission** (December 2026, until revoked): the flasher fetches it for you and checks it before anything is written.
 
-<p align="center"><img src="docs/assets/hero-en.webp" width="760" alt="The flasher: pick your radio, your firmware, drop the file, install" /></p>
+<p align="center"><img src="docs/assets/hero-en.webp" width="760" alt="The flasher: pick your firmware, it is fetched and checked, install" /></p>
 
 ## How it works
 
-| 1. Radio | 2. Variant | 3. File | 4. Install |
-|:---:|:---:|:---:|:---:|
-| V1, V3, V4 or other | Without Bluetooth (recommended) or With Bluetooth (experimental) | Fetched for you and checked (size, SHA-256, image structure), or your own ZIP | ESP32-S3 check, explicit confirmation, write at 0x0, MD5 verification |
+| 1. Firmware | 2. File | 3. Install |
+|:---:|:---:|:---:|
+| Without Bluetooth (recommended) or With Bluetooth (experimental) | Fetched for you and checked (size, SHA-256, image structure), or your own ZIP | ESP32-S3 check, explicit confirmation, write at 0x0, MD5 verification |
 
-<p align="center"><img src="docs/assets/flasher-3-hosted-en.webp" width="640" alt="The file is checked in your browser before anything is written" /></p>
+<p align="center"><img src="docs/assets/flasher-2-hosted-en.webp" width="640" alt="The file is checked in your browser before anything is written" /></p>
 
 ## Firmware variants
 
@@ -30,7 +30,7 @@
 | CW · RTTY · audio spectrum · USB serial · TinySA | ✓ | ✓ |
 | SSTV · WeFAX (I2S microphone mod) | ✓ | — |
 | Bluetooth LE remote control | — | ✓ |
-| ATS Mini V4 | offered | **not offered** |
+| ATS Mini V4 | validated | not tested yet |
 
 Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTATION.md).
 

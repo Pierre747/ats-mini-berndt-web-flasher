@@ -11,7 +11,6 @@ async function catalogWith(binary: Uint8Array, variantId: string): Promise<Catal
 }
 
 const base = (over: Partial<SelectionState> = {}): SelectionState => ({
-  hardwareId: "ats-mini-v4",
   variantId: "no-ble",
   firmware: null,
   unknownOverride: false,
@@ -38,17 +37,17 @@ describe("loadFirmwareFile", () => {
 
 describe("installBlockers (publication and safety rules)", () => {
   it("blocks until every step is done", () => {
-    expect(installBlockers(base({ hardwareId: null, variantId: null, connected: false }), catalog)).toEqual(
-      expect.arrayContaining(["no_hardware", "no_variant", "no_firmware", "not_connected"]),
+    expect(installBlockers(base({ variantId: null, connected: false }), catalog)).toEqual(
+      expect.arrayContaining(["no_variant", "no_firmware", "not_connected"]),
     );
   });
-  it("never allows the BLE build on a V4, even if its file is loaded", async () => {
+  it("blocks a file that does not match the chosen variant, whatever the radio", async () => {
     const bin = makeMergedImage();
     const c = await catalogWith(bin, "ble");
     const fw = await loadFirmwareFile(bin, "targetBLEtest.bin", c);
-    expect(installBlockers(base({ variantId: "ble", firmware: fw }), c)).toContain("variant_not_allowed");
-    expect(installBlockers(base({ variantId: "no-ble", firmware: fw }), c)).toEqual(expect.arrayContaining(["variant_mismatch", "variant_not_allowed"]));
-    expect(installBlockers(base({ hardwareId: "ats-mini-v3", variantId: "ble", firmware: fw }), c)).toEqual([]);
+    expect(installBlockers(base({ variantId: "ble", firmware: fw }), c)).toEqual([]);
+    expect(installBlockers(base({ variantId: "no-ble", firmware: fw }), c)).toEqual(["variant_mismatch"]);
+    expect(installBlockers(base({ variantId: "nope", firmware: fw }), c)).toContain("no_variant");
   });
   it("blocks unknown binaries unless the user explicitly overrides", async () => {
     const fw = await loadFirmwareFile(makeMergedImage(), "new.bin", catalog);

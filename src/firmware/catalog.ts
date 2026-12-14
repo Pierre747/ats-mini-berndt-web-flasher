@@ -57,7 +57,15 @@ export interface HardwareProfile {
 export interface Catalog {
   schemaVersion: 1;
   distribution: "user-supplied" | "hosted";
-  upstream: { author: string; pageUrl: string; pageEncoding: string; lastChecked: string | null; licence: string };
+  upstream: {
+    author: string;
+    pageUrl: string;
+    pageEncoding: string;
+    lastChecked: string | null;
+    licence: string;
+    /** Written permission from the author to host his unmodified archives (revocable). */
+    permission?: { granted: string; scope: string; revocable: boolean };
+  };
   hardware: HardwareProfile[];
   variants: Variant[];
 }
@@ -149,16 +157,6 @@ export function findArchiveByHash(c: Catalog, sha256: string): KnownBinary | und
   return undefined;
 }
 
-/** Variants that may be offered for a hardware profile. Anything not listed is never offered. */
-export function variantsForHardware(c: Catalog, hardwareId: string): Variant[] {
-  const hw = c.hardware.find((h) => h.id === hardwareId);
-  if (!hw) return [];
-  return c.variants.filter((v) => v.id in hw.variants);
-}
-
-export function isVariantAllowed(c: Catalog, hardwareId: string, variantId: string): boolean {
-  return variantsForHardware(c, hardwareId).some((v) => v.id === variantId);
-}
 
 export function allBinaryNames(c: Catalog): string[] {
   return [...new Set(c.variants.flatMap((v) => [v.binaryName, ...v.releases.map((r) => r.binary.name)]))];

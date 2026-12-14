@@ -3,7 +3,7 @@
  */
 import { extractFirmwareBinary, isZip } from "./archive";
 import { analyseMergedImage, sha256Hex, type MergedImageReport } from "./image";
-import { allBinaryNames, findArchiveByHash, findBinaryByHash, isVariantAllowed, type Catalog, type KnownBinary, type Release } from "./catalog";
+import { allBinaryNames, findArchiveByHash, findBinaryByHash, type Catalog, type KnownBinary, type Release } from "./catalog";
 
 export interface LoadedFirmware {
   sourceName: string;
@@ -61,16 +61,13 @@ export async function fetchHostedArchive(
 }
 
 export type InstallBlocker =
-  | "no_hardware"
   | "no_variant"
   | "no_firmware"
-  | "variant_not_allowed"
   | "variant_mismatch"
   | "unknown_binary"
   | "not_connected";
 
 export interface SelectionState {
-  hardwareId: string | null;
   variantId: string | null;
   firmware: LoadedFirmware | null;
   unknownOverride: boolean;
@@ -83,13 +80,10 @@ export interface SelectionState {
  */
 export function installBlockers(s: SelectionState, catalog: Catalog): InstallBlocker[] {
   const out: InstallBlocker[] = [];
-  if (!s.hardwareId) out.push("no_hardware");
-  if (!s.variantId) out.push("no_variant");
-  if (s.hardwareId && s.variantId && !isVariantAllowed(catalog, s.hardwareId, s.variantId)) out.push("variant_not_allowed");
+  if (!s.variantId || !catalog.variants.some((v) => v.id === s.variantId)) out.push("no_variant");
   if (!s.firmware) out.push("no_firmware");
   else if (s.firmware.known) {
     if (s.variantId && s.firmware.known.variant.id !== s.variantId) out.push("variant_mismatch");
-    if (s.hardwareId && !isVariantAllowed(catalog, s.hardwareId, s.firmware.known.variant.id)) out.push("variant_not_allowed");
   } else if (!s.unknownOverride) {
     out.push("unknown_binary");
   }
