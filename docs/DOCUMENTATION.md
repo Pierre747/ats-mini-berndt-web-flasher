@@ -676,6 +676,7 @@ When a message is refused, the form says why and nothing is stored, so you can r
 - **Only what you type** (name or nickname, country if you chose one, radio, message), the page language and the date and time of sending. Only the day is shown publicly.
 - **No account, no e-mail address, no cookie.** Nothing is asked for that could identify you, apart from what you choose to write.
 - **Anti-spam without tracking.** The page solves a small calculation in the background ([ALTCHA](https://altcha.org), self-hosted: no third-party service, no cookie). To limit each connection to 3 messages a day, the site keeps a **keyed hash of your IP address for the current day only**, never the address itself; these hashes are deleted after two days at most.
+- The moderator's alerts (if turned on) carry the name and the start of a waiting message to the moderator's phone through the ntfy service, or to his mailbox through Brevo.
 - A refused message is **deleted**, not archived. To have a published message removed, open an [issue on GitHub](https://github.com/Pierre747/ats-mini-berndt-web-flasher/issues) or ask the moderator.
 
 ### Moderation (site owner) {#guestbook-moderation}
@@ -710,6 +711,36 @@ openssl rand -hex 32
 
 > [!WARNING]
 > Keep the secret private. Anyone who has it can publish or delete messages. If it leaks, create a new one and replace the variable on Netlify (then redeploy).
+
+### Alerts for the moderator {#guestbook-alerts}
+
+The site can tell you when messages are waiting for review, **at most every 15 minutes** and only when there is something new: a notification on your phone, an e-mail, or both. Each waiting message is announced once. The alert shows the name and the start of each message (not public yet) and opens the moderation page when tapped.
+
+**On your phone (recommended), with [ntfy](https://ntfy.sh)**, a free and open-source notification app with no account:
+
+1. Install **ntfy** ([Android](https://play.google.com/store/apps/details?id=io.heckel.ntfy), [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/) or [iPhone](https://apps.apple.com/app/ntfy/id1625396347)).
+2. Create a long random topic name; it acts as a password, since anyone who knows it can read the alerts:
+
+::: os
+```powershell windows
+$b = New-Object byte[] 12; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); "livre-dor-" + (-join ($b | ForEach-Object { $_.ToString('x2') }))
+```
+```zsh macos
+echo "livre-dor-$(openssl rand -hex 12)"
+```
+```fish linux
+echo "livre-dor-"(openssl rand -hex 12)
+```
+```bash linux
+echo "livre-dor-$(openssl rand -hex 12)"
+```
+:::
+
+3. In the app, tap **+ (Subscribe to topic)** and paste that name (server: `ntfy.sh`).
+4. On Netlify, add the variable `GUESTBOOK_NTFY_TOPIC` with the same name (marked as secret), then redeploy. To use your own ntfy server, also set `GUESTBOOK_NTFY_SERVER` (for example `https://ntfy.example.org`).
+5. Test: send a message in the guestbook, then wait up to 15 minutes, or open **Logs & metrics › Functions › guestbook-notify** on Netlify and use **Run now**.
+
+**By e-mail (optional)**, through Brevo (see [the weekly e-mail](#guestbook-digest) for the account and key): set `GUESTBOOK_NOTIFY_TO` to your address, which must be a sender verified in Brevo, plus `BREVO_API_KEY`.
 
 ### Weekly e-mail to the author (optional) {#guestbook-digest}
 
@@ -747,7 +778,7 @@ The addresses live only in Netlify's settings, never in the repository. To test,
 The flasher is a static web page written in TypeScript. It uses [esptool-js](https://github.com/espressif/esptool-js), Espressif's JavaScript port of esptool, to talk to the ESP32-S3 ROM bootloader over Web Serial, and [fflate](https://github.com/101arrowz/fflate) to open ZIP files in the browser.
 ::: if hosted
 
-The author's archives are not stored in the project's Git repository: the site's build downloads them from his links and deploys them only if their size and SHA-256 match the catalogue. A small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter, and three more run the [guestbook](#guestbook) (messages, moderation, optional weekly e-mail). These are the only parts that are not static.
+The author's archives are not stored in the project's Git repository: the site's build downloads them from his links and deploys them only if their size and SHA-256 match the catalogue. A small server function (a Netlify Function storing one number in Netlify Blobs) keeps the anonymous install counter, and four more run the [guestbook](#guestbook) (messages, moderation, moderator alerts, optional weekly e-mail). These are the only parts that are not static.
 ::: endif
 
 ### Image layout {#image-layout}
