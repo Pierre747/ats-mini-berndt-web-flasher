@@ -125,6 +125,7 @@ function goTo(s: Step, focus = true): void {
   if (!canReach(s) || state.busy) return;
   step = s;
   renderAll();
+  if (s === 3) autoFetchIfHosted();
   if (focus) $(`s${s}`).focus({ preventScroll: true });
 }
 
@@ -235,7 +236,29 @@ function selectedVariant(): Variant | undefined {
   return catalog.variants.find((v) => v.id === state.variantId);
 }
 
+function hostedMode(): boolean {
+  return catalog.distribution === "hosted";
+}
+let showOwnFile = false;
+let fetchedFor: string | null = null;
+
+/** Hosted mode: the firmware of the chosen variant is fetched and checked automatically on step 3. */
+function autoFetchIfHosted(): void {
+  const v = selectedVariant();
+  const rel = v && releaseToOffer(v);
+  if (!hostedMode() || !v || !rel?.archive.hostedPath) return;
+  const key = `${v.id}/${rel.id}`;
+  if (fetchedFor === key && (state.firmware || fileError)) return;
+  fetchedFor = key;
+  void fetchHosted();
+}
+
 function renderDownloadHint(): void {
+  const hosted0 = hostedMode();
+  $("manual-file").hidden = hosted0 && !showOwnFile;
+  $("hosted-hint").hidden = !hosted0;
+  $("own-file-btn").hidden = !hosted0 || showOwnFile;
+  $("s3").textContent = t(hosted0 ? "step3.title_hosted" : "step3.title");
   const v = selectedVariant() ?? catalog.variants[0];
   const rel = releaseToOffer(v);
   const hosted = catalog.distribution === "hosted" && Boolean(rel?.archive.hostedPath);
@@ -627,6 +650,10 @@ function init(): void {
   $("back-btn").addEventListener("click", () => goTo((step > 1 ? step - 1 : 1) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
+  $("own-file-btn").addEventListener("click", () => {
+    showOwnFile = true;
+    renderAll();
+  });
   window.addEventListener("beforeunload", (e) => {
     if (state.busy) e.preventDefault();
   });

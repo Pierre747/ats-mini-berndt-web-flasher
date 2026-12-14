@@ -65,23 +65,27 @@
       </section>
 
       <section id="panel-3" class="panel" data-step="3" aria-labelledby="s3" hidden>
-        <h2 id="s3" tabindex="-1" data-i18n="step3.title"></h2>
-        <div class="get-fw">
-          <a id="download-link" class="btn primary big" target="_blank" rel="noopener external noreferrer"><i data-lucide="download" aria-hidden="true"></i><span id="download-label"></span></a>
-          <button id="fetch-btn" class="btn primary big" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span data-i18n="step3.fetch"></span></button>
-          <span id="download-meta" class="drop-sub"></span>
-          <p id="download-hint" class="hint"></p>
-          <a id="page-link" class="page-link" rel="noopener external" target="_blank" data-i18n="step3.page"></a>
+        <h2 id="s3" tabindex="-1"></h2>
+        <p id="hosted-hint" class="hint" hidden data-i18n="step3.hosted_hint"></p>
+        <div id="manual-file">
+          <div class="get-fw">
+            <a id="download-link" class="btn primary big" target="_blank" rel="noopener external noreferrer"><i data-lucide="download" aria-hidden="true"></i><span id="download-label"></span></a>
+            <button id="fetch-btn" class="btn primary big" type="button" hidden><i data-lucide="download" aria-hidden="true"></i><span data-i18n="step3.fetch"></span></button>
+            <span id="download-meta" class="drop-sub"></span>
+            <p id="download-hint" class="hint"></p>
+            <a id="page-link" class="page-link" rel="noopener external" target="_blank" data-i18n="step3.page"></a>
+          </div>
+          <p class="then-drop"><i data-lucide="arrow-down" aria-hidden="true"></i><span data-i18n="step3.then_drop"></span></p>
+          <label id="dropzone" class="dropzone" tabindex="0">
+            <span class="drop-icon"><i data-lucide="file-archive" aria-hidden="true"></i></span>
+            <span class="drop-title" data-i18n="step3.drop"></span>
+            <span id="expected-file" class="drop-sub"></span>
+            <input id="file-input" type="file" accept=".zip,.bin,application/zip,application/octet-stream" />
+          </label>
         </div>
-        <p class="then-drop"><i data-lucide="arrow-down" aria-hidden="true"></i><span data-i18n="step3.then_drop"></span></p>
-        <label id="dropzone" class="dropzone" tabindex="0">
-          <span class="drop-icon"><i data-lucide="file-archive" aria-hidden="true"></i></span>
-          <span class="drop-title" data-i18n="step3.drop"></span>
-          <span id="expected-file" class="drop-sub"></span>
-          <input id="file-input" type="file" accept=".zip,.bin,application/zip,application/octet-stream" />
-        </label>
         <div id="file-report" aria-live="polite"></div>
         <div class="row end">
+          <button id="own-file-btn" class="btn ghost small-btn" type="button" hidden data-i18n="step3.own_file"></button>
           <button id="to-step-4" class="btn primary" type="button" disabled><span data-i18n="nav.next"></span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
         </div>
       </section>

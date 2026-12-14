@@ -68,7 +68,6 @@ describe("catalog.json (single source of truth)", () => {
     expect(releaseToOffer(ble)?.id).toBe(latestRelease(ble)?.id);
     expect(releaseToOffer(noble)?.archive.url).toBe("http://www.hjberndt.de/dvb/targetTinySA.zip");
     expect(releaseToOffer(ble)?.archive.url).toMatch(/^https:\/\/www\.dropbox\.com\/.+dl=1$/);
-    expect(catalog.distribution).toBe("user-supplied");
   });
 
   it("guards the hosted mode: safe relative paths only, and every release needs one", () => {
@@ -83,6 +82,25 @@ describe("catalog.json (single source of truth)", () => {
     const ok = clone();
     ok.variants[0].releases[0].archive.hostedPath = "2026-11-19/targetTinySA.zip";
     expect(validateCatalog(ok)).toEqual([]);
+  });
+
+  it("in hosted mode, every hosted archive exists in public/firmware/ with the catalogue size and SHA-256", async () => {
+    const { readFileSync, existsSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const { createHash } = await import("node:crypto");
+    if (catalog.distribution !== "hosted") {
+      // user-supplied: no release may point to a hosted copy
+      for (const v of catalog.variants) for (const r of v.releases) expect(r.archive.hostedPath, r.id).toBeUndefined();
+      return;
+    }
+    for (const v of catalog.variants)
+      for (const r of v.releases) {
+        const p = resolve(__dirname, "../../public/firmware", r.archive.hostedPath!);
+        expect(existsSync(p), p).toBe(true);
+        const bytes = readFileSync(p);
+        expect(bytes.length).toBe(r.archive.size);
+        expect(createHash("sha256").update(bytes).digest("hex")).toBe(r.archive.sha256);
+      }
   });
 });
 
