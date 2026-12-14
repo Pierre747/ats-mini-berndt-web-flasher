@@ -73,6 +73,7 @@ describe("catalog.json (single source of truth)", () => {
   it("guards the hosted mode: safe relative paths only, and every release needs one", () => {
     const c = clone();
     c.distribution = "hosted";
+    for (const v of c.variants) for (const r of v.releases) delete r.archive.hostedPath;
     expect(validateCatalog(c).filter((e) => e.includes("hostedPath")).length).toBe(2);
     for (const bad of ["../secret.zip", "/etc/x.zip", "https://evil.example/x.zip", "a/../../b.zip", "x.bin"]) {
       const d = clone();

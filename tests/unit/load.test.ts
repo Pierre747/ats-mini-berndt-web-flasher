@@ -70,10 +70,12 @@ describe("fetchHostedArchive (Architecture A, off until the author allows redist
   };
   const ok = (bytes: Uint8Array) => async () => ({ ok: true, arrayBuffer: async () => bytes.slice().buffer });
 
-  it("is disabled in the current user-supplied catalogue and never fetches", async () => {
+  it("is disabled in a user-supplied catalogue and never fetches", async () => {
     let called = false;
     const fetchSpy = async () => ((called = true), { ok: true, arrayBuffer: async () => new ArrayBuffer(0) });
-    await expect(fetchHostedArchive(catalog, catalog.variants[0].releases[0], fetchSpy)).rejects.toMatchObject({ code: "not_hosted" });
+    const c: Catalog = JSON.parse(JSON.stringify(catalog));
+    c.distribution = "user-supplied";
+    await expect(fetchHostedArchive(c, c.variants[0].releases[0], fetchSpy)).rejects.toMatchObject({ code: "not_hosted" });
     expect(called).toBe(false);
   });
 

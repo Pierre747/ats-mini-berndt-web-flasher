@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { makeMergedImage, makeZip } from "../helpers/synth";
+import { catalog } from "../../src/firmware/catalog";
 
 const html = readFileSync(resolve(__dirname, "../../index.html"), "utf8");
 
@@ -74,15 +75,22 @@ describe("user interface", () => {
     expect(cards()[0].querySelector("a.read-first")).toBeNull();
     cards()[1].querySelector<HTMLButtonElement>("button")!.click();
     expect(q<HTMLAnchorElement>("#download-link").href).toMatch(/^https:\/\/www\.dropbox\.com\/.+targetBLEtest\.zip/);
-    expect(q("#download-hint").textContent).toBe("");
     q<HTMLButtonElement>("#back-btn").click();
     cards()[0].querySelector<HTMLButtonElement>("button")!.click();
     expect(q("#panel-3").hidden).toBe(false);
-    // one click to the author's own file for the chosen variant; nothing is fetched by the page
+    // one click to the author's own file for the chosen variant (the link exists in both modes)
     expect(q<HTMLAnchorElement>("#download-link").href).toBe("http://www.hjberndt.de/dvb/targetTinySA.zip");
     expect(q("#download-label").textContent).toBe("Download targetTinySA.zip");
-    expect(q("#download-hint").textContent).toMatch(/Keep/);
-    expect(q("#fetch-btn").hidden).toBe(true);
+    if (catalog.distribution === "user-supplied") {
+      expect(q("#download-hint").textContent).toMatch(/Keep/);
+      expect(q("#fetch-btn").hidden).toBe(true);
+      expect(q("#manual-file").hidden).toBe(false);
+    } else {
+      // hosted test build: the manual path is tucked away behind "Use my own file instead"
+      expect(q("#manual-file").hidden).toBe(true);
+      q<HTMLButtonElement>("#own-file-btn").click();
+      expect(q("#manual-file").hidden).toBe(false);
+    }
   });
 
   it("checks a dropped archive and reports an unknown binary without enabling install", async () => {
