@@ -554,6 +554,7 @@ async function install(): Promise<void> {
         again,
       ),
     );
+    renderRitual(); // hide the steps first, so the confetti starts from where the badge really is
     celebrate($("result").querySelector(".success-badge"));
     void reportVerifiedInstall(imageSha).then((total) => {
       if (total === null) return;

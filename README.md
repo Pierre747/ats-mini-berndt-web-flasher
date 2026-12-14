@@ -1,64 +1,64 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" width="96" alt="" />
+  <img src="docs/assets/logo.svg" width="88" alt="" />
 </p>
 
 <h1 align="center">ATS Mini — Berndt Web Flasher</h1>
 
 <p align="center">
-  Install <a href="http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html">H. J. Berndt's</a> alternative firmware on an ATS Mini (ESP32-S3 + SI4732/SI4735) straight from your browser.<br/>
-  <a href="README.fr.md">Version française</a> · <a href="docs/DOCUMENTATION.md">Documentation</a>
+  <b>H. J. Berndt's firmware on your ATS Mini, in three clicks, from your browser.</b><br/>
+  No install, no command line, nothing to download.
 </p>
 
-> [!NOTE]
-> Unofficial tool, work in progress. The firmware belongs to H. J. Berndt The flasher's website serves his files **unmodified, with his permission** (December 2026, until revoked) and checks them before anything is written. They are **not stored in this repository**: the site's build downloads them from the author's links and verifies their SHA-256.
+<p align="center">
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/"><b>⚡ Open the flasher</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/"><b>📖 Documentation</b></a>
+  &nbsp;·&nbsp;
+  <a href="README.fr.md">🇫🇷 Français</a>
+</p>
 
-<p align="center"><img src="docs/assets/hero-en.webp" width="760" alt="The flasher: pick your firmware, it is fetched and checked, install" /></p>
+<p align="center">
+  <a href="https://ats-mini-berndt-web-flasher.netlify.app/"><img src="docs/assets/flasher-demo-en.webp" width="720" alt="The flasher in action: pick the firmware, it is fetched and checked, connect the radio, install, confetti" /></a>
+</p>
 
-## How it works
+## Three steps
 
-| 1. Firmware | 2. File | 3. Install |
+| 1 · Firmware | 2 · File | 3 · Install |
 |:---:|:---:|:---:|
-| Without Bluetooth (recommended) or With Bluetooth (experimental) | Fetched for you and checked (size, SHA-256, image structure), or your own ZIP | ESP32-S3 check, explicit confirmation, write at 0x0, MD5 verification |
+| <img src="docs/assets/flasher-1-en.webp" width="260" alt="Pick the firmware" /> | <img src="docs/assets/flasher-2-hosted-en.webp" width="260" alt="Fetched and verified" /> | <img src="docs/assets/flasher-4-en.webp" width="260" alt="Done" /> |
+| Without Bluetooth (recommended) or with Bluetooth (experimental) | Fetched for you and verified: size, SHA-256, image structure | Plug in, switch on, connect, install. Verified by MD5 |
 
-<p align="center"><img src="docs/assets/flasher-2-hosted-en.webp" width="640" alt="The file is checked in your browser before anything is written" /></p>
+You need **desktop Chrome, Edge, Chromium or Opera** and a USB-C **data** cable. Works on every ATS Mini: no need to know your model.
 
-## Firmware variants
+## Safe by design
 
-| | Without Bluetooth | With Bluetooth |
-|---|---|---|
-| Status | Recommended | Experimental |
-| CW · RTTY · audio spectrum · USB serial · TinySA | ✓ | ✓ |
-| SSTV · WeFAX (I2S microphone mod) | ✓ | — |
-| Bluetooth LE remote control | — | ✓ |
-| ATS Mini V4 | validated | not tested yet |
+- 🔒 Only an **ESP32-S3** with at least 4 MB of flash, only a merged image, only address **0x0**.
+- 🧾 Every file checked against a reviewed catalogue (SHA-256), every write read back and checked (MD5).
+- ✋ Nothing is written without your explicit confirmation. Full erase only on request.
+- 🏠 Nothing personal leaves your computer: no tracking, no cookies, no third-party scripts.
 
-Berndt tested both builds on V1 and V3 only. See [compatibility](docs/DOCUMENTATION.md).
+> [!IMPORTANT]
+> Installing resets the radio's settings and memories. [Back up first](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#backup).
 
-## Safety first
+## Learn more
 
-- Only ESP32-S3 devices, only merged images, only address **0x0**.
-- SHA-256 of every file compared with a reviewed catalogue.
-- Write verified with MD5 read back from the chip.
-- Full erase only on request, with a second confirmation.
-- Installing **resets the radio's settings** (they are inside the image). [Back up first](docs/DOCUMENTATION.md).
+The [documentation](https://ats-mini-berndt-web-flasher.netlify.app/documentation/) covers everything else: which build to choose, backup and restore (browser or esptool, for Windows, macOS and Linux), troubleshooting, recovery, Android, privacy.
 
-## Documentation
+<details>
+<summary><b>For developers</b></summary>
 
-The complete guide (install, backup and restore, compatibility, troubleshooting, privacy) is published with the flasher at `/documentation/` in US English and `/documentation/fr/` in French, dark mode by default. Its source is [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) and [docs/DOCUMENTATION.fr.md](docs/DOCUMENTATION.fr.md), rendered by `npm run docs`.
-
-## Develop locally
-
-```fish
+```bash
 npm ci
 npm run dev        # http://localhost:5173
 npm test           # unit and interface tests
 npm run build      # static site in dist/
 ```
 
-`npm run build` also runs `npm run firmware`, which downloads the author's archives into `public/firmware/` (ignored by Git) and keeps them only if size and SHA-256 match `firmware/catalog.json`. On Netlify a mismatch stops the deploy; locally it is only reported. Put archives you downloaded yourself in `firmware-local/` (ignored by Git) to run the optional real-file tests.
+Vite + TypeScript, [esptool-js](https://github.com/espressif/esptool-js) over Web Serial. `firmware/catalog.json` is the single source of truth for releases and hashes. `npm run build` also runs `npm run firmware`, which downloads the author's archives into `public/firmware/` (ignored by Git) and keeps them only if their size and SHA-256 match the catalogue. Docs sources: [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) and [docs/DOCUMENTATION.fr.md](docs/DOCUMENTATION.fr.md). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+</details>
 
 ## Credits
 
-Firmware © H. J. Berndt, all rights reserved, served by the flasher's site with his permission and never redistributed through this repository. Flasher code under the [MIT licence](LICENSE), which does not cover the firmware. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
+The firmware is the work of **[H. J. Berndt](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html)**, all rights reserved. The flasher's website serves his files unmodified, with his permission. They are never stored in this repository. The flasher code is under the [MIT licence](LICENSE), which does not cover the firmware. Unofficial tool, not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 
 <p align="center"><b>Made with passion by Sam &amp; Pierrot.</b></p>
