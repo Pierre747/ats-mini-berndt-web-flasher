@@ -26,6 +26,27 @@
     return;
   }
 
+  // OS switcher: one choice for every command block, remembered, guessed from the browser on first visit.
+  const OS = "ats-flasher.os";
+  const guessOs = () => {
+    const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "").toLowerCase();
+    return p.includes("win") ? "windows" : p.includes("mac") || p.includes("iphone") || p.includes("ipad") ? "macos" : "linux";
+  };
+  const setOs = (os) => {
+    root.dataset.os = os;
+    for (const b of document.querySelectorAll("[data-set-os]")) b.setAttribute("aria-pressed", String(b.dataset.setOs === os));
+  };
+  const savedOs = store.get(OS);
+  setOs(["windows", "macos", "linux"].includes(savedOs) ? savedOs : guessOs());
+  for (const b of document.querySelectorAll("[data-set-os]")) {
+    b.addEventListener("click", () => {
+      const before = b.getBoundingClientRect().top;
+      setOs(b.dataset.setOs);
+      store.set(OS, b.dataset.setOs);
+      scrollBy(0, b.getBoundingClientRect().top - before); // keep the clicked switch under the pointer
+    });
+  }
+
   // Copy buttons
   const i18n = document.getElementById("i18n")?.dataset ?? {};
   for (const btn of document.querySelectorAll("[data-copy]")) {

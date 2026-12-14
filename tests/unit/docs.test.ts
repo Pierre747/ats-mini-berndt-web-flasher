@@ -51,4 +51,24 @@ describe("documentation pages", () => {
       expect(html).not.toMatch(/style="/);
     }
   });
+
+  it("puts every command block under a Windows / macOS / Linux switcher", () => {
+    for (const html of [en, fr]) {
+      const groups = html.split('<div class="os-group">').slice(1);
+      expect(groups.length).toBeGreaterThanOrEqual(7);
+      for (const g of groups) {
+        const body = g.slice(0, g.indexOf('<div class="os-group">') >>> 0);
+        for (const os of ["windows", "macos", "linux"]) {
+          expect(body).toContain(`data-set-os="${os}"`);
+          expect(body).toContain(`<div class="os-panel" data-os="${os}">`);
+        }
+      }
+      // no command block outside a switcher
+      const codeBlocks = (html.match(/<div class="code">/g) ?? []).length;
+      const inPanels = (html.match(/<div class="os-panel" data-os="\w+">\s*<div class="code">/g) ?? []).length;
+      expect(inPanels).toBe(codeBlocks);
+      expect(html).toContain("--port $env:ATS_PORT");
+    }
+  });
 });
+

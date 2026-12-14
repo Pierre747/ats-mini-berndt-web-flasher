@@ -248,70 +248,137 @@ The web backup is still marked **experimental**: a first test on an ATS Mini V4 
 
 ### Backup with esptool (command line) {#cli-backup}
 
-These commands only **read** the flash. They use Espressif's official tool, **esptool 5.7.0**. Examples are given for the **fish** shell (CachyOS default) and for **bash/zsh**.
+These commands only **read** the flash, except [Restore](#restore). They use Espressif's official tool, **esptool 5.7.0**. Pick your system once with the switch above any command: every block on the page follows.
 
 #### 1. Install esptool {#install-esptool}
 
-```fish
-# Arch Linux / CachyOS
-sudo pacman -S --needed python-pipx
+::: os
+```powershell windows
+py -m pip install --user pipx
+py -m pipx ensurepath          # then close and reopen the terminal
 pipx install esptool==5.7.0
-pipx ensurepath    # then open a new terminal
-esptool version    # must print 5.7.0
+esptool version                # must print 5.7.0
 ```
+```zsh macos
+brew install pipx
+pipx ensurepath                # then close and reopen the terminal
+pipx install esptool==5.7.0
+esptool version                # must print 5.7.0
+```
+```fish linux
+sudo pacman -S --needed python-pipx   # Arch / CachyOS
+pipx ensurepath                       # then close and reopen the terminal
+pipx install esptool==5.7.0
+esptool version                       # must print 5.7.0
+```
+```bash linux
+sudo apt install pipx            # Debian / Ubuntu  (Fedora: sudo dnf install pipx)
+pipx ensurepath                  # then close and reopen the terminal
+pipx install esptool==5.7.0
+esptool version                  # must print 5.7.0
+```
+:::
 
-On Debian/Ubuntu use `sudo apt install pipx`, on Fedora `sudo dnf install pipx`, on macOS `brew install pipx`, on Windows `py -m pip install --user pipx`. The `pipx install esptool==5.7.0` line is the same everywhere.
+On Windows, install Python first if `py` is not found: `winget install -e --id Python.Python.3.13`, or the installer from python.org. On macOS, install [Homebrew](https://brew.sh) first if `brew` is not found.
 
 #### 2. Find the port {#find-port}
 
 Plug in the radio, **switch it on**, then:
 
-```fish
+::: os
+```powershell windows
+Get-PnpDevice -Class Ports -PresentOnly | Select-Object FriendlyName   # look for a COM port such as "USB Serial Device (COM5)"
+$env:ATS_PORT = "COM5"                                               # adjust to your port
+```
+```zsh macos
+ls /dev/cu.usbmodem*                     # for example /dev/cu.usbmodem1101
+export ATS_PORT=/dev/cu.usbmodem1101     # adjust to your port
+```
+```fish linux
 ls -l /dev/serial/by-id/          # look for "Espressif" or "USB_JTAG_serial_debug_unit"
-set -gx ATS_PORT /dev/ttyACM0     # adjust if needed
+set -gx ATS_PORT /dev/ttyACM0     # adjust to your port
 ```
-
-```bash
-ls -l /dev/serial/by-id/
-export ATS_PORT=/dev/ttyACM0
+```bash linux
+ls -l /dev/serial/by-id/          # look for "Espressif" or "USB_JTAG_serial_debug_unit"
+export ATS_PORT=/dev/ttyACM0      # adjust to your port
 ```
-
-On macOS the port looks like `/dev/cu.usbmodem1101`, on Windows like `COM5` (Device Manager, "Ports").
+:::
 
 #### 3. Read the chip and the real flash size {#flash-id}
 
-```fish
+::: os
+```powershell windows
+esptool --chip esp32s3 --port $env:ATS_PORT flash-id
+```
+```zsh macos
+esptool --chip esp32s3 --port "$ATS_PORT" flash-id
+```
+```fish linux
 esptool --chip esp32s3 --port $ATS_PORT flash-id
 ```
+```bash linux
+esptool --chip esp32s3 --port "$ATS_PORT" flash-id
+```
+:::
 
 Note `Chip type`, `Features`, `MAC` and above all **`Detected flash size`** (4MB, 8MB or 16MB). Units differ: do not assume.
 
 #### 4. Read the whole flash {#read-flash}
 
-```fish
-set -gx ATS_BACKUP_DIR ~/Downloads/ats-mini-backups    # ~/Téléchargements on a French desktop
-mkdir -p $ATS_BACKUP_DIR
-set -gx ATS_BACKUP $ATS_BACKUP_DIR/ats-mini-full-(date +%Y%m%d-%H%M%S).bin
-esptool --chip esp32s3 --port $ATS_PORT read-flash 0 ALL $ATS_BACKUP
+::: os
+```powershell windows
+$dir = "$HOME\Downloads\ats-mini-backups"
+New-Item -ItemType Directory -Force $dir | Out-Null
+$env:ATS_BACKUP = "$dir\ats-mini-full-$(Get-Date -Format yyyyMMdd-HHmmss).bin"
+esptool --chip esp32s3 --port $env:ATS_PORT read-flash 0 ALL $env:ATS_BACKUP
 ```
-
-```bash
-export ATS_BACKUP_DIR=~/Downloads/ats-mini-backups
-mkdir -p "$ATS_BACKUP_DIR"
-export ATS_BACKUP="$ATS_BACKUP_DIR/ats-mini-full-$(date +%Y%m%d-%H%M%S).bin"
+```zsh macos
+mkdir -p ~/Downloads/ats-mini-backups
+export ATS_BACKUP=~/Downloads/ats-mini-backups/ats-mini-full-$(date +%Y%m%d-%H%M%S).bin
 esptool --chip esp32s3 --port "$ATS_PORT" read-flash 0 ALL "$ATS_BACKUP"
 ```
+```fish linux
+mkdir -p ~/Downloads/ats-mini-backups
+set -gx ATS_BACKUP ~/Downloads/ats-mini-backups/ats-mini-full-(date +%Y%m%d-%H%M%S).bin
+esptool --chip esp32s3 --port $ATS_PORT read-flash 0 ALL $ATS_BACKUP
+```
+```bash linux
+mkdir -p ~/Downloads/ats-mini-backups
+export ATS_BACKUP=~/Downloads/ats-mini-backups/ats-mini-full-$(date +%Y%m%d-%H%M%S).bin
+esptool --chip esp32s3 --port "$ATS_PORT" read-flash 0 ALL "$ATS_BACKUP"
+```
+:::
 
 `ALL` reads the whole detected size. A 16 MB flash takes about 75 seconds over USB.
 
 #### 5. Check the backup {#check-backup}
 
-```fish
+::: os
+```powershell windows
+(Get-Item $env:ATS_BACKUP).Length                         # 4194304, 8388608 or 16777216
+(Get-FileHash -Algorithm SHA256 $env:ATS_BACKUP).Hash.ToLower() | Tee-Object "$env:ATS_BACKUP.sha256"
+esptool --chip esp32s3 --port $env:ATS_PORT verify-flash 0 $env:ATS_BACKUP   # read-only, MD5 computed on the chip
+esptool --chip esp32s3 image-info $env:ATS_BACKUP                         # must start with a valid ESP32-S3 bootloader
+```
+```zsh macos
+stat -f %z "$ATS_BACKUP"                                              # 4194304, 8388608 or 16777216
+shasum -a 256 "$ATS_BACKUP" | tee "$ATS_BACKUP.sha256"
+esptool --chip esp32s3 --port "$ATS_PORT" verify-flash 0 "$ATS_BACKUP"   # read-only, MD5 computed on the chip
+esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # must start with a valid ESP32-S3 bootloader
+```
+```fish linux
 stat -c %s $ATS_BACKUP                                               # 4194304, 8388608 or 16777216
 sha256sum $ATS_BACKUP | tee $ATS_BACKUP.sha256
 esptool --chip esp32s3 --port $ATS_PORT verify-flash 0 $ATS_BACKUP   # read-only, MD5 computed on the chip
 esptool --chip esp32s3 image-info $ATS_BACKUP                        # must start with a valid ESP32-S3 bootloader
 ```
+```bash linux
+stat -c %s "$ATS_BACKUP"                                                 # 4194304, 8388608 or 16777216
+sha256sum "$ATS_BACKUP" | tee "$ATS_BACKUP.sha256"
+esptool --chip esp32s3 --port "$ATS_PORT" verify-flash 0 "$ATS_BACKUP"   # read-only, MD5 computed on the chip
+esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # must start with a valid ESP32-S3 bootloader
+```
+:::
 
 `verify-flash` must end with `Verification successful`. Then copy the `.bin` and the `.sha256` to a second drive.
 
@@ -320,10 +387,28 @@ esptool --chip esp32s3 image-info $ATS_BACKUP                        # must star
 > [!CAUTION]
 > Restoring **rewrites the whole flash**. Only restore **your own** backup, taken from **this** radio.
 
-```fish
+Open a terminal in which `ATS_PORT` and `ATS_BACKUP` are set (steps 2 and 4), or set them again to your port and backup file.
+
+::: os
+```powershell windows
+$expected = (Get-Content "$env:ATS_BACKUP.sha256").Trim()
+$actual = (Get-FileHash -Algorithm SHA256 $env:ATS_BACKUP).Hash.ToLower()
+if ($expected -eq $actual) { "OK" } else { "MISMATCH - do not restore" }   # must print "OK"
+esptool --chip esp32s3 --port $env:ATS_PORT write-flash --flash-size keep 0 $env:ATS_BACKUP
+```
+```zsh macos
+shasum -a 256 -c "$ATS_BACKUP.sha256"    # must print "OK"
+esptool --chip esp32s3 --port "$ATS_PORT" write-flash --flash-size keep 0 "$ATS_BACKUP"
+```
+```fish linux
 sha256sum -c $ATS_BACKUP.sha256    # must print "OK"
 esptool --chip esp32s3 --port $ATS_PORT write-flash --flash-size keep 0 $ATS_BACKUP
 ```
+```bash linux
+sha256sum -c "$ATS_BACKUP.sha256"    # must print "OK"
+esptool --chip esp32s3 --port "$ATS_PORT" write-flash --flash-size keep 0 "$ATS_BACKUP"
+```
+:::
 
 `write-flash` verifies the written data automatically ("Hash of data verified"). Switch the radio off and on. Restoring also brings back the settings and files as they were at backup time.
 
@@ -355,12 +440,28 @@ The radio appears as `/dev/ttyACM0` (ESP32-S3 native USB, ID `303a:1001`). The g
 | Arch Linux, CachyOS, Manjaro, EndeavourOS | `uucp` |
 | Debian, Ubuntu, Linux Mint, Fedora, openSUSE | `dialout` |
 
-```fish
-ls -l /dev/ttyACM*                       # shows the owning group
-sudo usermod -aG uucp $USER              # Arch-based; use dialout on Debian/Ubuntu/Fedora
-# log out and back in, then check:
-groups | string match -r uucp
+::: os
+```text windows
+Nothing to do on Windows: any user can open the radio's COM port.
 ```
+```text macos
+Nothing to do on macOS: the port /dev/cu.usbmodem… is open to the logged-in user.
+```
+```fish linux
+ls -l /dev/ttyACM*               # shows the owning group
+sudo usermod -aG uucp $USER      # Arch Linux, CachyOS, Manjaro
+sudo usermod -aG dialout $USER   # Debian, Ubuntu, Mint, Fedora
+# log out and back in, then check:
+groups | string match -r 'uucp|dialout'
+```
+```bash linux
+ls -l /dev/ttyACM*               # shows the owning group
+sudo usermod -aG uucp "$USER"    # Arch Linux, CachyOS, Manjaro
+sudo usermod -aG dialout "$USER" # Debian, Ubuntu, Mint, Fedora
+# log out and back in, then check:
+groups | grep -E 'uucp|dialout'
+```
+:::
 
 > [!WARNING]
 > Do **not** use `chmod 666` or a udev rule with `MODE="0666"`: that would let every user and every service on the machine open the port.

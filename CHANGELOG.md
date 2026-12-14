@@ -11,6 +11,7 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 - Interface language follows the browser on first visit (French, German, otherwise US English); a manual choice always wins.
 
 ### Added
+- Documentation: every command block has a Windows / macOS / Linux switcher (PowerShell, macOS Terminal, Linux fish and bash); the choice applies to the whole page, is remembered and guessed from the browser on first visit.
 - Documentation site generated from Markdown (`npm run docs`, markdown-it 15.0.3): `/documentation/` (US English) and `/documentation/fr/` (French), dark mode, sidebar contents, "I want to…" tiles, admonitions, copy buttons, release and compatibility tables generated from the catalogue.
 - Local prototype: Vite + TypeScript static site, esptool-js 0.7.1.
 - In-browser ZIP extraction with size, entry-count and path checks.

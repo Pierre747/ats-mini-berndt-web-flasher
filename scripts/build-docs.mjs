@@ -41,6 +41,7 @@ const LANGS = {
       menu: "Contents",
       copy: "Copy",
       copied: "Copied",
+      os: "Operating system",
       footer: "Unofficial tool. Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks. The firmware is the work of H. J. Berndt, all rights reserved; it is not distributed by this project. Flasher code under the MIT licence.",
       admon: { NOTE: "Note", TIP: "Tip", IMPORTANT: "Important", WARNING: "Warning", CAUTION: "Caution" },
       status: { detected: "Detected", pending_validation: "Pending validation", validated: "Validated" },
@@ -68,6 +69,7 @@ const LANGS = {
       menu: "Sommaire",
       copy: "Copier",
       copied: "Copié",
+      os: "Système d'exploitation",
       footer: "Outil non officiel. Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks. Le firmware est l'œuvre de H. J. Berndt, tous droits réservés ; il n'est pas distribué par ce projet. Code du flasheur sous licence MIT.",
       admon: { NOTE: "Remarque", TIP: "Astuce", IMPORTANT: "Important", WARNING: "Attention", CAUTION: "Prudence" },
       status: { detected: "Détectée", pending_validation: "En attente de validation", validated: "Validée" },
@@ -79,6 +81,12 @@ const LANGS = {
     },
   },
 };
+
+const OSES = [
+  { id: "windows", label: "Windows" },
+  { id: "macos", label: "macOS" },
+  { id: "linux", label: "Linux" },
+];
 
 const ICONS = {
   // Minimal inline icons (Lucide-style strokes, ISC). Only what the docs use.
@@ -133,6 +141,18 @@ function catalogTables(lang) {
 function preprocess(md, lang) {
   const t = catalogTables(lang);
   md = md.replace("{{catalog:releases}}", t.releases).replace("{{catalog:compat}}", t.compat);
+  // ::: os block -> one switcher (Windows / macOS / Linux) + one panel per OS.
+  // Each fence inside is tagged with its OS: ```powershell windows, ```zsh macos, ```fish linux, ```bash linux.
+  md = md.replace(/^::: os\n([\s\S]*?)\n:::$/gm, (_, body) => {
+    const fences = [...body.matchAll(/^```(\w+) (windows|macos|linux)\n([\s\S]*?)^```$/gm)];
+    if (!fences.length) throw new Error("Empty ::: os block");
+    const present = OSES.filter((o) => fences.some((f) => f[2] === o.id));
+    const sw = `<div class="os-switch" role="group" aria-label="${esc(LANGS[lang].ui.os)}">${present
+      .map((o) => `<button type="button" data-set-os="${o.id}">${esc(o.label)}</button>`)
+      .join("")}</div>`;
+    const panels = fences.map((f) => `<div class="os-panel" data-os="${f[2]}">\n\n\`\`\`${f[1]}\n${f[3]}\`\`\`\n\n</div>`);
+    return `<div class="os-group">\n${sw}\n\n${panels.join("\n\n")}\n\n</div>`;
+  });
   // ::: tiles block -> raw HTML grid
   md = md.replace(/^::: tiles\n([\s\S]*?)\n:::$/m, (_, body) => {
     const tiles = body

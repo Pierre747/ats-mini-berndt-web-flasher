@@ -108,6 +108,15 @@ svg.i { width: 18px; height: 18px; flex: none; }
 .copy.done { color: var(--tip); border-color: var(--tip); }
 .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; line-height: 1.6; }
 
+.os-group { margin: 16px 0; }
+.os-group .code { margin: 8px 0 0; }
+.os-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); }
+.os-switch button { font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--muted); background: none; border: none; border-radius: 8px; padding: 4px 12px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.os-switch button:hover { color: var(--text); }
+.os-switch button[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent), var(--accent-strong)); color: var(--accent-ink); }
+html[data-os="windows"] .os-panel:not([data-os="windows"]),
+html[data-os="macos"] .os-panel:not([data-os="macos"]),
+html[data-os="linux"] .os-panel:not([data-os="linux"]) { display: none; }
 .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 12px; }
 table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
