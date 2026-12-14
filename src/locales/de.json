@@ -40,6 +40,8 @@
   "confirm.summary": "{variant} · {release} · {size}",
   "confirm.target": "Ziel: {chip}, {flash} Flash, Schreiben ab 0x0.",
   "confirm.title": "Bereit zum Flashen?",
+  "done.ble": "Bluetooth: vor der Nutzung lesen",
+  "done.wiring": "CW/RTTY-Decoder: Verdrahtung nötig",
   "error.aborted": "Vorgang abgebrochen.",
   "error.cancelled_port": "Es wurde keine serielle Schnittstelle ausgewählt.",
   "error.disconnected": "Die USB-Verbindung wurde getrennt. Radio erneut verbinden und neu installieren; startet es nicht, siehe Wiederherstellung.",
@@ -150,5 +152,6 @@
   "variant.choose_radio_first": "Wähle zuerst dein Radio",
   "variant.no-ble.name": "Ohne Bluetooth",
   "variant.not_offered": "Nicht angeboten für {hardware}.",
+  "variant.read_first": "Vorher lesen",
   "variant.select": "Wählen"
 }

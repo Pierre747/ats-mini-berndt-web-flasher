@@ -40,6 +40,8 @@
   "confirm.summary": "{variant} · {release} · {size}",
   "confirm.target": "Target: {chip}, {flash} flash, written at 0x0.",
   "confirm.title": "Ready to flash?",
+  "done.ble": "Bluetooth: read this before using it",
+  "done.wiring": "CW/RTTY decoders: wiring required",
   "error.aborted": "Operation cancelled.",
   "error.cancelled_port": "No serial port was selected.",
   "error.disconnected": "The USB connection was lost. Reconnect the radio and install again; if it does not start, see Recovery.",
@@ -150,5 +152,6 @@
   "variant.choose_radio_first": "Choose your radio first",
   "variant.no-ble.name": "Without Bluetooth",
   "variant.not_offered": "Not offered for {hardware}.",
+  "variant.read_first": "Read first",
   "variant.select": "Choose"
 }

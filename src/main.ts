@@ -199,6 +199,9 @@ function renderVariants(): void {
         h("div", { class: "card-icon" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio)),
         h("header", {}, h("h3", {}, variantName(v)), h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`))),
         rel ? h("p", { class: "release" }, rel.label, " · ", formatDate(rel.buildDate)) : null,
+        v.id === "ble" && offered
+          ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first"))
+          : null,
         h("ul", { class: "feature-pills" }, ...v.features.map((f) => h("li", {}, t(`feature.${f}`)))),
         hw && offered ? h("p", { class: `hw-status ${hwStatus ?? "untested"}` }, icon(hwStatus === "validated" || hwStatus === "author-tested" ? BadgeCheck : CircleHelp), t(`hwstatus.${hwStatus ?? "untested"}`)) : null,
         v.channel === "experimental" && offered ? h("p", { class: "note warn" }, icon(TriangleExclamationPoint), t("variant.ble_short")) : null,
@@ -516,6 +519,7 @@ async function install(): Promise<void> {
   state.busy = true;
   renderInstallState();
   try {
+    const installedVariant = (state.firmware.known?.variant ?? selectedVariant())?.id;
     log(`Installing ${state.firmware.binaryName} at 0x0 (clean install: ${clean})`);
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
@@ -528,6 +532,14 @@ async function install(): Promise<void> {
         h("h3", {}, t("progress.done_title")),
         h("p", {}, t("progress.restart")),
         h("p", { class: "small muted mono" }, t("progress.done", { md5 })),
+        h(
+          "p",
+          { class: "done-links" },
+          installedVariant === "ble"
+            ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(Bluetooth), t("done.ble"))
+            : null,
+          h("a", { class: "subtle-link", href: docsUrl("hardware-mods"), target: "_blank", rel: "noopener" }, t("done.wiring")),
+        ),
       ),
     );
     await disconnect();

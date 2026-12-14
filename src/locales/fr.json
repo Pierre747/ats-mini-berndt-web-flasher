@@ -40,6 +40,8 @@
   "confirm.summary": "{variant} · {release} · {size}",
   "confirm.target": "Cible : {chip}, flash de {flash}, écriture à 0x0.",
   "confirm.title": "Prêt à flasher ?",
+  "done.ble": "Bluetooth : à lire avant de l'utiliser",
+  "done.wiring": "Décodeurs CW/RTTY : câblage nécessaire",
   "error.aborted": "Opération annulée.",
   "error.cancelled_port": "Aucun port série n'a été sélectionné.",
   "error.disconnected": "La connexion USB a été perdue. Rebranchez la radio et relancez l'installation ; si elle ne démarre pas, voir Récupération.",
@@ -150,5 +152,6 @@
   "variant.choose_radio_first": "Choisissez d'abord votre radio",
   "variant.no-ble.name": "Sans Bluetooth",
   "variant.not_offered": "Non proposé pour {hardware}.",
+  "variant.read_first": "À lire avant",
   "variant.select": "Choisir"
 }

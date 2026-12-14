@@ -67,6 +67,11 @@ describe("user interface", () => {
     expect(cards()[0].classList.contains("selected")).toBe(true);
     expect(cards()[1].classList.contains("selected")).toBe(false);
     expect(cards()[1].querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
+    // the BLE card carries one discreet "Read first" link to the BLE setup section of the docs
+    const pill = cards()[1].querySelector<HTMLAnchorElement>("a.read-first")!;
+    expect(pill.textContent).toBe("Read first");
+    expect(pill.getAttribute("href")).toBe("./documentation/#ble-setup");
+    expect(cards()[0].querySelector("a.read-first")).toBeNull();
     cards()[1].querySelector<HTMLButtonElement>("button")!.click();
     expect(q<HTMLAnchorElement>("#download-link").href).toMatch(/^https:\/\/www\.dropbox\.com\/.+targetBLEtest\.zip/);
     expect(q("#download-hint").textContent).toBe("");
