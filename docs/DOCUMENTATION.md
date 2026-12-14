@@ -13,6 +13,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 - undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio.
 - radio | [Know which version to choose](#variants) | With or without Bluetooth, and why the V4 gets no BLE.
 - terminal | [Fix serial port permissions on Linux](#linux-permissions) | uucp, dialout, and what not to do.
+- usb | [Flash from an Android phone](#android) | Without a computer, with two apps.
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
 - shield | [Know what happens to my data](#privacy) | Nothing is uploaded. Ever.
 - list | [See the known releases](#releases) | Dates, statuses and SHA-256 of every build.
@@ -32,6 +33,9 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 > Every install **resets the radio's settings and memories** (see [What gets erased](#what-is-erased)). If you care about them, [back up](#backup) or export them first.
 
 ## Before you start {#before-you-start}
+
+> [!CAUTION]
+> The author describes his firmware as a personal, evolving build and his page as a development log that may contain mistakes. Installing it is **at your own risk**, exactly as with his own instructions. This flasher adds safety checks, but it cannot make the firmware itself bug-free.
 
 ### What you need {#what-you-need}
 
@@ -59,6 +63,8 @@ The USB connection **cannot tell** which ATS Mini revision you own, so the flash
 ### Back up first {#backup-first}
 
 A backup is the only way to get back **exactly** what is on your radio today: firmware, settings and the files on its USB drive. It takes a few minutes. See [Backup and restore](#backup).
+
+The author specifically recommends saving the firmware the radio came with, because some newer units have issues with their built-in display: with a backup you can always go back to the original state. (He suggests a 2 MB dump; our procedures read the **whole** flash, which is safer.)
 
 ## Install step by step {#install}
 
@@ -112,6 +118,9 @@ Click **N checks passed** to see the detailed list and the file's SHA-256.
 
 The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size and its MAC address. It **refuses** to continue if the chip is not an ESP32-S3, if the flash size cannot be read, or if the flash is too small for the image.
 
+> [!NOTE]
+> When the flasher connects, the radio's **screen goes dark**. This is normal: the chip has switched to download mode. It comes back after the install, when you switch the radio off and on.
+
 4. Click **Install**. A confirmation window sums up what will be written and where. Tick **I understand that my settings will be reset**, then **Install now**.
 5. The progress bar shows the writing, then the verification. Do **not** unplug the radio during this time.
 6. When **Done!** appears, switch the radio off and on again.
@@ -129,6 +138,9 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 - Switch the radio off and on. The first start may take a few seconds longer.
 - Your settings are back to defaults: set the volume, bands and options again, or re-import exported memories.
 - Files on the radio's USB drive are normally still there (see below).
+- **Charge-only cable for everyday use.** The firmware sends serial data on its own. A USB **data** cable plugged into a power bank can slow the firmware down a lot (decoders give garbage, the interface stutters). For charging, use a simple charge-only cable.
+- **USB and shortwave noise.** While a computer is connected by USB, shortwave reception is often disturbed. A USB isolator (for example an ADUM3160 USB-to-USB isolator) removes most of that noise.
+- **The radio's USB drive** (hold the encoder while switching on) is not a real USB stick: its flash memory has a limited number of write cycles (around 100,000). Always **eject** it on the computer after writing to it.
 - If the screen stays dark, see [Recovery](#recovery).
 
 ## What gets erased {#what-is-erased}
@@ -194,7 +206,7 @@ Berndt publishes two builds of the same firmware:
 | | Without Bluetooth (recommended) | With Bluetooth (experimental) |
 |---|---|---|
 | Archive / binary | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
-| CW and RTTY decoders | yes | yes |
+| CW and RTTY decoders | yes, **with the [GPIO 11 wire](#hardware-mods)** | yes, **with the [GPIO 11 wire](#hardware-mods)** |
 | SSTV and WeFAX decoders | yes, **with the I2S microphone mod** | no |
 | Audio spectrum | yes | yes |
 | USB serial remote control | yes | yes |
@@ -213,9 +225,31 @@ This table comes from the flasher's catalogue, the same data the flasher uses. D
 
 The author developed and tested the Bluetooth build **on V1 and V3 only**, and states that he has never had a V4. The Bluetooth build also leaves very little free memory. Until it has been tested properly on a V4, the flasher does **not** offer it for the V4. The build without Bluetooth has been installed and checked on a V4 with this flasher.
 
+### Hardware modifications used by the author {#hardware-mods}
+
+The firmware runs on an unmodified radio, but two features need a small hardware change. The author develops and tests with both, on V1 and V3, built with an older ESP32-S3 Arduino core; settings are tuned for exactly this setup, and a different sound path may need different parameters.
+
+- **CW and RTTY decoders: a wire to GPIO 11.** So that the ESP32-S3 can hear the audio, a simple wire must connect **pin 8 of the audio amplifier IC** to **IO11** of the ESP32-S3. Without it, the decoders receive nothing. With it, tones around 1 kHz are detected from volume **30** upwards.
+- **SSTV, WeFAX and the fast waterfall: the I2S microphone** (next section).
+
+> [!WARNING]
+> These are modifications inside the radio, at your own risk. The author documents them for the open V1 hardware. He has no V4 and no official V4 schematic, and he states that long-term support for the commercial (AMNVOLT) variants is not guaranteed.
+
 ### The I2S microphone mod {#i2s-mod}
 
 SSTV and WeFAX decoding need an **INMP441** I2S microphone wired to **GPIO 12, 13 and 14**, plus 3.3 V and GND, as described by the author on a V1. Without it those decoders have no audio input. Unshielded wires can disturb reception while an I2S decoder is running.
+
+### After installing the Bluetooth build {#ble-setup}
+
+The Bluetooth build needs a few extra steps, otherwise it will seem not to work:
+
+1. On the radio's USB drive, create two empty files (no extension) named **`noserial`** and **`ble`**. The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
+2. With `ble` present, Bluetooth switches on by itself **30 seconds** after power-on, as long as you do not touch the encoder.
+3. To switch it manually: **Backlight 43**, then a **long press on Freeze**. A grey BLE symbol appears and turns blue when a device is connected.
+4. Connect with a Bluetooth LE serial terminal app (the radio behaves like a Nordic UART device). The usual serial commands work over Bluetooth.
+
+> [!WARNING]
+> Bluetooth LE is meant for small amounts of data and is easily disturbed with such small antennas. If you rely on it to control a radio with a broken encoder, keep a USB cable at hand: you can lock yourself out otherwise.
 
 ## Firmware releases {#releases}
 
@@ -422,7 +456,7 @@ The flasher uses **Web Serial**, which only some browsers support:
 | Brave and other Chromium-based browsers | may have Web Serial turned off; not tested |
 | Firefox, Safari | no |
 | Browsers on iPhone and iPad | no |
-| Android | not tested, not supported |
+| Android | not with this flasher; see [Flash from an Android phone](#android) |
 
 The page must be served over **HTTPS** (or `localhost` during development).
 
@@ -502,6 +536,23 @@ The ESP32-S3 **boot ROM cannot be overwritten**: a radio that no longer starts a
 2. If it is not detected and your board has **BOOT** and **RESET** buttons (the case must be opened), hold **BOOT** while pressing **RESET** or plugging in USB. The chip then starts in download mode and the flasher can connect.
 3. Restore your [backup](#restore), or install the firmware again.
 4. If the radio's USB drive misbehaves after an install, the author recommends formatting it from the computer. Its files are lost but the firmware is not affected.
+5. **No BOOT/RESET buttons?** The ESP32-S3 has no separate serial chip, so if the firmware does not start, the port may not answer. You can try to force a reset or download mode without opening the case by toggling the **DTR** and **RTS** lines from a serial terminal program (for example Serial USB Terminal on Android, or any terminal on a computer that lets you switch DTR/RTS).
+6. **The USB drive no longer appears.** The author's repair procedure uses a special image, `targetDRIVE.bin`, from his page: erase the whole flash, write `targetDRIVE.bin` at 0x0, switch on and let the radio run more than 10 seconds, switch off, then hold the encoder while switching on (the drive appears, empty), switch off and on again, then hold the encoder while switching on once more: a `test.txt` file should now be on the drive. Then install the firmware again. This image is not in our catalogue, so the flasher will show it as an unknown file.
+7. **Going back to an earlier build.** The author also offers a previous firmware as a fallback and a legacy firmware from May 2025 on his page. They are not in our catalogue either.
+
+## Flash from an Android phone (alternative) {#android}
+
+This flasher needs a computer. The author describes another way that works from an **Android** phone or tablet, with two apps and a **USB-C OTG** cable. It does not have this flasher's checks, so read [What gets erased](#what-is-erased) first.
+
+1. Install **Serial USB Terminal** (Kai Morich) and **ESP32_Flash** from the Play Store.
+2. Download the ZIP and unzip the `.bin` into the folder Serial USB Terminal created in Downloads (a file manager such as Total Commander does it).
+3. In Serial USB Terminal, before connecting: Settings, then set **Flow control** to DTR/DSR or RTS/CTS.
+4. Connect, then use the two line buttons (DTR/RTS) until the radio waits in **download mode**. Alternatively, open the radio and use its BOOT/RESET buttons.
+5. Disconnect, open **ESP32_Flash**, choose **ESP32-S3**, set **Bootloader Auto** to **OFF**, select the `.bin` and enter **0x0000** as the address.
+6. Tap **Flash** and wait patiently for the messages. Then switch the radio off and on.
+
+> [!IMPORTANT]
+> Use the address **0x0000** only, as for every install of this firmware. On an iPhone or iPad there is no way to flash the radio.
 
 ## Privacy and security {#privacy}
 
@@ -554,7 +605,7 @@ Settings and memories in NVS are reset by every install. Files on the radio's US
 Not through this flasher. See [why](#ble-on-v4).
 
 **Does it work on a phone?**
-No, Web Serial is a desktop browser feature.
+Not this flasher: Web Serial is a desktop browser feature. On Android there is [another method with two apps](#android). An iPhone cannot flash the radio.
 
 ## Credits and licences {#credits}
 
