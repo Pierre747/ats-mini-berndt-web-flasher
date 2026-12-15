@@ -78,6 +78,6 @@ Protocol (maintainer's V4):
 
 1. Open the flasher with `?restore`, connect, make a web backup (`.bin` + `.sha256`). Note one or two settings on the radio (volume, band) and the files on its USB drive.
 2. Install the other build (for example the Bluetooth one), check that the radio starts with it.
-3. Advanced → **Restore a backup**, pick the `.bin` and its `.sha256` together. Check the dialog (file, SHA-256 matches, same radio), confirm.
+3. Back to the first screen, click **Restore a backup** under the firmware cards (or Advanced → **Restore a backup** at the install step), connect, then pick the `.bin` and its `.sha256` together. Check the dialog (file, SHA-256 matches, same radio), confirm.
 4. Note the duration. The success message must show the MD5. Switch the radio off and on.
 5. Check: the original build runs again, the noted settings are back, the USB drive shows the same files.

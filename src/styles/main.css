@@ -449,3 +449,4 @@ canvas.celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; point
 .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn:hover { color: var(--accent-strong); }
 #restore-block[hidden] { display: none; }
+.why-ble .sep { color: var(--muted); margin: 0 10px; }

@@ -774,7 +774,9 @@ For a phone that must flash **anywhere, with no network at all**, there is also 
 > The app does not update itself (it has no internet). A new version is published for every new firmware and every change of the flasher: download it again and install it over the old one. Android refuses an update signed by anybody else, which protects you from a fake.
 
 > [!TIP]
-> To check the download on a computer, compare its SHA-256 with the `.sha256` file of the release, as for the [offline kit](#offline-kit) (`Get-FileHash`, `shasum -a 256` or `sha256sum` on `ats-mini-berndt-flasher.apk`). On the phone, the free app **AppVerifier** (F-Droid) shows the signing certificate's SHA-256: it must match the one in `ats-mini-berndt-flasher.apk.txt` on the releases page.
+> To check the download on a computer, compare its SHA-256 with the `.sha256` file of the release, as for the [offline kit](#offline-kit) (`Get-FileHash`, `shasum -a 256` or `sha256sum` on `ats-mini-berndt-flasher.apk`). On the phone, the free app **AppVerifier** (F-Droid) shows the signing certificate's SHA-256. It must be, for every version:
+>
+> `8632500972f84f8161488148bb7d01601c0ad9a35536219bccbe904472e449f7`
 
 > [!IMPORTANT]
 > Google has announced that certified Android phones will gradually refuse apps from developers not registered with Google (from September 2026 in Brazil, Indonesia, Singapore and Thailand, worldwide from 2027). Where this applies, Android offers an **advanced flow** for experienced users (a one-time setting, with a waiting time) and installing from a computer with **ADB** keeps working. The web flasher in Chrome is not affected.

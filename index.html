@@ -66,7 +66,7 @@
       <section id="panel-2" class="panel" data-step="2" aria-labelledby="s2">
         <h2 id="s2" tabindex="-1" data-i18n="step2.title"></h2>
         <div id="variant-cards" class="cards"></div>
-        <p class="why-ble"><a id="why-ble-link" class="subtle-link" target="_blank" rel="noopener"><i data-lucide="circle-question-mark" aria-hidden="true"></i><span data-i18n="step2.why_ble"></span></a></p>
+        <p class="why-ble"><a id="why-ble-link" class="subtle-link" target="_blank" rel="noopener"><i data-lucide="circle-question-mark" aria-hidden="true"></i><span data-i18n="step2.why_ble"></span></a><span id="restore-entry-sep" class="sep" aria-hidden="true" hidden>·</span><a id="restore-entry" class="subtle-link" href="#" hidden><i data-lucide="hard-drive-upload" aria-hidden="true"></i><span data-i18n="restore.start"></span></a></p>
         <div id="offline-offer" class="offline-offer" hidden>
           <span class="offline-icon"><i data-lucide="plane" aria-hidden="true"></i></span>
           <span class="offline-text"><b data-i18n="offline.offer_title"></b><span data-i18n="offline.offer_sub"></span></span>
@@ -114,7 +114,11 @@
         <div id="device-info" class="pre-install" aria-live="polite"></div>
         <p id="backup-nudge" class="backup-nudge pre-install" hidden><i data-lucide="hard-drive-download" aria-hidden="true"></i><span data-i18n="backup.nudge_q"></span> <button id="backup-nudge-btn" class="link-btn" type="button" data-i18n="backup.nudge"></button></p>
 
-        <div class="row center pre-install">
+        <div id="restore-row" class="row center pre-install" hidden>
+          <button id="restore-main-btn" class="btn primary big" type="button" disabled><i data-lucide="hard-drive-upload" aria-hidden="true"></i><span data-i18n="restore.pick"></span></button>
+        </div>
+        <p id="restore-mode-hint" class="hint center pre-install" data-i18n="restore.mode_hint" hidden></p>
+        <div id="install-row" class="row center pre-install">
           <button id="install-btn" class="btn primary big" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
         </div>
         <p id="install-hint" class="hint center pre-install" data-i18n="step4.not_ready"></p>

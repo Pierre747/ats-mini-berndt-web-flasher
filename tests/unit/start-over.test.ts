@@ -152,3 +152,31 @@ describe("Flash another radio", () => {
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
   });
 });
+
+describe("Restore from the first screen", () => {
+  it("offers a discreet link only with ?restore, and opens the connect step with only the restore", async () => {
+    q<HTMLButtonElement>("#result .again")?.click();
+    await tick();
+    expect(q("#panel-2").hidden).toBe(false);
+    expect(q("#restore-entry").hidden).toBe(true);
+
+    history.replaceState(null, "", "/?restore");
+    q<HTMLAnchorElement>("#restore-entry").click();
+    await tick();
+    expect(q("#panel-4").hidden).toBe(false);
+    expect(q("#s4").textContent).toMatch(/restore/i);
+    expect(q("#restore-row").hidden).toBe(false);
+    expect(q("#install-row").hidden).toBe(true);
+    expect(q("#restore-mode-hint").hidden).toBe(false);
+    expect(q<HTMLButtonElement>("#restore-main-btn").disabled).toBe(true);
+    // no firmware step is marked as done in this mode
+    expect(document.querySelectorAll("#stepper li.done").length).toBe(0);
+
+    q<HTMLButtonElement>("#back-btn").click();
+    await tick();
+    expect(q("#panel-2").hidden).toBe(false);
+    expect(q("#restore-entry").hidden).toBe(false);
+    expect(q("#install-row").hidden).toBe(false);
+    history.replaceState(null, "", "/");
+  });
+});
