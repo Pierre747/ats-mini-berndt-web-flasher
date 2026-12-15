@@ -79,6 +79,8 @@ svg.i { width: 18px; height: 18px; flex: none; }
 .content li + li { margin-top: 4px; }
 .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 .content img { max-width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 20px 50px -30px #000; }
+/* Android dialogs: already cut out with their own rounded corners, shown at phone size. */
+.content img[src*="/android-"] { display: block; width: 360px; max-width: 100%; margin: 12px 0; border: 0; border-radius: 0; box-shadow: 0 16px 40px -24px #000; }
 .content blockquote { margin: 16px 0; padding: 8px 16px; border-left: 3px solid var(--border); color: var(--muted); }
 .content :not(pre) > code { font-family: var(--mono); font-size: 0.86em; background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; word-break: break-word; }
 .content kbd { font-family: var(--mono); font-size: 0.82em; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); }

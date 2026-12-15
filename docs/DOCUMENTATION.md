@@ -781,19 +781,37 @@ For a phone that must flash **anywhere, with no network at all**, there is also 
 
 1. On the phone, download [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (also listed with its SHA-256 on the [releases page](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
    If the download stays stuck at 100% (common in a browser tab opened from another app, such as a chat or mail app), the file is usually already there: look in **Files**, **Downloads**. Otherwise open the link in the browser itself (**⋮**, then **Open in Chrome** or **Open in Brave**) and download it again.
-2. Open it from the download notification or the **Files** app and install it. Android shows one or two warnings on the way: they are expected for any app that does not come from the Play Store. [Step by step below](#android-app-install).
-3. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks whether **ATS Flasher** may access the radio: tap **OK**. Android asks again after each unplugging, which is normal. Backups are saved in **Downloads**.
+2. Open it from the download notification or the **Files** app and install it. Android shows a few warnings on the way: they are expected for any app that does not come from the Play Store. [Step by step below](#android-app-install).
+3. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks whether **ATS Flasher** may access the radio: tap **OK**. It may ask again after each unplugging, or not at all if it remembers your answer: both are normal. Backups are saved in **Downloads**.
+
+   ![Android asks whether ATS Flasher may access the radio: tap OK](assets/android-usb-access.webp)
 
 > [!NOTE]
-> Plugging the radio in does not open anything by itself. That is on purpose: if you also have another USB serial app (such as Serial USB Terminal), Android does not ask you which app to use. Open **ATS Flasher** yourself, then tap **Connect**.
+> Plugging the radio in does not open **ATS Flasher** by itself, on purpose. But if another USB app is installed on the phone (a serial terminal, a mesh radio app…), Android may now and then offer to open **that** app when you plug the radio in. Tap **Cancel**, without ticking **Always open**, then open **ATS Flasher** yourself and tap **Connect**.
+>
+> ![Another app offers to handle the radio: tap Cancel](assets/android-usb-other-app.webp)
 
 #### Installing step by step: the expected warnings {#android-app-install}
 
-Android protects you from apps found on the internet, so it asks you to confirm twice. Both screens are normal for an app published outside the Play Store, such as this one.
+Android protects you from apps found on the internet, so it asks you to confirm a few times. These screens are normal for an app published outside the Play Store, such as this one. The wording varies a little from one phone to another; the screenshots come from a French phone.
 
-1. **Allow this source, once.** The first time, Android says that, for your security, your phone is not allowed to install unknown apps from this source (the browser or **Files**). Tap **Settings**, turn on **Allow from this source**, then go back: the installation screen comes back. Tap **Install**.
-2. **Play Protect.** Google's Play Protect may then say that the app is unknown, or even block it as unsafe, simply because Google has never seen it. Tap **More details** (or the small arrow), then **Install anyway**. If it offers to **send the app for scanning**, either answer works: the app contains nothing about you.
-3. The app appears as **ATS Flasher**. You can turn **Allow from this source** off again in the settings if you like.
+1. **Allow this source, once.** The first time, Android says that, for your security, your phone is not allowed to install unknown apps from this source (the browser or **Files**). Tap **Settings**, turn on **Allow from this source**, then go back.
+
+   ![Permission required: tap Settings, then allow this source](assets/android-install-1-source.webp)
+
+2. **Install.** The installation screen comes back: tap **Install**.
+
+   ![Install this app? Tap Install](assets/android-install-2-install.webp)
+
+3. **Play Protect: install without scanning.** Google's Play Protect then recommends a scan, simply because Google has never seen this app. Tap **More details** to unfold the window, scroll down if needed, then tap **Install without scanning**.
+
+   ![Play Protect recommends a scan: tap More details, then Install without scanning](assets/android-install-3-play-protect.webp)
+
+   Do not choose **Scan app**: the scan needs Google's servers and, with this app, it always ends with **Couldn't complete the scan, check your internet connection**, even when the phone is online. If that happens, tap **Cancel and don't install**, then open the APK again and choose **Install without scanning**.
+
+   ![The scan always fails with a false internet error](assets/android-install-4-scan-failed.webp)
+
+4. The app appears as **ATS Flasher**. You can turn **Allow from this source** off again in the settings if you like.
 
 > [!TIP]
 > Why trust it anyway? The app has **no internet permission** (Android shows it in **App info**, **Permissions**: there is none to grant except USB access), its source code is public, and its signature can be [checked](#android-app). Nobody else can publish an update to it.

@@ -781,19 +781,37 @@ Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau
 
 1. Sur le téléphone, téléchargez [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (aussi listé avec son SHA-256 sur la [page des versions](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
    Si le téléchargement reste bloqué à 100 % (fréquent dans un onglet de navigateur ouvert depuis une autre appli, comme une messagerie ou un client mail), le fichier est en général déjà là : regardez dans **Fichiers**, **Téléchargements**. Sinon, ouvrez le lien dans le navigateur lui-même (**⋮**, puis **Ouvrir dans Chrome** ou **Ouvrir dans Brave**) et retéléchargez-le.
-2. Ouvrez-le depuis la notification de téléchargement ou l'appli **Fichiers** et installez-le. Android affiche un ou deux avertissements en chemin : ils sont normaux pour toute appli qui ne vient pas du Play Store. [Pas à pas ci-dessous](#android-app-install).
-3. Branchez la radio avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C **de données**, ouvrez **ATS Flasher** et flashez comme d'habitude. Quand vous touchez **Connecter**, Android demande si **ATS Flasher** peut accéder à la radio : touchez **OK**. Android redemande après chaque débranchement, c'est normal. Les sauvegardes sont enregistrées dans **Téléchargements**.
+2. Ouvrez-le depuis la notification de téléchargement ou l'appli **Fichiers** et installez-le. Android affiche quelques avertissements en chemin : ils sont normaux pour toute appli qui ne vient pas du Play Store. [Pas à pas ci-dessous](#android-app-install).
+3. Branchez la radio avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C **de données**, ouvrez **ATS Flasher** et flashez comme d'habitude. Quand vous touchez **Connecter**, Android demande si **ATS Flasher** peut accéder à la radio : touchez **OK**. Il peut redemander après chaque débranchement, ou ne plus rien demander s'il se souvient de votre réponse : les deux sont normaux. Les sauvegardes sont enregistrées dans **Téléchargements**.
+
+   ![Android demande si ATS Flasher peut accéder à la radio : touchez OK](assets/android-usb-access.webp)
 
 > [!NOTE]
-> Brancher la radio n'ouvre rien tout seul. C'est voulu : si vous avez aussi une autre appli série USB (comme Serial USB Terminal), Android ne vous demande pas quelle appli utiliser. Ouvrez vous-même **ATS Flasher**, puis touchez **Connecter**.
+> Brancher la radio n'ouvre pas **ATS Flasher** tout seul, c'est voulu. Mais si une autre appli USB est installée sur le téléphone (un terminal série, une appli de radio maillée…), Android peut de temps en temps proposer d'ouvrir **cette** appli quand vous branchez la radio. Touchez **Annuler**, sans cocher **Toujours ouvrir**, puis ouvrez vous-même **ATS Flasher** et touchez **Connecter**.
+>
+> ![Une autre appli propose de gérer la radio : touchez Annuler](assets/android-usb-other-app.webp)
 
 #### Installer pas à pas : les avertissements attendus {#android-app-install}
 
-Android vous protège des applis trouvées sur internet, il vous demande donc de confirmer deux fois. Ces deux écrans sont normaux pour une appli publiée en dehors du Play Store, comme celle-ci.
+Android vous protège des applis trouvées sur internet, il vous demande donc de confirmer plusieurs fois. Ces écrans sont normaux pour une appli publiée en dehors du Play Store, comme celle-ci. Les intitulés varient un peu d'un téléphone à l'autre.
 
-1. **Autoriser cette source, une seule fois.** La première fois, Android indique que, pour votre sécurité, votre téléphone n'est pas autorisé à installer des applis inconnues depuis cette source (le navigateur ou **Fichiers**). Touchez **Paramètres**, activez **Autoriser cette source**, puis revenez en arrière : l'écran d'installation réapparaît. Touchez **Installer**.
-2. **Play Protect.** Play Protect, de Google, peut ensuite dire que l'appli est inconnue, voire la bloquer comme dangereuse, simplement parce que Google ne l'a jamais vue. Touchez **Plus de détails** (ou la petite flèche), puis **Installer quand même**. S'il propose d'**envoyer l'appli pour analyse**, les deux réponses conviennent : l'appli ne contient rien sur vous.
-3. L'appli apparaît sous le nom **ATS Flasher**. Vous pouvez désactiver **Autoriser cette source** dans les paramètres ensuite si vous le souhaitez.
+1. **Autoriser cette source, une seule fois.** La première fois, Android indique que, pour votre sécurité, votre téléphone n'est pas autorisé à installer des applis inconnues depuis cette source (le navigateur ou **Fichiers**). Touchez **Paramètres**, activez **Autoriser cette source** (ou **Octroi d'autorisation**), puis revenez en arrière.
+
+   ![Autorisation requise : touchez Paramètres, puis autorisez cette source](assets/android-install-1-source.webp)
+
+2. **Installer.** L'écran d'installation réapparaît : touchez **Installer**.
+
+   ![Installer cette application ? Touchez Installer](assets/android-install-2-install.webp)
+
+3. **Play Protect : installer sans analyser.** Play Protect, de Google, recommande ensuite une analyse, simplement parce que Google n'a jamais vu cette appli. Touchez **Plus de détails** pour déplier la fenêtre, faites défiler si besoin, puis touchez **Installer sans analyser**.
+
+   ![Play Protect recommande une analyse : touchez Plus de détails, puis Installer sans analyser](assets/android-install-3-play-protect.webp)
+
+   Ne choisissez pas **Analyser l'appli** : l'analyse passe par les serveurs de Google et, avec cette appli, elle se termine toujours par **Impossible de terminer l'analyse, vérifiez votre connexion Internet**, même quand le téléphone est connecté. Si cela arrive, touchez **Annuler et ne pas installer**, rouvrez l'APK et choisissez **Installer sans analyser**.
+
+   ![L'analyse échoue toujours avec une fausse erreur de connexion](assets/android-install-4-scan-failed.webp)
+
+4. L'appli apparaît sous le nom **ATS Flasher**. Vous pouvez désactiver **Autoriser cette source** dans les paramètres ensuite si vous le souhaitez.
 
 > [!TIP]
 > Pourquoi lui faire confiance malgré tout ? L'appli n'a **aucune permission internet** (Android l'affiche dans **Infos sur l'appli**, **Autorisations** : il n'y a rien à accorder à part l'accès USB), son code source est public et sa signature peut être [vérifiée](#android-app). Personne d'autre ne peut publier de mise à jour à sa place.
