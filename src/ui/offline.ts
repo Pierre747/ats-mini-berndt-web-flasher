@@ -87,7 +87,7 @@ export function askIsCurrent(worker: Pick<ServiceWorker, "postMessage">, scriptU
 /** Registers the service worker and listens for installability. `onChange` re-renders the page. */
 export function initOffline(onChange: () => void): void {
   const env: OfflineEnv = {
-    production: import.meta.env.PROD,
+    production: import.meta.env.PROD && import.meta.env.MODE !== "kit", // the kit is already a single offline file
     protocol: location.protocol,
     secure: window.isSecureContext,
     hasServiceWorker: "serviceWorker" in navigator,

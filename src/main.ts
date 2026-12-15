@@ -52,6 +52,7 @@ import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
 import { BleFilesError } from "./flasher/ble-files";
 import { newVersionSince, readLastFlash, rememberFlash } from "./ui/updates";
 import { initOffline, offlineState, promptInstall } from "./ui/offline";
+import { IS_KIT, siteLink } from "./kit";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
@@ -469,7 +470,7 @@ async function prepareBleFiles(s: FlasherSession): Promise<BleFilesOutcome> {
 }
 
 function docsUrl(anchor = ""): string {
-  return `./documentation/${getLang() === "fr" ? "fr/" : ""}${anchor ? `#${anchor}` : ""}`;
+  return siteLink(`./documentation/${getLang() === "fr" ? "fr/" : ""}${anchor ? `#${anchor}` : ""}`);
 }
 
 function showError(e: unknown): void {
@@ -591,7 +592,7 @@ async function install(): Promise<void> {
   try {
     const installedVariant = (state.firmware.known?.variant ?? selectedVariant())?.id;
     log(`Installing ${state.firmware.binaryName} at 0x0 (clean install: ${clean})`);
-    warmUpCounter();
+    if (!IS_KIT) warmUpCounter(); // the offline kit sends nothing
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
     // ble/noserial are only added for a catalogued Bluetooth build. For an unknown file (an older build the
@@ -635,7 +636,7 @@ async function install(): Promise<void> {
     );
     renderRitual(); // hide the steps first, so the confetti starts from where the badge really is
     celebrate($("result").querySelector(".success-badge"));
-    void reportVerifiedInstall(imageSha, fetch, undefined, (reason) => {
+    if (!IS_KIT) void reportVerifiedInstall(imageSha, fetch, undefined, (reason) => {
       log(`Install counter unavailable: ${reason}`);
       console.warn(`Install counter unavailable: ${reason}`); // the log is hidden on the success screen
     }).then((total) => {
@@ -721,7 +722,7 @@ function renderLinks(): void {
 
 /** The guestbook page, in the current language; `write` opens its form straight away. */
 function guestbookUrl(write = false): string {
-  return `./guestbook/?lang=${getLang()}${write ? "#write" : ""}`;
+  return siteLink(`./guestbook/?lang=${getLang()}${write ? "#write" : ""}`);
 }
 
 function renderAll(): void {

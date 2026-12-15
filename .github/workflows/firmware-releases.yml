@@ -2,14 +2,23 @@ name: firmware releases
 
 # One GitHub Release per firmware version offered by the flasher, created when firmware/catalog.json changes
 # on main (scripts/publish-releases.mjs). People who "Watch > Custom > Releases" this repository are notified.
-# Notes only: no firmware file is attached.
+# The newest release also carries the offline kit (one HTML file with the author's verified archives inside,
+# allowed by the author on 2026-12-15), rebuilt whenever the firmware or the flasher changes.
 on:
   push:
     branches: [main]
     paths:
       - firmware/catalog.json
-      - src/firmware/announce.ts
+      - src/**
+      - index.html
+      - public/favicon.svg
+      - public/logo.svg
+      - vite.config.ts
+      - package-lock.json
       - scripts/publish-releases.mjs
+      - scripts/publish-offline.mjs
+      - scripts/build-kit.mjs
+      - scripts/fetch-firmware.mjs
       - .github/workflows/firmware-releases.yml
   workflow_dispatch:
 
@@ -34,5 +43,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/publish-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  offline:
+    needs: releases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Downloads the author's archives from his own links and stops unless size and SHA-256 match the catalogue.
+      - run: npm run kit
+        env:
+          FETCH_FIRMWARE: required
+      - run: node scripts/publish-offline.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
