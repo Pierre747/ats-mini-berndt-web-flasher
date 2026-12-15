@@ -31,7 +31,7 @@ Avec Bluetooth, le flasheur crée aussi pour vous les deux fichiers dont cette v
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/step-1-fr-dark.svg" />
-    <img src="docs/assets/readme/step-1-fr-light.svg" width="760" alt="Étape 1 : deux cartes, Sans Bluetooth (recommandée) et Avec Bluetooth (expérimentale). La première est choisie, puis Continuer." />
+    <img src="docs/assets/readme/step-1-fr-light.svg" width="760" alt="Étape 1 : les points forts du flasheur défilent ; un interrupteur entre Sans Bluetooth (recommandée) et Avec Bluetooth (expérimentale) montre seulement ce qui change, puis Continuer." />
   </picture>
 </p>
 
