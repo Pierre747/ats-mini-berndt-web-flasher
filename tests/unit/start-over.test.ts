@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -48,30 +49,39 @@ beforeAll(async () => {
   await import("../../src/main");
 });
 
-async function installBle(beforeInstall: () => void = () => undefined) {
-    // Pick the Bluetooth build, load a file, connect and install.
+async function installBle(beforeInstall: () => void = () => undefined, known = true) {
+    // Pick the Bluetooth build, load a file, connect and install. `known`: the synthetic image is registered
+    // in the catalogue as the Bluetooth build for this run; otherwise it stays an unknown file.
+    const image = makeMergedImage();
+    const { catalog } = await import("../../src/firmware/catalog");
+    const release = catalog.variants.find((v) => v.id === "ble")!.releases[0];
+    const realSha = release.binary.sha256;
+    if (known) release.binary.sha256 = createHash("sha256").update(image).digest("hex");
     const ble = document.querySelectorAll<HTMLElement>("#variant-cards .card")[1];
     expect(ble.querySelector("a.read-first")).not.toBeNull();
     ble.querySelector<HTMLButtonElement>("button")!.click();
     expect(q("#panel-3").hidden).toBe(false);
     q<HTMLButtonElement>("#own-file-btn").click();
     const input = q<HTMLInputElement>("#file-input");
-    const file = new File([makeZip({ "targetBLEtest.bin": makeMergedImage() }) as BlobPart], "x.zip");
+    const file = new File([makeZip({ "targetBLEtest.bin": image }) as BlobPart], "x.zip");
     Object.defineProperty(input, "files", { value: [file], configurable: true });
     input.dispatchEvent(new Event("change"));
     await tick(200);
-    const override = q<HTMLInputElement>("#unknown-override");
-    override.checked = true;
-    override.dispatchEvent(new Event("change"));
+    expect(document.querySelector("#unknown-override") === null).toBe(known);
+    if (!known) {
+      const override = q<HTMLInputElement>("#unknown-override");
+      override.checked = true;
+      override.dispatchEvent(new Event("change"));
+    }
     q<HTMLButtonElement>("#to-step-4").click();
     q<HTMLButtonElement>("#connect-btn").click();
     await tick();
     beforeInstall();
     q<HTMLButtonElement>("#install-btn").click();
     await tick();
-    // the confirmation says that ble and noserial will be added to the drive
-    expect(q("#confirm-ble-files").hidden).toBe(false);
-    expect(q("#confirm-ble-files").textContent).toMatch(/ble and noserial/);
+    // the confirmation says that ble and noserial will be added to the drive (catalogued build only)
+    expect(q("#confirm-ble-files").hidden).toBe(!known);
+    if (known) expect(q("#confirm-ble-files").textContent).toMatch(/ble and noserial/);
     const ack = q<HTMLInputElement>("#ack-settings");
     ack.checked = true;
     ack.dispatchEvent(new Event("change"));
@@ -79,6 +89,7 @@ async function installBle(beforeInstall: () => void = () => undefined) {
     dlg.returnValue = "go";
     dlg.dispatchEvent(new Event("close"));
     await tick(100);
+    release.binary.sha256 = realSha;
 }
 
 describe("Flash another radio", () => {
@@ -122,6 +133,17 @@ describe("Flash another radio", () => {
     expect(card.textContent).toMatch(/switch the radio on once/);
     expect(q<HTMLAnchorElement>("#result .ble-files a").getAttribute("href")).toBe("./documentation/#ble-files");
     // the install itself still succeeded
+    expect(q("#panel-4").classList.contains("finished")).toBe(true);
+  });
+
+  it("does not touch the drive for an unknown file (an older build may not use ble/noserial)", async () => {
+    prepared.mockClear();
+    await installBle(undefined, false);
+    expect(prepared).not.toHaveBeenCalled();
+    expect(q("#result .ble-files.ok")).toBeNull();
+    const card = q("#result .ble-files");
+    expect(card.textContent).toMatch(/Last step for Bluetooth/);
+    expect(card.textContent).toMatch(/not in the catalogue/);
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
   });
 });

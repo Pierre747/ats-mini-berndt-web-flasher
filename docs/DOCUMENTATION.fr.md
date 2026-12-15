@@ -110,7 +110,7 @@ Il n'y a **rien à télécharger**. Dès que vous arrivez à cette étape, le fl
 
 Quand **Fichier vérifié** s'affiche, cliquez sur **Continuer**. Le fichier n'est modifié en rien : c'est la compilation d'origine de l'auteur.
 
-Si la récupération échoue (pas de connexion, fichier modifié), cliquez sur **Obtenir le firmware** pour réessayer. **Utiliser mon propre fichier** vous permet de déposer un ZIP ou un `.bin` que vous avez déjà, par exemple une version plus récente prise sur la page de l'auteur ; il passe par les mêmes vérifications.
+Si la récupération échoue (pas de connexion, fichier modifié), cliquez sur **Obtenir le firmware** pour réessayer. **Utiliser mon propre fichier** vous permet de déposer un ZIP ou un `.bin` que vous avez déjà, par exemple une version plus récente prise sur la page de l'auteur, ou une ancienne version que vous préférez ([comment](#older-release)) ; il passe par les mêmes vérifications.
 ::: endif
 ::: if user-supplied
 ![Étape 2 : déposer le fichier](assets/flasher-2-fr.webp)
@@ -129,7 +129,7 @@ Le fichier est ouvert **dans votre navigateur**, jamais envoyé. Le flasheur lan
 Le verdict :
 
 - **Fichier vérifié** (vert) : le fichier est intact et son SHA-256 correspond à une version connue. Cliquez sur **Continuer**.
-- **Fichier inconnu** (orange) : l'image est valide mais absente du catalogue, par exemple une version plus récente pas encore vérifiée. Vous devez cocher une case explicite « Je comprends le risque » pour continuer. Voir [Fichiers inconnus](#unknown-file).
+- **Fichier inconnu** (orange) : l'image est valide mais absente du catalogue, par exemple une ancienne version que vous préférez ou une version plus récente pas encore vérifiée. Vous devez cocher une case explicite « Je comprends le risque » pour continuer. Voir [Fichiers inconnus](#unknown-file).
 - **Fichier refusé** (rouge) : le fichier est abîmé, n'est pas une image ESP32-S3 fusionnée, ou ne correspond pas à la variante choisie. L'installation est impossible.
 
 Cliquez sur **N vérifications réussies** pour voir la liste détaillée et le SHA-256 du fichier.
@@ -163,7 +163,7 @@ L'écran de réussite remplace les étapes : une courte pluie de confettis (abse
 2. La taille, le mode et la fréquence de flash inscrits dans l'en-tête sont **conservés tels quels** (le binaire de l'auteur n'est jamais modifié).
 3. Les données sont envoyées compressées, puis la puce calcule le **MD5** de la zone écrite.
 4. Le flasheur compare ce MD5 avec celui du fichier. S'ils diffèrent, il signale une erreur et vous demande de recommencer.
-5. **Version Bluetooth uniquement :** le flasheur ajoute deux fichiers vides, `ble` et `noserial`, sur le disque USB de la radio (cette version en a besoin, voir [plus bas](#ble-files)). Il lit d'abord le disque, ne modifie que sa liste de fichiers (un bloc de 4 Ko), la vérifie par MD5 et remet l'original si la vérification échoue. Les fichiers déjà présents sont conservés. Si le disque ne peut pas être modifié sans risque (par exemple après une installation propre, quand il n'existe pas encore), rien n'est écrit et l'écran de réussite vous invite à les créer à la main.
+5. **Version Bluetooth reconnue par le catalogue uniquement :** le flasheur ajoute deux fichiers vides, `ble` et `noserial`, sur le disque USB de la radio (cette version en a besoin, voir [plus bas](#ble-files)). Il lit d'abord le disque, ne modifie que sa liste de fichiers (un bloc de 4 Ko), la vérifie par MD5 et remet l'original si la vérification échoue. Les fichiers déjà présents sont conservés. Si le disque ne peut pas être modifié sans risque (par exemple après une installation propre, quand il n'existe pas encore), rien n'est écrit et l'écran de réussite vous invite à les créer à la main.
 6. La radio est redémarrée et le flasheur se déconnecte.
 ::: if hosted
 7. Seulement à ce moment, la page ajoute un au compteur anonyme d'installations (voir [Confidentialité](#privacy)).
@@ -227,9 +227,26 @@ Avant toute écriture, le flasheur vérifie le fichier dans votre navigateur :
 | Correspond au catalogue | Le SHA-256 du binaire est une version connue de la variante choisie. |
 | Fichiers du disque USB conservés | L'image se termine avant la partition FAT : une installation standard n'y touche pas. Avec la version Bluetooth, le flasheur ajoute seulement deux fichiers vides à la liste des fichiers du disque. |
 
+### Installer une ancienne version {#older-release}
+
+Vous préférez une ancienne version du firmware de Berndt, parce qu'elle convient mieux à votre usage ou à votre V1, V2 ou V3 ? Vous pouvez l'installer, à condition d'avoir gardé le fichier (ZIP ou `.bin`) :
+
+1. À l'étape 2, cliquez sur **Utiliser mon propre fichier** et déposez le fichier.
+2. Le flasheur vérifie sa structure, puis compare son SHA-256 au catalogue :
+   - **connu** (une version répertoriée depuis décembre 2026) : il s'affiche avec sa date, comme la version actuelle ;
+   - **inconnu** : vous voyez **Fichier inconnu** et devez cocher **Je comprends le risque** pour continuer. Détails juste en dessous.
+3. Confirmez et installez comme d'habitude. Les réglages de la radio sont réinitialisés (comme pour toute installation) ; les fichiers de son disque USB sont conservés.
+
+Ce qui est refusé, quelle que soit la version : un `.bin` « application seule » (prévu pour 0x10000), une image pour une autre puce que l'ESP32-S3, un fichier abîmé ou trop gros pour la flash. Ce site n'héberge pas les anciennes versions : l'auteur ne les publie plus.
+
 ### Fichiers inconnus {#unknown-file}
 
-Un fichier qui passe toutes les vérifications de structure mais dont le SHA-256 **n'est pas dans le catalogue** apparaît comme **Fichier inconnu**. Ce peut être une nouvelle version pas encore ajoutée au catalogue, ou un fichier modifié. Vous pouvez quand même l'installer après avoir coché **Je comprends le risque et je veux utiliser ce fichier non vérifié**, mais personne ne l'a testé.
+Un fichier qui passe toutes les vérifications de structure mais dont le SHA-256 **n'est pas dans le catalogue** apparaît comme **Fichier inconnu**. Ce peut être une **ancienne version** de l'auteur que vous avez gardée parce qu'elle convient mieux à votre usage ou à votre radio (V1, V2, V3…), une nouvelle version pas encore ajoutée au catalogue, ou un fichier modifié. Vous pouvez quand même l'installer après avoir coché **Je comprends le risque et je veux utiliser ce fichier non vérifié**, mais personne ne l'a testé avec ce flasheur.
+
+- Les vérifications de structure s'appliquent quand même : image complète ESP32-S3 pour l'adresse 0x0, bootloader, table de partitions et application intacts, taille compatible. Un `.bin` « application seule » (prévu pour 0x10000) est refusé.
+- L'auteur ne publie pas d'empreinte SHA-256 pour ses fichiers, et ses anciennes versions ne sont plus en ligne : ce site ne peut donc pas vérifier une version antérieure à décembre 2026.
+- Depuis décembre 2026, chaque version repérée sur la page de l'auteur reste dans le catalogue, même quand il la remplace. Une ancienne version téléchargée à partir de cette date sera donc **reconnue** (sans case à cocher), tant que le fichier n'a pas été modifié.
+- Avec un fichier inconnu, le flasheur **n'ajoute pas** `ble` et `noserial` (une ancienne version peut ne pas les utiliser). Si votre version Bluetooth en a besoin, créez-les à la main ([comment](#ble-files)).
 
 ### Variante qui ne correspond pas {#variant-mismatch}
 
