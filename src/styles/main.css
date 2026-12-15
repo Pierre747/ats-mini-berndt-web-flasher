@@ -170,7 +170,9 @@ a.pill.ok:hover { background: color-mix(in srgb, var(--ok) 12%, var(--surface));
 .stepper { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 0; margin: 8px 0 18px; position: relative; }
 .stepper li { position: relative; display: flex; justify-content: center; }
 .stepper li + li::before {
-  content: ""; position: absolute; top: 21px; right: 50%; width: 100%; height: 2px; z-index: -1;
+  /* From the edge of the previous circle to the edge of this one (44 px circles + a 6 px gap for the halo):
+     the line joins the circles without crossing them. */
+  content: ""; position: absolute; top: 21px; right: calc(50% + 28px); width: calc(100% - 56px); height: 2px; z-index: -1;
   background: var(--border); transition: background 0.4s var(--ease);
 }
 .stepper li.done + li::before, .stepper li.current::before { background: linear-gradient(90deg, var(--accent-strong), var(--accent)); }
