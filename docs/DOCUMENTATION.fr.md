@@ -788,6 +788,16 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 > [!TIP]
 > Faites-le **avant** de partir, tant que vous avez internet.
 
+### Une fois l'appli installée {#offline-installed}
+
+> [!NOTE]
+> **C'est voulu, ce n'est pas un bug.** Une fois l'appli installée, l'encadré **Installer** sous les cartes de firmware n'apparaît plus : le navigateur ne propose d'installer qu'une appli qui ne l'est pas encore. La pastille **Marche hors ligne** en haut de la page montre que tout est en place.
+
+- L'appli et l'adresse habituelle du site **partagent les mêmes fichiers enregistrés**. Ouvert depuis son icône ou dans un onglet normal, le flasheur marche sans réseau dans les deux cas, et les deux se mettent à jour en même temps.
+- Avec internet, un onglet du navigateur affiche tout de suite la dernière version du site ; l'appli aussi.
+- Chrome peut proposer **Ouvrir dans l'application** (une icône dans la barre d'adresse sur ordinateur, ou une entrée du menu **⋮** sous Android). Les deux choix conviennent.
+- Pour retrouver l'encadré **Installer**, désinstallez l'appli (sous Android : appui long sur son icône, puis **Désinstaller** ; sur ordinateur : ouvrez l'appli, menu **⋮**, **Désinstaller**).
+
 ### Mises à jour {#offline-updates}
 
 Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrètement la dernière version et le dernier firmware, tout ensemble, puis les utilise dès l'ouverture suivante. L'ancienne version est gardée jusque-là : une mise à jour ne vous laisse jamais sans flasheur qui marche.

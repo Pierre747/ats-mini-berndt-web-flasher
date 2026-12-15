@@ -788,6 +788,16 @@ The author's two firmware files, already checked by SHA-256, are kept too: about
 > [!TIP]
 > Do it **before** you leave, while you still have internet.
 
+### Once the app is installed {#offline-installed}
+
+> [!NOTE]
+> **This is expected, not a bug.** Once the app is installed, the **Install** box under the firmware cards no longer appears: the browser only offers to install an app that is not installed yet. The **Works offline** badge at the top of the page shows that everything is in place.
+
+- The app and the usual address of the site **share the same stored files**. Opened from its icon or from a normal browser tab, the flasher works without network either way, and both get updates at the same time.
+- With internet, a browser tab shows the latest version of the site straight away; the app does too.
+- Chrome may offer to **Open in app** (an icon in the address bar on a computer, or an entry in the **⋮** menu on Android). Either choice is fine.
+- To get the **Install** box back, uninstall the app (on Android: long-press its icon, then **Uninstall**; on a computer: open the app, **⋮** menu, **Uninstall**).
+
 ### Updates {#offline-updates}
 
 Each time you open the flasher with internet, it quietly gets the newest version and the newest firmware in the background, all at once, then uses them from the next opening. The previous version is kept until then, so an update never leaves you without a working flasher.
