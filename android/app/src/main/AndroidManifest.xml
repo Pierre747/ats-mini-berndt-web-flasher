@@ -19,17 +19,12 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
             android:exported="true"
             android:launchMode="singleTask">
+            <!-- No USB_DEVICE_ATTACHED filter on purpose (2026-12-15): plugging the radio in must not open
+                 Android's "which app?" chooser next to other serial apps. Access is asked when tapping Connect. -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Offer the app when the radio is plugged in (Espressif USB-Serial/JTAG). -->
-            <intent-filter>
-                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
-                android:resource="@xml/usb_device_filter" />
         </activity>
     </application>
 </manifest>
