@@ -3,7 +3,8 @@ name: firmware releases
 # One GitHub Release per firmware version offered by the flasher, created when firmware/catalog.json changes
 # on main (scripts/publish-releases.mjs). People who "Watch > Custom > Releases" this repository are notified.
 # The newest release also carries the offline kit (one HTML file with the author's verified archives inside,
-# allowed by the author on 2026-12-15), rebuilt whenever the firmware or the flasher changes.
+# allowed by the author on 2026-12-15) and the Android app (the same kit with a USB bridge, signed with Pierre's
+# own key from the repository secrets), rebuilt whenever the firmware or the flasher changes.
 on:
   push:
     branches: [main]
@@ -19,6 +20,8 @@ on:
       - scripts/publish-offline.mjs
       - scripts/build-kit.mjs
       - scripts/fetch-firmware.mjs
+      - scripts/build-apk.mjs
+      - android/**
       - .github/workflows/firmware-releases.yml
   workflow_dispatch:
 
@@ -49,11 +52,12 @@ jobs:
   offline:
     needs: releases
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0 # the app's version code is the number of commits
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -63,6 +67,38 @@ jobs:
       - run: npm run kit
         env:
           FETCH_FIRMWARE: required
+      # The Android app, only once Pierre has stored his signing key (never an unsigned or foreign-signed APK).
+      - name: Android app (signed)
+        env:
+          ATS_KEYSTORE_BASE64: ${{ secrets.ATS_KEYSTORE_BASE64 }}
+          ATS_KEYSTORE_PASSWORD: ${{ secrets.ATS_KEYSTORE_PASSWORD }}
+          ATS_KEY_ALIAS: ${{ secrets.ATS_KEY_ALIAS }}
+          ATS_KEY_PASSWORD: ${{ secrets.ATS_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ATS_KEYSTORE_BASE64" ]; then
+            echo "::notice::No signing key in the repository secrets yet: the Android app is not published."
+            exit 0
+          fi
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export ATS_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ATS_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$ATS_KEYSTORE_FILE"
+          npm run apk
+          rm -f "$ATS_KEYSTORE_FILE"
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$apksigner" verify --verbose --print-certs dist-apk/ats-mini-berndt-flasher.apk | tee "$RUNNER_TEMP/certs.txt"
+          cert="$(grep -m1 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt" | sed 's/.*digest: //')"
+          # Everything a user needs to check this APK, published next to it.
+          {
+            echo "ATS Mini Berndt Web Flasher - Android app"
+            echo "Version:                         $(git rev-list --count HEAD)"
+            echo "Built from commit:               $GITHUB_SHA"
+            echo "APK SHA-256:                     $(cut -d' ' -f1 dist-apk/ats-mini-berndt-flasher.apk.sha256)"
+            echo "Signing certificate SHA-256:     $cert"
+            echo
+            echo "Rebuild and compare: https://ats-mini-berndt-web-flasher.netlify.app/documentation/#apk-build"
+          } > dist-apk/ats-mini-berndt-flasher.apk.txt
+          cat dist-apk/ats-mini-berndt-flasher.apk.txt
+          { echo "### Android app"; echo '```'; cat dist-apk/ats-mini-berndt-flasher.apk.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - run: node scripts/publish-offline.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
