@@ -418,7 +418,7 @@ Trois façons, toutes facultatives. Choisissez celle qui vous convient, ou aucun
 | Flux Atom | Votre lecteur consulte la liste de temps en temps | N'importe quel lecteur RSS/Atom | Rien : le lecteur récupère un fichier public |
 | Pastille sur la page | Affichée quand vous revenez sur le flasheur | Rien | Rien : la note reste dans votre navigateur |
 
-**Sur GitHub.** Sur la [page du projet](https://github.com/Pierre747/ats-mini-berndt-web-flasher), cliquez sur **Watch**, puis **Custom**, cochez **Releases** et cliquez sur **Apply**. GitHub vous prévient alors de chaque nouvelle version (par e-mail ou dans son application, selon vos réglages de notifications GitHub). Il faut un compte GitHub gratuit. Chaque [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) liste les versions, leur SHA-256 et un lien vers le flasheur ; aucun fichier de firmware n'y est joint.
+**Sur GitHub.** Sur la [page du projet](https://github.com/Pierre747/ats-mini-berndt-web-flasher), cliquez sur **Watch**, puis **Custom**, cochez **Releases** et cliquez sur **Apply**. GitHub vous prévient alors de chaque nouvelle version (par e-mail ou dans son application, selon vos réglages de notifications GitHub). Il faut un compte GitHub gratuit. Chaque [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) liste les versions, leur SHA-256 et un lien vers le flasheur. Les fichiers de firmware n'y sont jamais joints seuls ; la release la plus récente porte aussi l'[appli Android](#android-app) et le [kit hors ligne](#offline-kit), avec des liens vers leur mode d'emploi.
 
 **Dans un lecteur de flux.** Ajoutez cette adresse à votre lecteur RSS/Atom (Feedly, Inoreader, NetNewsWire, Thunderbird…) :
 
