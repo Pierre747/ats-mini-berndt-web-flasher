@@ -154,8 +154,8 @@ function renderUpdatePill(): void {
 /* ---------------- offline mode (ui/offline.ts) ---------------- */
 function renderOffline(): void {
   const o = offlineState();
-  // A real button while the app can be installed; once installed (or if the browser never offers it), a quiet badge.
-  $("app-install").hidden = !o.installable;
+  // A third, secondary option under the firmware cards while the app can be installed; once installed, a quiet badge.
+  $("offline-offer").hidden = !o.installable;
   const pill = $("offline-pill") as HTMLAnchorElement;
   pill.hidden = !o.ready || o.installable;
   if (pill.hidden) return;
@@ -729,7 +729,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark, Plane } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
