@@ -84,9 +84,13 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
   backdrop-filter: blur(14px);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.2px; }
+.brand { display: flex; flex: none; align-items: center; gap: 10px; white-space: nowrap; color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.2px; }
 .brand b { color: var(--accent); }
-.topnav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.topnav { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0; }
+/* Tablets, unfolded foldables, phones in landscape: icons only, so the bar stays on one line. */
+@media (max-width: 960px) {
+  .topnav a span { display: none; }
+}
 .topnav a, .lang, .icon-btn {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 0.92rem;
@@ -138,6 +142,9 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .offline-offer .offline-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.86rem; color: var(--muted); flex: 1; min-width: 0; }
 .offline-offer .offline-text b { color: var(--text); font-weight: 600; }
 .offline-offer .btn { flex: none; padding: 8px 14px; font-size: 0.86rem; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+@media (max-width: 380px) {
+  .lang svg.lucide { display: none; }
+}
 @media (max-width: 560px) {
   .offline-offer { flex-wrap: wrap; }
   .offline-offer .offline-text { flex-basis: calc(100% - 50px); }
@@ -384,7 +391,9 @@ dialog #confirm-summary, dialog #confirm-target { text-align: center; }
   .hero-meta { justify-content: center; }
   .brand span { display: none; }
   .topnav a span { display: none; }
-  .topbar { padding: 8px 12px; }
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .topnav { gap: 0; }
+  .topnav a, .lang, .icon-btn { padding: 7px 8px; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { padding: 12px 8px 10px; }
   body.started .hero { grid-template-columns: 110px 1fr; text-align: left; padding: 14px 0 6px; gap: 14px; }
