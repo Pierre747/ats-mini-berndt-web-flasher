@@ -16,7 +16,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 ::: tiles
 - zap | [Install the firmware](#install) | The three steps of the flasher, one by one.
 - hard-drive | [Back up my radio first](#backup) | A full copy of the flash, from the browser or with esptool.
-- undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio.
+- undo | [Go back to my old firmware](#restore) | Restore a backup taken from this radio, from the browser or with esptool.
 - radio | [Know which version to choose](#variants) | With or without Bluetooth, and what is tested on which radio.
 - terminal | [Get the radio's port working](#serial-port) | Windows, macOS or Linux: find the port, open it, fix access.
 - usb | [Flash from an Android phone](#android) | In Chrome, with a USB-C OTG adapter. No app, no computer.
@@ -585,6 +585,20 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # must st
 
 > [!CAUTION]
 > Restoring **rewrites the whole flash**. Only restore **your own** backup, taken from **this** radio.
+
+#### From the browser {#web-restore}
+
+1. On the first screen, click **Restore a backup** under the firmware cards (it is also in **Advanced** at the install step).
+2. Plug in and switch on the radio, click **Connect** and pick its port.
+3. Click **Choose the backup** and select the `.bin` **and** its `.sha256` together (hold Ctrl, or ⌘ on a Mac).
+4. The flasher refuses the file if it is not exactly the size of this radio's flash, does not start with a valid ESP32-S3 bootloader and partition table, or does not match its `.sha256`. If the name shows another radio's MAC address, it warns you and asks you to tick a box.
+5. A confirmation window shows the file, its SHA-256 and the radio. Tick **I understand that everything on the radio is replaced**, then **Restore now**.
+6. The bar shows the writing, then **Checking the whole flash (MD5)**: this can take up to two minutes with no visible progress. Do **not** unplug the radio.
+7. **Backup restored** appears with the MD5 checked over the whole flash. Switch the radio off and on.
+
+Tested on an ATS Mini V4 (16 MB) on 2026-12-15 from a computer; not yet tested from a phone. The command line below remains a fallback.
+
+#### With esptool (command line) {#cli-restore}
 
 Open a terminal in which `ATS_PORT` and `ATS_BACKUP` are set (steps 2 and 4), or set them again to your port and backup file. For a backup made in the browser, first go to the folder that holds it (`cd` to your Downloads folder): its `.sha256` file names the backup without a folder.
 

@@ -58,7 +58,7 @@ Branchez la radio, allumez-la, cliquez sur **Connecter**, puis **Installer**. De
 </p>
 
 > [!IMPORTANT]
-> L'installation réinitialise les réglages et les mémoires de la radio. [Sauvegardez d'abord](https://ats-mini-berndt-web-flasher.netlify.app/documentation/fr/#backup) si vous y tenez.
+> L'installation réinitialise les réglages et les mémoires de la radio. [Sauvegardez d'abord](https://ats-mini-berndt-web-flasher.netlify.app/documentation/fr/#backup) si vous y tenez : la sauvegarde et la restauration sont intégrées au flasheur.
 
 <br/>
 

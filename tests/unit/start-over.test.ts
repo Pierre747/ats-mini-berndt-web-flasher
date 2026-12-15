@@ -2,21 +2,27 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { makeMergedImage, makeZip } from "../helpers/synth";
+import { filled, makeMergedImage, makeZip } from "../helpers/synth";
 
 // A fake serial session: enough to reach the success screen without hardware.
 const closed = vi.fn();
+const progressSeen: string[] = [];
 const prepared = vi.fn(async (): Promise<unknown> => ({ created: ["ble", "noserial"], present: [], root: new Uint8Array(), changedSectors: [0] }));
 vi.mock("../../src/flasher/session", async (orig) => {
   const real = await orig<typeof import("../../src/flasher/session")>();
   class FakeSession {
-    device = { chipName: "ESP32-S3", description: "ESP32-S3 (QFN56) (revision v0.2)", flashSize: "16MB", mac: "f4:12:fa:00:00:01" };
+    device = { chipName: "ESP32-S3", description: "ESP32-S3 (QFN56) (revision v0.2)", flashSize: "4MB", flashSizeBytes: 4 * 1048576, mac: "f4:12:fa:00:00:01" };
     static async connect() {
       return new FakeSession();
     }
     assertCompatible() {}
     async install() {
       return { md5: "0".repeat(32) };
+    }
+    async restore(_data: Uint8Array, md5: string, onProgress?: (p: { phase: string; done: number; total: number }) => void) {
+      onProgress?.({ phase: "writing", done: 10, total: 10 });
+      progressSeen.push(document.querySelector("#progress-text")?.textContent ?? "");
+      return { md5 };
     }
     async prepareBleFiles() {
       return prepared();
@@ -95,9 +101,9 @@ async function installBle(beforeInstall: () => void = () => undefined, known = t
 describe("Flash another radio", () => {
   it("goes back to the very first step with every choice cleared and the port released", async () => {
     await installBle(() => {
-      // connected, before the install: the discreet "back up first?" line is there; restore stays hidden without ?restore
+      // connected, before the install: the discreet "back up first?" line is there; the restore is offered in Advanced too
       expect(q("#backup-nudge").hidden).toBe(false);
-      expect(q("#restore-block").hidden).toBe(true);
+      expect(q("#restore-block").hidden).toBe(false);
     });
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
     expect(q("#backup-nudge").hidden).toBe(true);
@@ -154,13 +160,11 @@ describe("Flash another radio", () => {
 });
 
 describe("Restore from the first screen", () => {
-  it("offers a discreet link only with ?restore, and opens the connect step with only the restore", async () => {
+  it("offers a discreet link on the first screen, and opens the connect step with only the restore", async () => {
     q<HTMLButtonElement>("#result .again")?.click();
     await tick();
     expect(q("#panel-2").hidden).toBe(false);
-    expect(q("#restore-entry").hidden).toBe(true);
-
-    history.replaceState(null, "", "/?restore");
+    expect(q("#restore-entry").hidden).toBe(false);
     q<HTMLAnchorElement>("#restore-entry").click();
     await tick();
     expect(q("#panel-4").hidden).toBe(false);
@@ -177,6 +181,32 @@ describe("Restore from the first screen", () => {
     expect(q("#panel-2").hidden).toBe(false);
     expect(q("#restore-entry").hidden).toBe(false);
     expect(q("#install-row").hidden).toBe(false);
+  
+    // connect, pick a synthetic 4 MB backup of this radio, confirm: the end is a clear success screen
+    q<HTMLAnchorElement>("#restore-entry").click();
+    await tick();
+    q<HTMLButtonElement>("#connect-btn").click();
+    await tick();
+    const backup = filled(4 * 1048576);
+    backup.set(makeMergedImage(), 0);
+    const input = q<HTMLInputElement>("#restore-input");
+    Object.defineProperty(input, "files", { value: [new File([backup as BlobPart], "ats-mini-backup-f412fa000001-x.bin")], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    await tick(300);
+    const ack = q<HTMLInputElement>("#ack-restore");
+    ack.checked = true;
+    ack.dispatchEvent(new Event("change"));
+    const dlg = q<HTMLDialogElement>("#restore-dialog");
+    dlg.returnValue = "go";
+    dlg.dispatchEvent(new Event("close"));
+    await tick(200);
+    // at 100 % the screen says the whole flash is being checked, not a frozen "100 %"
+    expect(progressSeen.at(-1)).toMatch(/Checking the whole flash/);
+    expect(q("#panel-4").classList.contains("finished")).toBe(true);
+    expect(q("#result .success h3").textContent).toMatch(/Backup restored/);
+    q<HTMLButtonElement>("#result .again").click();
+    await tick();
+    expect(q("#panel-2").hidden).toBe(false);
     history.replaceState(null, "", "/");
   });
 });

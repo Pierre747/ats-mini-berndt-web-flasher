@@ -459,8 +459,9 @@ function renderBackupNudge(): void {
 
 function restoreProgress(p: ProgressEvent): void {
   const pct = p.total ? Math.min(100, Math.floor((p.done / p.total) * 100)) : 0;
-  if (p.phase === "writing") setProgress(t("restore.writing", { pct }), pct);
-  else setProgress(t("progress.verifying"), null);
+  // Once the last block is sent, the chip still checks the whole flash (twice): say so instead of a frozen 100 %.
+  if (p.phase === "writing" && p.done < p.total) setProgress(t("restore.writing", { pct }), pct);
+  else setProgress(t("restore.verifying"), null);
 }
 
 /** Explicit confirmation for a restore: the whole flash is rewritten. */
@@ -522,8 +523,19 @@ async function restoreFrom(files: File[]): Promise<void> {
     hideProgress();
     await session.reset();
     log(`Restore verified: MD5 ${md5}`);
+    finished = true;
+    const home = h("button", { type: "button", class: "btn ghost small-btn again" }, icon(RotateCcw), t("restore.home"));
+    home.addEventListener("click", () => void startOver());
     $("result").replaceChildren(
-      h("div", { class: "callout ok" }, h("strong", {}, t("restore.done_title")), h("p", {}, t("restore.done", { md5 }))),
+      h(
+        "div",
+        { class: "success" },
+        h("div", { class: "success-badge" }, icon(CircleCheck)),
+        h("h3", {}, t("restore.done_title")),
+        h("p", {}, t("progress.restart")),
+        h("p", { class: "small muted mono" }, t("restore.done", { md5 })),
+        home,
+      ),
     );
   } catch (e) {
     showError(e);
@@ -535,6 +547,7 @@ async function restoreFrom(files: File[]): Promise<void> {
 
 async function startOver(): Promise<void> {
   if (state.busy) return;
+  restoreMode = false;
   const closing = session;
   session = null;
   state.connected = false;
@@ -665,7 +678,8 @@ function hideProgress(): void {
 function onProgress(p: ProgressEvent): void {
   const pct = p.total ? Math.min(100, Math.floor((p.done / p.total) * 100)) : 0;
   if (p.phase === "erasing") setProgress(t("progress.erasing"), null);
-  else if (p.phase === "writing") setProgress(t("progress.writing", { pct }), pct);
+  else if (p.phase === "writing" && p.done < p.total) setProgress(t("progress.writing", { pct }), pct);
+  else if (p.phase === "writing") setProgress(t("progress.verifying"), null);
   else if (p.phase === "verifying") setProgress(t("progress.verifying"), null);
   else setProgress(t("progress.reading", { pct }), pct);
 }
