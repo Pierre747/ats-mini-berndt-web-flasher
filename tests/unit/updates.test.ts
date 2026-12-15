@@ -76,9 +76,12 @@ describe("published releases (GitHub Releases, Atom feed)", () => {
     expect(app.body).toContain("`ats-mini-berndt-flasher.apk`");
     expect(app.body).toContain("documentation/fr/#android-app");
     expect(app.body).toContain("documentation/#android-app-updates");
-    // one tap adds the app to Obtainium, already set up; the docs carry the very same link
-    expect(app.body).toContain(`[Add to Obtainium](${OBTAINIUM_ADD_URL})`);
-    const deep = decodeURIComponent(OBTAINIUM_ADD_URL.split("r=obtainium://app/")[1]);
+    // one tap adds the app to Obtainium, already set up: a bare obtainium:// link (no third-party redirect page),
+    // in the docs behind the official badge; GitHub strips such links, so the notes point to the docs
+    expect(app.body).toContain("[Add to Obtainium in one tap](https://example.org/documentation/#android-app-updates)");
+    expect(app.body).not.toContain("obtainium://");
+    expect(OBTAINIUM_ADD_URL.startsWith("obtainium://app/")).toBe(true);
+    const deep = decodeURIComponent(OBTAINIUM_ADD_URL.slice("obtainium://app/".length));
     const cfg = JSON.parse(deep);
     expect(cfg.id).toBe("io.github.pierre747.atsflasher");
     const extra = JSON.parse(cfg.additionalSettings);
@@ -86,7 +89,11 @@ describe("published releases (GitHub Releases, Atom feed)", () => {
     expect(new RegExp(extra.apkFilterRegEx).test("ats-mini-berndt-flasher.apk")).toBe(true);
     expect(new RegExp(extra.apkFilterRegEx).test("ats-mini-berndt-flasher.apk.sha256")).toBe(false);
     expect(new RegExp(extra.filterReleaseTitlesByRegEx).test(app.name)).toBe(true);
-    for (const f of ["docs/DOCUMENTATION.md", "docs/DOCUMENTATION.fr.md"]) expect(readFileSync(resolve(__dirname, "../..", f), "utf8")).toContain(OBTAINIUM_ADD_URL);
+    for (const f of ["docs/DOCUMENTATION.md", "docs/DOCUMENTATION.fr.md"]) {
+      const doc = readFileSync(resolve(__dirname, "../..", f), "utf8");
+      expect(doc).toContain(`<a href="${OBTAINIUM_ADD_URL}"><img src="assets/obtainium-badge.webp"`);
+      expect(doc).not.toContain("apps.obtainium.imranr.dev");
+    }
     expect(appReleaseNote(c, "0.1.0-r102", 102, "x").tag).not.toBe(app.tag);
     const feed = atomFeed(c, "https://example.org/");
     const doc = new DOMParser().parseFromString(feed, "application/xml");
