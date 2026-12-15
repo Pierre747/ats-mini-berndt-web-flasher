@@ -780,6 +780,7 @@ For a phone that must flash **anywhere, with no network at all**, there is also 
 - **Signed and verifiable.** Each version comes with its SHA-256 and is signed with the project's own key. Anyone can [rebuild it from the source](#apk-build) and check that it is the same app.
 
 1. On the phone, download [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (also listed with its SHA-256 on the [releases page](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
+   If the download stays stuck at 100% (common in a browser tab opened from another app, such as a chat or mail app), the file is usually already there: look in **Files**, **Downloads**. Otherwise open the link in the browser itself (**⋮**, then **Open in Chrome** or **Open in Brave**) and download it again.
 2. Open it from the download notification or the **Files** app. Android asks to allow installing apps from this source (Chrome or Files): allow it, go back, then tap **Install**.
 3. If **Play Protect** warns about an unknown app, tap **More details**, then **Install anyway**. The app collects nothing, so there is nothing to scan.
 4. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks to allow access to the radio: tick **Always open** if you like, then **OK**. Backups are saved in **Downloads**.
