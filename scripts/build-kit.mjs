@@ -34,6 +34,12 @@ function fail(msg) {
 
 /** Archives the kit must carry: every catalogued, non-retired release with a hosted copy. */
 function archives() {
+  // CI build check of the Android app on pull requests: no firmware is ever downloaded there, so the kit is
+  // built empty. Such a kit is never published (the release workflow builds with FETCH_FIRMWARE=required).
+  if (process.env.KIT_WITHOUT_FIRMWARE === "ci-check") {
+    console.warn("[kit] KIT_WITHOUT_FIRMWARE=ci-check: no firmware embedded (build check only, never publish)");
+    return [];
+  }
   if (catalog.distribution !== "hosted") fail("the catalogue is not in hosted mode: the kit would carry no firmware");
   const list = [];
   for (const v of catalog.variants) {

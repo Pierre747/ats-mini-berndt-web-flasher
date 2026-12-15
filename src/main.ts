@@ -42,6 +42,7 @@ import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
+import { NativeUsbSerialPort, toBase64 } from "./flasher/native-usb";
 import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
@@ -150,6 +151,26 @@ function renderUpdatePill(): void {
   pill.replaceChildren(h("span", { class: "spark", "aria-hidden": "true" }), t("update.pill"));
   pill.title = t("update.title", { variant: variantName(upd.variant), date: formatDate(upd.release.buildDate) });
   pill.disabled = state.busy;
+}
+
+/* ---------------- saving a file (backup) ---------------- */
+type FilesBridge = { begin(name: string): string; append(b64: string): string; finish(): string };
+/** A download in a browser; in the Android app (no downloads in a WebView), the app writes it to Downloads. */
+function saveFile(name: string, data: Uint8Array): void {
+  const files = (window as unknown as { AtsFiles?: FilesBridge }).AtsFiles;
+  if (files) {
+    const check = (r: string) => {
+      if (r) throw new Error(r);
+    };
+    check(files.begin(name));
+    for (let i = 0; i < data.length; i += 1 << 20) check(files.append(toBase64(data.subarray(i, i + (1 << 20)))));
+    check(files.finish());
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/octet-stream" }));
+  const a = h("a", { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /* ---------------- offline mode (ui/offline.ts) ---------------- */
@@ -485,7 +506,9 @@ async function connect(): Promise<void> {
   $("result").replaceChildren();
   let port: RadioPort;
   try {
-    port = detectSerialSupport().link === "usb" ? await UsbCdcSerialPort.request() : await navigator.serial.requestPort();
+    const link = detectSerialSupport().link;
+    port =
+      link === "native" ? await NativeUsbSerialPort.request() : link === "usb" ? await UsbCdcSerialPort.request() : await navigator.serial.requestPort();
   } catch {
     $("result").replaceChildren(h("p", { class: "callout warn" }, t("error.cancelled_port")));
     return;
@@ -676,10 +699,7 @@ async function backup(): Promise<void> {
     const sha = await sha256Hex(data);
     const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
     const name = `ats-mini-backup-${session.device.mac.replace(/:/g, "")}-${stamp}.bin`;
-    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/octet-stream" }));
-    const a = h("a", { href: url, download: name });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    saveFile(name, data);
     log(`Backup ${name}: ${data.length} bytes, SHA-256 ${sha}`);
     $("result").replaceChildren(h("div", { class: "callout ok" }, t("backup.done", { name, size: formatBytes(data.length), sha })));
     hideProgress();

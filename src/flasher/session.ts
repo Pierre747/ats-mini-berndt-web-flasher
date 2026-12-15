@@ -14,9 +14,10 @@ import type { MergedImageReport } from "../firmware/image";
 import { md5Hex, parsePartitionTable, PARTITION_TABLE_OFFSET } from "../firmware/image";
 import { BleFilesError, findFatPartition, parseBootSector, planBleFiles, type BleFilesPlan } from "./ble-files";
 import { UsbCdcSerialPort } from "./webusb-cdc";
+import { NativeUsbSerialPort } from "./native-usb";
 
-/** A Web Serial port, or the radio's USB port driven over WebUSB (Android). */
-export type RadioPort = SerialPort | UsbCdcSerialPort;
+/** A Web Serial port, the radio's USB port driven over WebUSB (Android Chrome), or by the Android app. */
+export type RadioPort = SerialPort | UsbCdcSerialPort | NativeUsbSerialPort;
 
 export const FLASH_BAUDRATE = 921600;
 export const ROM_BAUDRATE = 115200;
@@ -115,7 +116,13 @@ async function releaseTransport(transport: TransportLike, limitMs = 3000): Promi
 }
 
 export class FlasherSession {
-  private lost = false;
+  private lostFlag = false;
+  private get lost(): boolean {
+    return this.lostFlag || (this.port instanceof NativeUsbSerialPort && this.port.lost);
+  }
+  private set lost(v: boolean) {
+    this.lostFlag = v;
+  }
   private onSerialDisconnect = (ev: Event) => {
     if ((ev.target as SerialPort | null) === this.port) this.lost = true;
   };
