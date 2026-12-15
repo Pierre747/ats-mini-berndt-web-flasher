@@ -765,7 +765,7 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 
 1. Ouvrez le flasheur une fois dans **Chrome, Edge, Chromium ou Opera** sur ordinateur, ou dans **Chrome** sous Android.
 2. Attendez quelques secondes : tout s'enregistre en arrière-plan.
-3. Conseillé : cliquez sur le bouton **Installer l'appli hors ligne** sous les pastilles, sur ordinateur comme sous Android. S'il n'apparaît pas, passez par le menu du navigateur : **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le flasheur a alors sa propre icône et sa propre fenêtre, et le navigateur garde ses fichiers pour de bon.
+3. Conseillé : sous les deux cartes de firmware, dans l'encadré **Pas de réseau sur le terrain ?**, cliquez sur **Installer**, sur ordinateur comme sous Android. S'il n'apparaît pas, passez par le menu du navigateur : **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le flasheur a alors sa propre icône et sa propre fenêtre, et le navigateur garde ses fichiers pour de bon.
 4. Vérifiez : passez en mode avion et ouvrez le flasheur depuis son icône. La pastille **Marche hors ligne** montre que tout est enregistré.
 
 > [!TIP]

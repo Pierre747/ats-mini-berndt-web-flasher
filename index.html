@@ -56,9 +56,6 @@
             <a id="offline-pill" class="pill ok" hidden></a>
             <span class="pill subtle"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="hero.local"></span></span>
           </div>
-          <button id="app-install" class="btn offline-cta" type="button" hidden data-i18n-attr="title:offline.install_title">
-            <i data-lucide="download" aria-hidden="true"></i><span data-i18n="offline.install"></span>
-          </button>
           <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>
         </div>
       </section>
@@ -69,6 +66,11 @@
         <h2 id="s2" tabindex="-1" data-i18n="step2.title"></h2>
         <div id="variant-cards" class="cards"></div>
         <p class="why-ble"><a id="why-ble-link" class="subtle-link" target="_blank" rel="noopener"><i data-lucide="circle-question-mark" aria-hidden="true"></i><span data-i18n="step2.why_ble"></span></a></p>
+        <div id="offline-offer" class="offline-offer" hidden>
+          <span class="offline-icon"><i data-lucide="plane" aria-hidden="true"></i></span>
+          <span class="offline-text"><b data-i18n="offline.offer_title"></b><span data-i18n="offline.offer_sub"></span></span>
+          <button id="app-install" class="btn ghost offline-btn" type="button" data-i18n-attr="title:offline.install_title"><i data-lucide="download" aria-hidden="true"></i><span data-i18n="offline.install"></span></button>
+        </div>
       </section>
 
       <section id="panel-3" class="panel" data-step="3" aria-labelledby="s3" hidden>
