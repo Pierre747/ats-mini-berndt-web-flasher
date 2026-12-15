@@ -24,7 +24,7 @@ describe("documentation pages", () => {
 
   it("use the same section anchors in both languages, so links from the flasher work in each", () => {
     expect(ids(fr)).toEqual(ids(en));
-    for (const a of ["install", "troubleshooting", "recovery", "backup", "restore", "variants", "ble-on-v4", "linux-permissions", "serial-port", "privacy", "releases"]) {
+    for (const a of ["install", "troubleshooting", "recovery", "backup", "restore", "variants", "ble-on-v4", "linux-permissions", "serial-port", "ble-files", "privacy", "releases"]) {
       expect(ids(en), a).toContain(a);
     }
   });

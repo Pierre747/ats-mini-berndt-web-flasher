@@ -5,6 +5,7 @@ import { makeMergedImage, makeZip } from "../helpers/synth";
 
 // A fake serial session: enough to reach the success screen without hardware.
 const closed = vi.fn();
+const prepared = vi.fn();
 vi.mock("../../src/flasher/session", async (orig) => {
   const real = await orig<typeof import("../../src/flasher/session")>();
   class FakeSession {
@@ -15,6 +16,10 @@ vi.mock("../../src/flasher/session", async (orig) => {
     assertCompatible() {}
     async install() {
       return { md5: "0".repeat(32) };
+    }
+    async prepareBleFiles() {
+      prepared();
+      return { created: ["ble", "noserial"], present: [], root: new Uint8Array(), changedSectors: [0] };
     }
     async reset() {}
     async close() {
@@ -44,8 +49,7 @@ beforeAll(async () => {
   await import("../../src/main");
 });
 
-describe("Flash another radio", () => {
-  it("goes back to the very first step with every choice cleared and the port released", async () => {
+async function installBle(beforeInstall: () => void = () => undefined) {
     // Pick the Bluetooth build, load a file, connect and install.
     const ble = document.querySelectorAll<HTMLElement>("#variant-cards .card")[1];
     expect(ble.querySelector("a.read-first")).not.toBeNull();
@@ -63,6 +67,7 @@ describe("Flash another radio", () => {
     q<HTMLButtonElement>("#to-step-4").click();
     q<HTMLButtonElement>("#connect-btn").click();
     await tick();
+    beforeInstall();
     q<HTMLButtonElement>("#install-btn").click();
     await tick();
     const ack = q<HTMLInputElement>("#ack-settings");
@@ -72,11 +77,21 @@ describe("Flash another radio", () => {
     dlg.returnValue = "go";
     dlg.dispatchEvent(new Event("close"));
     await tick(100);
+}
+
+describe("Flash another radio", () => {
+  it("goes back to the very first step with every choice cleared and the port released", async () => {
+    await installBle();
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
     // the anonymous counter answered: its number is shown on the success screen
     const count = q("#result .flash-count");
     expect(count.hidden).toBe(false);
     expect(count.textContent).toMatch(/Install no\. 1 with this flasher/);
+    // Bluetooth build: the last step (ble + noserial on the drive) is explained, with a link to the how-to
+    expect(q("#result .ble-files").textContent).toMatch(/Last step for Bluetooth/);
+    expect(q<HTMLAnchorElement>("#result .ble-files a").getAttribute("href")).toBe("./documentation/#ble-files");
+    // the automatic option is a hidden test feature: not offered, not used
+    expect(prepared).not.toHaveBeenCalled();
 
     q<HTMLButtonElement>("#result .again").click();
     await tick();
@@ -93,5 +108,22 @@ describe("Flash another radio", () => {
     const [noble, bleAgain] = document.querySelectorAll<HTMLElement>("#variant-cards .card");
     expect(noble.classList.contains("selected")).toBe(true);
     expect(bleAgain.classList.contains("selected")).toBe(false);
+  });
+
+  it("with ?ble-files, can create ble and noserial on the drive right after the install", async () => {
+    history.replaceState(null, "", "/?ble-files");
+    try {
+      await installBle(() => {
+        expect(q("#ble-files-opt").hidden).toBe(false);
+        q<HTMLInputElement>("#ble-files").checked = true;
+      });
+      expect(prepared).toHaveBeenCalledTimes(1);
+      expect(q("#result .ble-files.ok").textContent).toMatch(/ble and noserial are on the radio's drive/);
+      q<HTMLButtonElement>("#result .again").click();
+      await tick();
+      expect(q<HTMLInputElement>("#ble-files").checked).toBe(false);
+    } finally {
+      history.replaceState(null, "", "/");
+    }
   });
 });

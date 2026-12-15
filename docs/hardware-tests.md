@@ -48,6 +48,12 @@ On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
 - Confirm individually the remaining checks of the validation protocol (settings reset, drive files kept, CW/RTTY, USB serial).
 - Test the Bluetooth build on a V4 (now offered to every radio, on the author's advice; marked "Not tested" until then).
+- Test the "create `ble` and `noserial`" option (`?ble-files`, Bluetooth build only) on a V4, after a full command-line backup:
+  1. Install the Bluetooth build with the option ticked; the success screen must say the files were created.
+  2. Power-cycle; on the computer the radio's drive must list `ble` and `noserial` (0 bytes) next to the files that were there before.
+  3. Bluetooth must switch on by itself 30 s after power-on (grey then blue BLE symbol).
+  4. Reconnect the flasher: check that it still connects with `noserial` present (auto-reset, no BOOT button), and that running the option again changes nothing.
+  5. Only then set `BLE_FILES_PUBLIC = true` in `src/flasher/support.ts`.
 
 ## 2026-12-14/15 — Android phones (WebUSB), test address `?android`
 
