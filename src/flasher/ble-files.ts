@@ -9,7 +9,7 @@
  * (blank drive, unexpected geometry, damaged directory, long-file-name or deleted entries in the way) is
  * refused, and the user is shown the manual procedure instead. Existing files are never touched.
  *
- * Status: experimental, not yet validated on hardware (hidden behind ?ble-files until tested on a V4).
+ * Status: validated on an ATS Mini V4 (2026-12-15); runs after every verified install of the Bluetooth build.
  */
 import type { PartitionEntry } from "../firmware/image";
 

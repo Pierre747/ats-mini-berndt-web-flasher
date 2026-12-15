@@ -6,7 +6,7 @@
  *  - refuses non ESP32-S3 chips and flash smaller than the image requires,
  *  - writes with flash mode/frequency/size set to "keep" (the binary is never patched),
  *  - verifies the written range with the ROM/stub MD5 command.
- * The only other write is `prepareBleFiles()` (opt-in, experimental): one root-directory sector of the
+ * The only other write is `prepareBleFiles()` (Bluetooth build only): one root-directory sector of the
  * radio's USB drive, read first, verified after, restored if the check fails.
  */
 import { ESPLoader, Transport, type IEspLoaderTerminal } from "esptool-js";
@@ -276,7 +276,7 @@ export class FlasherSession {
   }
 
   /**
-   * Experimental: add empty `ble` and `noserial` files to the radio's USB drive (see ble-files.ts).
+   * Bluetooth build: add empty `ble` and `noserial` files to the radio's USB drive (see ble-files.ts).
    * Reads the partition table, the drive's boot sector and its root directory; writes only the 4 KB flash
    * sector(s) of the root directory that change, checks each one by MD5 and puts the original back on mismatch.
    * Throws BleFilesError when the drive is not something we can safely change (nothing is written then).
