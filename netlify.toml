@@ -33,6 +33,19 @@
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow, noarchive"
 
+# Offline mode (src/offline/): the service worker must always be revalidated so that every deploy reaches
+# the browsers that installed the flasher; it then stores this deploy's files for offline use.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+    Cache-Control = "no-cache"
+
 # Atom feed of firmware versions (scripts/build-feed.mjs), for feed readers.
 [[headers]]
   for = "/releases.atom"

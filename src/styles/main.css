@@ -127,6 +127,10 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .pill.new { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); cursor: pointer; font: inherit; font-size: 0.86rem; }
 .pill.new:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .pill.new .spark { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: ping 2.4s ease-out infinite; }
+/* Offline mode: "Install" in the top bar (only when the browser offers it) and a quiet "works offline" pill. */
+#app-install { color: var(--accent); }
+a.pill { text-decoration: none; }
+a.pill.ok:hover { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
 
 /* Radio illustration */
@@ -363,7 +367,7 @@ dialog #confirm-summary, dialog #confirm-target { text-align: center; }
   .lead { margin-left: auto; margin-right: auto; }
   .hero-meta { justify-content: center; }
   .brand span { display: none; }
-  .topnav a span { display: none; }
+  .topnav a span, #app-install span { display: none; }
   .topbar { padding: 8px 12px; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
   .tile { padding: 12px 8px 10px; }

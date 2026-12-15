@@ -20,6 +20,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 - radio | [Know which version to choose](#variants) | With or without Bluetooth, and what is tested on which radio.
 - terminal | [Get the radio's port working](#serial-port) | Windows, macOS or Linux: find the port, open it, fix access.
 - usb | [Flash from an Android phone](#android) | In Chrome, with a USB-C OTG adapter. No app, no computer.
+- plane | [Flash without internet](#offline) | Prepare it once, then flash anywhere, even in airplane mode.
 - life-buoy | [Fix a problem](#troubleshooting) | Every error message, what it means and what to do.
 - shield | [Know what happens to my data](#privacy) | Nothing personal is uploaded. Ever.
 - list | [See the known releases](#releases) | Dates, statuses and SHA-256 of every build.
@@ -711,9 +712,9 @@ The flasher also works on an **Android** phone or tablet, in **Chrome**, with no
 > [!NOTE]
 > Tested with an ATS Mini V4 (no-Bluetooth build) and, by the author, with a V3S (Bluetooth build) on a Redmi Note 13 with Android 14. Other Android browsers have not been tested. On an iPhone or iPad there is no way to flash the radio.
 
-### Without internet: the author's two-app method {#android-apps}
+### Another way: the author's two-app method {#android-apps}
 
-The flasher needs an internet connection to open the page and fetch the firmware. The author describes another way that works anywhere once the apps and the file are on the phone, with two apps and a **USB-C OTG** cable. It does not have this flasher's checks, so read [What gets erased](#what-is-erased) first.
+Once [prepared for offline use](#offline), the flasher works without internet on a phone too. The author describes another way, which also works anywhere once the apps and the file are on the phone, with two apps and a **USB-C OTG** cable. It does not have this flasher's checks, so read [What gets erased](#what-is-erased) first.
 
 1. Install **Serial USB Terminal** (Kai Morich) and **ESP32_Flash** from the Play Store.
 2. Get the ZIP from the author's download section and unzip the `.bin` into the folder Serial USB Terminal created in Downloads (a file manager such as Total Commander does it).
@@ -724,6 +725,39 @@ The flasher needs an internet connection to open the page and fetch the firmware
 
 > [!IMPORTANT]
 > Use the address **0x0000** only, as for every install of this firmware.
+
+## Use it without internet {#offline}
+
+Once prepared, the flasher works **with no network at all**: in the field, in airplane mode, in the middle of Nevada. The page and this documentation are kept in your browser.
+
+::: if hosted
+The author's two firmware files, already checked by SHA-256, are kept too: about 3 MB in all.
+::: endif
+::: if user-supplied
+> [!NOTE]
+> The firmware is not stored by the flasher: keep the author's ZIP on your computer or phone, then drop it on step 2 as usual.
+::: endif
+
+### Prepare it while you still have internet {#offline-prepare}
+
+1. Open the flasher once in **Chrome, Edge, Chromium or Opera** on a computer, or **Chrome** on Android.
+2. Wait for the **Works offline** badge at the top of the page. Everything is stored.
+3. Recommended: click **Install** in the top bar. On Android, open Chrome's menu **⋮** and tap **Install app** (or **Add to Home screen**). The flasher gets its own icon and window, and the browser keeps its files for good.
+4. Check it: switch to airplane mode and open the flasher. The badge is still there.
+
+> [!TIP]
+> Do it **before** you leave. Without the badge, nothing is stored yet.
+
+### Updates {#offline-updates}
+
+Each time you open the flasher with internet, it quietly gets the newest version and the newest firmware in the background, all at once, then uses them from the next opening. The previous version is kept until then, so an update never leaves you without a working flasher.
+
+### Good to know {#offline-limits}
+
+- The **guestbook** and the **install counter** need internet. Offline, the guestbook link brings you back to the flasher, and the install is simply not counted.
+- Clearing the browser's data for this site removes the stored files. An installed flasher is protected from automatic clean-up.
+- A file you pick yourself (**Use my own file instead**) works offline too: it never leaves your device anyway.
+- Firefox, Safari and the iPhone cannot flash the radio, online or offline (see [Browsers and computers](#browsers)).
 
 ## Guestbook {#guestbook}
 
@@ -963,7 +997,7 @@ Yes, it is offered, but nobody has tested it on a V4 yet. [Read this first](#ble
 On the author's advice: his firmware runs on all these devices and needs no flash-size distinction, while many people do not know which version they bought. The flasher checks the chip and the flash itself when you connect. See [Do I need to know my radio model?](#identify-your-radio).
 
 **Does it work on a phone?**
-Yes on Android, in Chrome, with a USB-C OTG adapter: see [Flash from an Android phone](#android). Without internet, the author's [two-app method](#android-apps) works too. An iPhone cannot flash the radio.
+Yes on Android, in Chrome, with a USB-C OTG adapter: see [Flash from an Android phone](#android). It also works [without internet](#offline), and the author's [two-app method](#android-apps) is another option. An iPhone cannot flash the radio.
 
 ## Credits and licences {#credits}
 
