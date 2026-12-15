@@ -55,18 +55,21 @@
             <button id="update-pill" class="pill new" type="button" hidden></button>
             <a id="offline-pill" class="pill ok" hidden></a>
             <button id="reload-pill" class="pill new" type="button" hidden></button>
-            <span class="pill subtle"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="hero.local"></span></span>
           </div>
           <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>
         </div>
       </section>
 
+      <section id="strengths" class="ribbon" data-i18n-attr="aria-label:strengths.label"></section>
+
       <ol id="stepper" class="stepper" aria-label="Steps"></ol>
 
       <section id="panel-2" class="panel" data-step="2" aria-labelledby="s2">
         <h2 id="s2" tabindex="-1" data-i18n="step2.title"></h2>
-        <div id="variant-cards" class="cards"></div>
-        <p class="why-ble"><a id="why-ble-link" class="subtle-link" target="_blank" rel="noopener"><i data-lucide="circle-question-mark" aria-hidden="true"></i><span data-i18n="step2.why_ble"></span></a><span id="restore-entry-sep" class="sep" aria-hidden="true" hidden>·</span><a id="restore-entry" class="subtle-link" href="#" hidden><i data-lucide="hard-drive-upload" aria-hidden="true"></i><span data-i18n="restore.start"></span></a></p>
+        <div id="variant-cards" class="vswitch" role="radiogroup" data-i18n-attr="aria-label:step2.title"></div>
+        <p class="why-ble"><a id="why-ble-link" class="why-ble-pill" target="_blank" rel="noopener"><i data-lucide="circle-question-mark" aria-hidden="true"></i><span data-i18n="step2.why_ble"></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a></p>
+        <div id="variant-details" class="vdetails" aria-live="polite"></div>
+        <p class="restore-entry-line"><a id="restore-entry" class="subtle-link" href="#" hidden><i data-lucide="hard-drive-upload" aria-hidden="true"></i><span data-i18n="restore.start"></span></a></p>
         <div id="offline-offer" class="offline-offer" hidden>
           <span class="offline-icon"><i data-lucide="plane" aria-hidden="true"></i></span>
           <span class="offline-text"><b data-i18n="offline.offer_title"></b><span data-i18n="offline.offer_sub"></span></span>

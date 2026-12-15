@@ -32,7 +32,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 ## Quick start {#quick-start}
 
 1. Open the flasher in **desktop Chrome, Edge, Chromium or Opera**, or in **Chrome on an Android phone** ([details](#android)).
-2. Keep the **firmware without Bluetooth** (recommended, preselected) or choose the experimental Bluetooth build. You do **not** need to know which ATS Mini model you own.
+2. Keep the **firmware without Bluetooth** (recommended, preselected) or flip the switch to the experimental Bluetooth build. You do **not** need to know which ATS Mini model you own.
 ::: if hosted
 3. The flasher **fetches the firmware for you** and checks it. Wait for **File verified**, then **Continue**.
 ::: endif
@@ -90,9 +90,11 @@ The author specifically recommends saving the firmware the radio came with, beca
 
 ![Step 1: choose the firmware variant](assets/flasher-1-en.webp)
 
-The flasher opens directly on this step: there is no question about your radio. The build **without Bluetooth**, recommended by the author, is **preselected**: click **Continue**. You can choose the experimental **Bluetooth** build instead; its card has a **Read first** link to [what to do after installing it](#ble-setup). Not sure? Under the cards, **Why choose Bluetooth?** leads to [the three uses it is made for](#why-ble).
+Under the title, a ribbon slowly scrolls through what the flasher does for you: every ATS Mini, 3 clicks, zero cookies, offline use, Android, SHA-256 checks, backup and restore, automatic Bluetooth setup, and the author's decoders, I2S microphone and TinySA link. It pauses under the mouse pointer, and stands still (wrapped on several lines) if your system asks for reduced motion. It disappears once you move on to the next steps.
 
-Each card shows the latest known release, its build date, its features and on which radios it has been tested:
+The flasher opens directly on this step: there is no question about your radio. The choice is **one switch**: on the left, the build **without Bluetooth**, marked **Recommended** by the author and **preselected**; on the right, the build **with Bluetooth**, marked **Experimental**. Both badges always stay visible. Click either side, or the switch itself, then **Continue**.
+
+Right under the switch, **Bluetooth: what is it for?** leads to [the three uses it is made for](#why-ble). Below, the flasher shows **only what changes** between the two builds: in green what the chosen build has, struck through what it does not have, and one line for what both builds share (CW, RTTY, USB remote and TinySA). With the Bluetooth build, a **Read first** link leads to [what to do after installing it](#ble-setup). A small line under **Continue** gives the latest known release, its build date and on which radios it has been tested:
 
 - **Without Bluetooth**: every ATS Mini; validated on a V4 with this flasher, tested by the author on V1 and V3.
 - **With Bluetooth**: tested by the author on V1 and V3; **works on a V4** according to a first test by the maintainer, not yet validated.
@@ -588,7 +590,7 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # must st
 
 #### From the browser {#web-restore}
 
-1. On the first screen, click **Restore a backup** under the firmware cards (it is also in **Advanced** at the install step).
+1. On the first screen, click **Restore a backup** under the firmware choice (it is also in **Advanced** at the install step).
 2. Plug in and switch on the radio, click **Connect** and pick its port.
 3. Click **Choose the backup** and select the `.bin` **and** its `.sha256` together (hold Ctrl, or ⌘ on a Mac).
 4. The flasher refuses the file if it is not exactly the size of this radio's flash, does not start with a valid ESP32-S3 bootloader and partition table, or does not match its `.sha256`. If the name shows another radio's MAC address, it warns you and asks you to tick a box.
@@ -865,7 +867,7 @@ The author's two firmware files, already checked by SHA-256, are kept too: about
 
 1. Open the flasher once in **Chrome, Edge, Chromium or Opera** on a computer, or **Chrome** on Android.
 2. Wait a few seconds: everything is stored in the background.
-3. Recommended: under the two firmware cards, in the **No network out there?** box, click **Install**, on a computer as on Android. If it does not show, use the browser's own menu: **⋮** then **Install app** (or **Add to Home screen**). The flasher gets its own icon and window, and the browser keeps its files for good.
+3. Recommended: under the firmware choice, in the **No network out there?** box, click **Install**, on a computer as on Android. If it does not show, use the browser's own menu: **⋮** then **Install app** (or **Add to Home screen**). The flasher gets its own icon and window, and the browser keeps its files for good.
 4. Check it: switch to airplane mode and open the flasher from its icon. The **Works offline** badge shows that everything is stored.
 
 > [!TIP]
@@ -874,7 +876,7 @@ The author's two firmware files, already checked by SHA-256, are kept too: about
 ### Once the app is installed {#offline-installed}
 
 > [!NOTE]
-> **This is expected, not a bug.** Once the app is installed, the **Install** box under the firmware cards no longer appears: the browser only offers to install an app that is not installed yet. The **Works offline** badge at the top of the page shows that everything is in place.
+> **This is expected, not a bug.** Once the app is installed, the **Install** box under the firmware choice no longer appears: the browser only offers to install an app that is not installed yet. The **Works offline** badge at the top of the page shows that everything is in place.
 
 - The app and the usual address of the site **share the same stored files**. Opened from its icon or from a normal browser tab, the flasher works without network either way, and both get updates at the same time.
 - With internet, a browser tab shows the latest version of the site straight away; the app does too.

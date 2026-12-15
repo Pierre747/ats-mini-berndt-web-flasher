@@ -2,10 +2,19 @@ import "./styles/main.css";
 import "./styles/guestbook.css";
 import {
   createIcons,
+  type IconNode,
+  ArrowUpRight,
+  AudioWaveform,
+  Fingerprint,
+  History,
+  Mic,
+  Minus,
+  MousePointerClick,
+  Plus,
+  Smartphone,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   Bluetooth,
   BookHeart,
   BookOpen,
@@ -206,44 +215,87 @@ function variantName(v: Variant): string {
   return t(`variant.${v.id}.name`);
 }
 
+/** Two builds, one switch: the recommended build on the left, the experimental one on the right; each side keeps its badge. */
 function renderVariants(): void {
-  const wrap = $("variant-cards");
-  wrap.replaceChildren(
-    ...catalog.variants.map((v) => {
-      const rel = releaseToOffer(v);
-      const isNew = pendingUpdate()?.variant.id === v.id;
-      const selected = state.variantId === v.id;
-      const card = h(
-        "article",
-        { class: `card${selected ? " selected" : ""}`, "aria-label": variantName(v) },
-        h("div", { class: "card-icon" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio)),
-        h(
-          "header",
-          {},
-          h("h3", {}, variantName(v)),
-          isNew ? h("span", { class: "badge new" }, t("update.new")) : null,
-          h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`)),
-        ),
-        rel ? h("p", { class: "release" }, rel.label, " · ", formatDate(rel.buildDate)) : null,
-        v.id === "ble" ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first")) : null,
-        h("ul", { class: "feature-pills" }, ...v.features.map((f) => h("li", {}, t(`feature.${f}`)))),
-        h("p", { class: "hw-status" }, icon(BadgeCheck), t(`variant.${v.id}.tested`)),
-        v.channel === "experimental" ? h("p", { class: "note warn" }, icon(TriangleExclamationPoint), t("variant.ble_short")) : null,
-      );
-      const btn = h(
-        "button",
-        { class: `btn${selected ? " primary" : ""}`, type: "button", "aria-pressed": String(selected) },
-        t(selected ? "nav.next" : "variant.select"),
-        selected ? icon(ArrowRight) : null,
-      );
-      btn.addEventListener("click", () => {
-        state.variantId = v.id;
-        goTo(3);
-      });
-      card.append(btn);
-      return card;
-    }),
-  );
+  const [left, right] = catalog.variants;
+  const current = selectedVariant() ?? left;
+  const other = current === left ? right : left;
+  const side = (v: Variant) => {
+    const on = v === current;
+    const isNew = pendingUpdate()?.variant.id === v.id;
+    const b = h(
+      "button",
+      { class: `vside${on ? " on" : ""}`, type: "button", role: "radio", "aria-checked": String(on), "data-variant": v.id },
+      h("span", { class: "vname" }, v.id === "ble" ? icon(Bluetooth) : icon(Radio), variantName(v)),
+      h("span", { class: "vbadges" }, h("span", { class: `badge ${v.channel}` }, t(`channel.${v.channel}`)), isNew ? h("span", { class: "badge new" }, t("update.new")) : null),
+    );
+    b.addEventListener("click", () => pickVariant(v.id));
+    return b;
+  };
+  const track = h("button", { class: `vtrack${current === right ? " right" : ""}`, type: "button", tabindex: "-1", "aria-hidden": "true" }, h("span", { class: "knob" }));
+  track.addEventListener("click", () => pickVariant(other.id));
+  $("variant-cards").replaceChildren(side(left), track, side(right));
+
+  const has = (v: Variant, f: string) => v.features.includes(f);
+  const gains = current.features.filter((f) => !has(other, f));
+  const losses = other.features.filter((f) => !has(current, f));
+  const common = current.features.filter((f) => has(other, f)).map((f) => t(`feature.${f}`));
+  const list = new Intl.ListFormat(LOCALES[getLang()].htmlLang, { type: "conjunction" }).format(common);
+  const rel = releaseToOffer(current);
+  const next = h("button", { id: "variant-next", class: "btn primary big", type: "button" }, t("nav.next"), icon(ArrowRight));
+  next.addEventListener("click", () => {
+    state.variantId = current.id;
+    goTo(3);
+  });
+  const details = [
+    h(
+      "ul",
+      { class: "vdiff" },
+      ...gains.map((f) => h("li", { class: "plus" }, icon(Plus), t(`feature.${f}`))),
+      ...losses.map((f) => h("li", { class: "minus" }, icon(Minus), h("span", { class: "sr-only" }, t("variant.without")), t(`feature.${f}`))),
+    ),
+    common.length ? h("p", { class: "vcommon" }, t("variant.common", { list })) : null,
+    current.id === "ble" ? h("a", { class: "read-first", href: docsUrl("ble-setup"), target: "_blank", rel: "noopener" }, icon(BookOpen), t("variant.read_first")) : null,
+    next,
+    h("p", { class: "vmeta" }, rel ? `${rel.label} · ${formatDate(rel.buildDate)} · ` : "", t(`variant.${current.id}.tested`)),
+  ].filter((n) => n !== null);
+  $("variant-details").replaceChildren(...details);
+}
+
+function pickVariant(id: string): void {
+  if (state.variantId === id) return;
+  state.variantId = id;
+  renderAll();
+  $("variant-cards").querySelector<HTMLElement>(`[data-variant="${id}"]`)?.focus();
+}
+
+/* ---------------- strengths ribbon ---------------- */
+const STRENGTHS: [string, IconNode][] = [
+  ["every_radio", Radio],
+  ["clicks", MousePointerClick],
+  ["private", ShieldCheck],
+  ["offline", Plane],
+  ["android", Smartphone],
+  ["verified", Fingerprint],
+  ["backup", History],
+  ["ble_auto", Bluetooth],
+  ["decoders", AudioWaveform],
+  ["i2s", Mic],
+];
+
+/** The strengths scroll slowly in a loop: the list is shown twice so the loop has no seam; the copy is hidden from screen readers. */
+let strengthsLang: string | null = null;
+function renderStrengths(): void {
+  // Built once per language, so the loop is not restarted by every other change on the page.
+  if (strengthsLang === getLang()) return;
+  strengthsLang = getLang();
+  const list = (copy: boolean) =>
+    h(
+      "ul",
+      { class: "ribbon-list", ...(copy ? { "aria-hidden": "true" } : {}) },
+      ...STRENGTHS.map(([k, ic]) => h("li", { class: "rchip" }, h("span", { class: "ri" }, icon(ic)), h("b", {}, t(`strengths.${k}`)), h("span", { class: "rs" }, t(`strengths.${k}_sub`)))),
+    );
+  $("strengths").replaceChildren(h("div", { class: "ribbon-track" }, list(false), list(true)));
 }
 
 /* ---------------- step 3: firmware file ---------------- */
@@ -582,7 +634,6 @@ function renderInstallState(): void {
   $("restore-mode-hint").hidden = !restoreMode || Boolean(session);
   $("s4").textContent = t(restoreMode ? "restore.panel_title" : "step4.title");
   $("restore-entry").hidden = !restoreAllowed(window);
-  $("restore-entry-sep").hidden = !restoreAllowed(window);
   ($("connect-btn") as HTMLButtonElement).disabled = state.busy || !detectSerialSupport().supported;
 }
 
@@ -872,6 +923,7 @@ function renderAll(): void {
   renderUpdatePill();
   renderOffline();
   renderStepper();
+  renderStrengths();
   renderVariants();
   renderDownloadHint();
   renderFileReport();
@@ -883,7 +935,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, HardDriveUpload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark, Plane } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, HardDriveUpload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark, Plane, ArrowUpRight } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
