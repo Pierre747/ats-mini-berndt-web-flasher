@@ -40,7 +40,7 @@ import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
-import { bleFilesAllowed, detectSerialSupport } from "./flasher/support";
+import { detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
 import { radioArt } from "./ui/art";
@@ -408,7 +408,6 @@ async function startOver(): Promise<void> {
   finished = false;
   ($("file-input") as HTMLInputElement).value = "";
   ($("clean-install") as HTMLInputElement).checked = false;
-  ($("ble-files") as HTMLInputElement).checked = false;
   $("file-report").replaceChildren();
   $("result").replaceChildren();
   hideProgress();
@@ -424,21 +423,17 @@ function renderInstallState(): void {
   btn.disabled = blockers.length > 0 || state.busy;
   $("install-hint").hidden = blockers.length === 0 || state.busy;
   ($("connect-btn") as HTMLButtonElement).disabled = state.busy || !detectSerialSupport().supported;
-  $("ble-files-opt").hidden = !bleFilesOffered();
-  ($("ble-files") as HTMLInputElement).disabled = state.busy;
 }
 
-/** Test option (?ble-files): offered only for the Bluetooth build. */
-function bleFilesOffered(): boolean {
-  const variant = state.firmware?.known?.variant.id ?? state.variantId;
-  return bleFilesAllowed() && variant === "ble";
-}
+type BleFilesOutcome = { ok: true } | { ok: false; reason: string };
 
-type BleFilesOutcome = { ok: true } | { ok: false; reason: string } | null;
-
-/** After a verified install: add ble + noserial to the drive if asked. Never fails the install itself. */
-async function maybePrepareBleFiles(s: FlasherSession): Promise<BleFilesOutcome> {
-  if (!bleFilesOffered() || !($("ble-files") as HTMLInputElement).checked) return null;
+/**
+ * After a verified install of the Bluetooth build: add the empty files `ble` and `noserial` the build needs
+ * to the radio's drive (validated on a V4, 2026-12-15). Never fails the install itself: if the drive cannot be
+ * changed safely, nothing is written and the success screen shows the manual procedure.
+ */
+async function prepareBleFiles(s: FlasherSession): Promise<BleFilesOutcome> {
+  setProgress(t("progress.ble_files"), null);
   try {
     const plan = await s.prepareBleFiles();
     log(`USB drive: created [${plan.created.join(", ")}], already present [${plan.present.join(", ")}]`);
@@ -536,6 +531,7 @@ function confirmInstall(clean: boolean): Promise<boolean> {
   });
   $("confirm-target").textContent = t("confirm.target", { chip: session!.device.description, flash: session!.device.flashSize ?? "?" });
   $("confirm-clean").hidden = !clean;
+  $("confirm-ble-files").hidden = variant?.id !== "ble";
   const ackSettings = $("ack-settings") as HTMLInputElement;
   const ackClean = $("ack-clean") as HTMLInputElement;
   const go = $("confirm-go") as HTMLButtonElement;
@@ -574,7 +570,8 @@ async function install(): Promise<void> {
     warmUpCounter();
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
-    const bleFiles = await maybePrepareBleFiles(session);
+    const bleFiles = installedVariant === "ble" ? await prepareBleFiles(session) : null;
+    hideProgress();
     await session.reset();
     const imageSha = state.firmware.report.sha256;
     finished = true;
@@ -630,7 +627,7 @@ async function install(): Promise<void> {
 }
 
 /** Success screen, Bluetooth build: the files the build needs, created for you or to create by hand. */
-function bleFilesCard(outcome: BleFilesOutcome): HTMLElement {
+function bleFilesCard(outcome: BleFilesOutcome | null): HTMLElement {
   if (outcome?.ok) return h("p", { class: "ble-files ok" }, icon(CircleCheck), h("span", {}, t("done.ble_files_done")));
   return h(
     "div",

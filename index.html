@@ -102,7 +102,6 @@
         </div>
         <div id="device-info" class="pre-install" aria-live="polite"></div>
 
-        <label id="ble-files-opt" class="check center pre-install" hidden><input id="ble-files" type="checkbox" /><span data-i18n="step4.ble_files"></span></label>
         <div class="row center pre-install">
           <button id="install-btn" class="btn primary big" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
         </div>
@@ -151,6 +150,7 @@
         <p id="confirm-summary" class="mono"></p>
         <p id="confirm-target" class="small muted"></p>
         <p class="callout warn" data-i18n="confirm.settings"></p>
+        <p id="confirm-ble-files" class="small muted" data-i18n="confirm.ble_files" hidden></p>
         <label class="check"><input id="ack-settings" type="checkbox" /><span data-i18n="confirm.ack_settings"></span></label>
         <div id="confirm-clean" hidden>
           <p class="callout danger" data-i18n="confirm.clean_warning"></p>
