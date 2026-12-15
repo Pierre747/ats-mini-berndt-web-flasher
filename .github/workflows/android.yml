@@ -1,0 +1,49 @@
+name: android app
+
+# Build check of the Android app (android/) on every pull request that touches it or the flasher.
+# No firmware is downloaded here (KIT_WITHOUT_FIRMWARE=ci-check) and nothing is signed or published:
+# the real APK is built, signed and attached to the newest release by firmware-releases.yml on main.
+on:
+  pull_request:
+    paths:
+      - android/**
+      - src/**
+      - index.html
+      - scripts/build-kit.mjs
+      - scripts/build-apk.mjs
+      - scripts/compare-apk.mjs
+      - vite.config.ts
+      - package-lock.json
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the version code is the number of commits
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run kit
+        env:
+          FETCH_FIRMWARE: skip
+          KIT_WITHOUT_FIRMWARE: ci-check
+      - name: Build the APK twice and compare (reproducible build)
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          npm run apk
+          mv dist-apk/ats-mini-berndt-flasher.apk "$RUNNER_TEMP/first.apk"
+          rm -rf android/app/build android/.gradle
+          npm run apk
+          node scripts/compare-apk.mjs "$RUNNER_TEMP/first.apk" dist-apk/ats-mini-berndt-flasher.apk
+          cmp "$RUNNER_TEMP/first.apk" dist-apk/ats-mini-berndt-flasher.apk && echo "Byte for byte identical."

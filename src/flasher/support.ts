@@ -7,8 +7,8 @@ export interface SerialSupport {
   secureContext: boolean;
   family: BrowserFamily;
   reason: "ok" | "ok_usb" | "insecure_context" | "no_web_serial";
-  /** How the flasher talks to the radio: Web Serial, or WebUSB with our own CDC adapter. */
-  link: "serial" | "usb" | null;
+  /** How the flasher talks to the radio: Web Serial, WebUSB with our own CDC adapter, or the Android app's bridge. */
+  link: "serial" | "usb" | "native" | null;
 }
 
 /**
@@ -21,7 +21,7 @@ export function isAndroid(ua: string): boolean {
   return /Android/i.test(ua);
 }
 
-type Win = Pick<Window, "isSecureContext" | "navigator"> & { location?: Pick<Location, "search"> };
+type Win = Pick<Window, "isSecureContext" | "navigator"> & { location?: Pick<Location, "search">; AtsUsb?: unknown };
 
 export function usbLinkAllowed(win: Win): boolean {
   if (USB_LINK_PUBLIC) return true;
@@ -45,6 +45,8 @@ export function detectSerialSupport(win: Win = window): SerialSupport {
   const hasSerial = "serial" in win.navigator && Boolean((win.navigator as Navigator).serial);
   const hasUsb = "usb" in win.navigator && Boolean((win.navigator as Navigator).usb);
   if (!secureContext) return { supported: false, secureContext, family, reason: "insecure_context", link: null };
+  // Inside the Android app (android/): its own USB code, exposed as window.AtsUsb.
+  if (win.AtsUsb) return { supported: true, secureContext, family, reason: "ok_usb", link: "native" };
   // On Android, Web Serial (Chrome 148+) only lists ports on some devices, while WebUSB works on any
   // recent Chrome: prefer WebUSB there.
   if (hasUsb && usbLinkAllowed(win) && (isAndroid(ua) || !hasSerial)) {
