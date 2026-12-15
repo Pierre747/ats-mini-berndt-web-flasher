@@ -189,6 +189,8 @@
   "offline.offer_title": "No network out there?",
   "offline.ready": "Works offline",
   "offline.ready_title": "Everything is stored in this browser: the flasher opens and installs the firmware even without internet.",
+  "offline.update_ready": "Update ready · Reload",
+  "offline.update_ready_title": "A newer version of the flasher (and of the firmware) has just been downloaded. Reload to use it.",
   "progress.ble_files": "Adding ble and noserial to the radio's drive…",
   "progress.connecting": "Connecting to the bootloader (up to 25 s)…",
   "progress.done": "Written and verified · MD5 {md5}",

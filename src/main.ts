@@ -156,6 +156,13 @@ function renderOffline(): void {
   const o = offlineState();
   // A third, secondary option under the firmware cards while the app can be installed; once installed, a quiet badge.
   $("offline-offer").hidden = !o.installable;
+  const reload = $("reload-pill") as HTMLButtonElement;
+  reload.hidden = !o.updateReady;
+  if (o.updateReady) {
+    reload.replaceChildren(icon(RotateCcw), t("offline.update_ready"));
+    reload.title = t("offline.update_ready_title");
+    reload.disabled = state.busy; // never reload in the middle of an install
+  }
   const pill = $("offline-pill") as HTMLAnchorElement;
   pill.hidden = !o.ready || o.installable;
   if (pill.hidden) return;
@@ -745,6 +752,9 @@ function init(): void {
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
   $("app-install").addEventListener("click", () => void promptInstall(renderOffline));
+  $("reload-pill").addEventListener("click", () => {
+    if (!state.busy) location.reload();
+  });
   $("update-pill").addEventListener("click", () => {
     const upd = pendingUpdate();
     if (!upd || state.busy) return;
