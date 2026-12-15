@@ -163,16 +163,17 @@ The success screen replaces the steps: a short confetti burst (skipped if your s
 2. Flash size, mode and frequency in the image header are **kept as they are** (no patching of the author's binary).
 3. Data is sent compressed, then the chip computes the **MD5** of the written range.
 4. The flasher compares that MD5 with the MD5 of the file. If they differ, it reports an error and asks you to install again.
-5. The radio is reset. The flasher disconnects.
+5. **Bluetooth build only:** the flasher adds two empty files, `ble` and `noserial`, to the radio's USB drive (they are needed by this build, see [below](#ble-files)). It reads the drive first, changes only its file list (one 4 KB block), checks it by MD5 and puts the original back if the check fails. Files already on the drive are kept. If the drive cannot be changed safely (for example after a clean install, when it does not exist yet), nothing is written and the success screen tells you to create them by hand.
+6. The radio is reset. The flasher disconnects.
 ::: if hosted
-6. Only now, the page adds one to the anonymous install counter (see [Privacy](#privacy)).
+7. Only now, the page adds one to the anonymous install counter (see [Privacy](#privacy)).
 ::: endif
 
 ### After the install {#after-install}
 
 - Switch the radio off and on. The first start may take a few seconds longer.
 - Your settings are back to defaults: set the volume, bands and options again, or re-import exported memories.
-- Files on the radio's USB drive are normally still there (see below).
+- Files on the radio's USB drive are normally still there (see below). With the Bluetooth build, `ble` and `noserial` have been added.
 - **Charge-only cable for everyday use.** The firmware sends serial data on its own. A USB **data** cable plugged into a power bank can slow the firmware down a lot (decoders give garbage, the interface stutters). For charging, use a simple charge-only cable.
 - **USB and shortwave noise.** While a computer is connected by USB, shortwave reception is often disturbed. A USB isolator (for example an ADUM3160 USB-to-USB isolator) removes most of that noise.
 - **The radio's USB drive** (hold the encoder while switching on) is not a real USB stick: its flash memory has a limited number of write cycles (around 100,000). Always **eject** it on the computer after writing to it.
@@ -189,7 +190,7 @@ The success screen replaces the steps: a short confetti burst (skipped if your s
 | NVS (0x9000) | settings, memories | **reset** | **reset** |
 | otadata (0xE000) | which app slot starts | reset (starts app0) | reset |
 | app1 (0x150000) | unused second slot | left as is | erased |
-| FAT drive (0x290000) | files on the radio's USB drive | **normally kept** | **deleted** |
+| FAT drive (0x290000) | files on the radio's USB drive | **normally kept** (Bluetooth build: `ble` and `noserial` added) | **deleted** |
 
 ### Export your memories and settings first {#export-memories}
 
@@ -224,7 +225,7 @@ Before anything can be written, the flasher checks the file in your browser:
 | Application intact | The application's checksum and SHA-256 digest are valid and it fits in its partition. |
 | Written at 0x0 only | The image must be written at 0x0. Writing it at 0x10000 would leave the radio unbootable. |
 | Matches the catalogue | The SHA-256 of the binary is a known release of the chosen variant. |
-| Files on the USB drive are kept | The image ends before the FAT partition, so a standard install does not touch it. |
+| Files on the USB drive are kept | The image ends before the FAT partition, so a standard install does not touch it. With the Bluetooth build, the flasher only adds two empty files to the drive's file list. |
 
 ### Unknown files {#unknown-file}
 
@@ -305,7 +306,7 @@ Remember what this build cannot do: it has **no I2S**, so **no SSTV, no WeFAX an
 
 It needs a few extra steps, otherwise it will seem not to work:
 
-1. On the radio's USB drive, create two empty files (no extension) named **`noserial`** and **`ble`** ([how](#ble-files)). The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
+1. The radio's USB drive needs two empty files (no extension) named **`noserial`** and **`ble`**. **The flasher creates them for you** right after the install, and the success screen confirms it. If it could not (the screen then says why), create them by hand ([how](#ble-files)). The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
 2. With `ble` present, Bluetooth switches on by itself **30 seconds** after power-on, as long as you do not touch the encoder.
 3. To switch it manually: **Backlight 43**, then a **long press on Freeze**. A grey BLE symbol appears and turns blue when a device is connected.
 4. Connect with a Bluetooth LE serial terminal app (the radio behaves like a Nordic UART device). The usual serial commands work over Bluetooth.
@@ -315,7 +316,7 @@ It needs a few extra steps, otherwise it will seem not to work:
 
 #### Create `ble` and `noserial` {#ble-files}
 
-Switch the radio on and plug it in: its USB drive appears on the computer (about 1.4 MB, often called **NO NAME**). Create the two empty files at the top of the drive, then eject the drive before unplugging. Files already there are not changed.
+Only needed if the flasher could not create them (the success screen says so). Plug the radio in, then **hold the encoder while switching it on**: its USB drive appears on the computer (about 1.4 MB, often called **NO NAME**). Create the two empty files at the top of the drive, then eject the drive before unplugging. Files already there are not changed.
 
 ::: os
 ```powershell windows

@@ -5,7 +5,7 @@ import { makeMergedImage, makeZip } from "../helpers/synth";
 
 // A fake serial session: enough to reach the success screen without hardware.
 const closed = vi.fn();
-const prepared = vi.fn();
+const prepared = vi.fn(async (): Promise<unknown> => ({ created: ["ble", "noserial"], present: [], root: new Uint8Array(), changedSectors: [0] }));
 vi.mock("../../src/flasher/session", async (orig) => {
   const real = await orig<typeof import("../../src/flasher/session")>();
   class FakeSession {
@@ -18,8 +18,7 @@ vi.mock("../../src/flasher/session", async (orig) => {
       return { md5: "0".repeat(32) };
     }
     async prepareBleFiles() {
-      prepared();
-      return { created: ["ble", "noserial"], present: [], root: new Uint8Array(), changedSectors: [0] };
+      return prepared();
     }
     async reset() {}
     async close() {
@@ -70,6 +69,9 @@ async function installBle(beforeInstall: () => void = () => undefined) {
     beforeInstall();
     q<HTMLButtonElement>("#install-btn").click();
     await tick();
+    // the confirmation says that ble and noserial will be added to the drive
+    expect(q("#confirm-ble-files").hidden).toBe(false);
+    expect(q("#confirm-ble-files").textContent).toMatch(/ble and noserial/);
     const ack = q<HTMLInputElement>("#ack-settings");
     ack.checked = true;
     ack.dispatchEvent(new Event("change"));
@@ -87,11 +89,9 @@ describe("Flash another radio", () => {
     const count = q("#result .flash-count");
     expect(count.hidden).toBe(false);
     expect(count.textContent).toMatch(/Install no\. 1 with this flasher/);
-    // Bluetooth build: the last step (ble + noserial on the drive) is explained, with a link to the how-to
-    expect(q("#result .ble-files").textContent).toMatch(/Last step for Bluetooth/);
-    expect(q<HTMLAnchorElement>("#result .ble-files a").getAttribute("href")).toBe("./documentation/#ble-files");
-    // the automatic option is a hidden test feature: not offered, not used
-    expect(prepared).not.toHaveBeenCalled();
+    // Bluetooth build: ble and noserial were added to the drive right after the install, and the screen says so
+    expect(prepared).toHaveBeenCalledTimes(1);
+    expect(q("#result .ble-files.ok").textContent).toMatch(/ble and noserial are on the radio's drive/);
 
     q<HTMLButtonElement>("#result .again").click();
     await tick();
@@ -110,20 +110,18 @@ describe("Flash another radio", () => {
     expect(bleAgain.classList.contains("selected")).toBe(false);
   });
 
-  it("with ?ble-files, can create ble and noserial on the drive right after the install", async () => {
-    history.replaceState(null, "", "/?ble-files");
-    try {
-      await installBle(() => {
-        expect(q("#ble-files-opt").hidden).toBe(false);
-        q<HTMLInputElement>("#ble-files").checked = true;
-      });
-      expect(prepared).toHaveBeenCalledTimes(1);
-      expect(q("#result .ble-files.ok").textContent).toMatch(/ble and noserial are on the radio's drive/);
-      q<HTMLButtonElement>("#result .again").click();
-      await tick();
-      expect(q<HTMLInputElement>("#ble-files").checked).toBe(false);
-    } finally {
-      history.replaceState(null, "", "/");
-    }
+  it("shows the manual procedure when the drive cannot be changed safely", async () => {
+    const { BleFilesError } = await import("../../src/flasher/ble-files");
+    prepared.mockImplementationOnce(async () => {
+      throw new BleFilesError("blank", "never formatted");
+    });
+    await installBle();
+    expect(q("#result .ble-files.ok")).toBeNull();
+    const card = q("#result .ble-files");
+    expect(card.textContent).toMatch(/Last step for Bluetooth/);
+    expect(card.textContent).toMatch(/switch the radio on once/);
+    expect(q<HTMLAnchorElement>("#result .ble-files a").getAttribute("href")).toBe("./documentation/#ble-files");
+    // the install itself still succeeded
+    expect(q("#panel-4").classList.contains("finished")).toBe(true);
   });
 });

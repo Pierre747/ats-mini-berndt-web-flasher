@@ -48,12 +48,6 @@ On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
 - Confirm individually the remaining checks of the validation protocol (settings reset, drive files kept, CW/RTTY, USB serial).
 - Test the Bluetooth build on a V4 (now offered to every radio, on the author's advice; marked "Not tested" until then).
-- Test the "create `ble` and `noserial`" option (`?ble-files`, Bluetooth build only) on a V4, after a full command-line backup:
-  1. Install the Bluetooth build with the option ticked; the success screen must say the files were created.
-  2. Power-cycle; on the computer the radio's drive must list `ble` and `noserial` (0 bytes) next to the files that were there before.
-  3. Bluetooth must switch on by itself 30 s after power-on (grey then blue BLE symbol).
-  4. Reconnect the flasher: check that it still connects with `noserial` present (auto-reset, no BOOT button), and that running the option again changes nothing.
-  5. Only then set `BLE_FILES_PUBLIC = true` in `src/flasher/support.ts`.
 
 ## 2026-12-14/15 — Android phones (WebUSB), test address `?android`
 
@@ -66,3 +60,10 @@ On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth 
 | Result | Reported "works perfectly" | Reported working (install counter showed no. 9) |
 
 Phone model, Android version and timings of the maintainer's test, and the backup duration on a phone, were not recorded. Other Android browsers are not tested. After these two reports, Android was opened to everyone (no `?android` needed).
+
+## 2026-12-15 — `ble` and `noserial` created by the flasher, ATS Mini V4 (maintainer's unit)
+
+- Test address `?ble-files` (deploy of PR #8), Bluetooth build, option ticked.
+- Result reported by the maintainer: Bluetooth works on the V4 afterwards.
+- Not recorded individually: the listing of the drive after the test, whether the flasher reconnected without the BOOT button with `noserial` present, and whether a second run changed nothing (covered by unit tests only).
+- After this report the creation became automatic for every install of the Bluetooth build (no option, mentioned in the confirmation dialog).

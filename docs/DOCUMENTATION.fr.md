@@ -163,16 +163,17 @@ L'écran de réussite remplace les étapes : une courte pluie de confettis (abse
 2. La taille, le mode et la fréquence de flash inscrits dans l'en-tête sont **conservés tels quels** (le binaire de l'auteur n'est jamais modifié).
 3. Les données sont envoyées compressées, puis la puce calcule le **MD5** de la zone écrite.
 4. Le flasheur compare ce MD5 avec celui du fichier. S'ils diffèrent, il signale une erreur et vous demande de recommencer.
-5. La radio est redémarrée et le flasheur se déconnecte.
+5. **Version Bluetooth uniquement :** le flasheur ajoute deux fichiers vides, `ble` et `noserial`, sur le disque USB de la radio (cette version en a besoin, voir [plus bas](#ble-files)). Il lit d'abord le disque, ne modifie que sa liste de fichiers (un bloc de 4 Ko), la vérifie par MD5 et remet l'original si la vérification échoue. Les fichiers déjà présents sont conservés. Si le disque ne peut pas être modifié sans risque (par exemple après une installation propre, quand il n'existe pas encore), rien n'est écrit et l'écran de réussite vous invite à les créer à la main.
+6. La radio est redémarrée et le flasheur se déconnecte.
 ::: if hosted
-6. Seulement à ce moment, la page ajoute un au compteur anonyme d'installations (voir [Confidentialité](#privacy)).
+7. Seulement à ce moment, la page ajoute un au compteur anonyme d'installations (voir [Confidentialité](#privacy)).
 ::: endif
 
 ### Après l'installation {#after-install}
 
 - Éteignez et rallumez la radio. Le premier démarrage peut prendre quelques secondes de plus.
 - Vos réglages sont revenus aux valeurs par défaut : réglez à nouveau le volume, les bandes et les options, ou réimportez vos mémoires exportées.
-- Les fichiers du disque USB de la radio sont normalement toujours là (voir plus bas).
+- Les fichiers du disque USB de la radio sont normalement toujours là (voir plus bas). Avec la version Bluetooth, `ble` et `noserial` y ont été ajoutés.
 - **Câble de charge simple au quotidien.** Le firmware envoie de lui-même des données série. Un câble USB de **données** branché sur une batterie externe peut fortement ralentir le firmware (décodeurs inutilisables, interface qui saccade). Pour recharger, utilisez un simple câble de charge.
 - **USB et parasites en ondes courtes.** Quand un ordinateur est branché en USB, la réception en ondes courtes est souvent perturbée. Un isolateur USB (par exemple un isolateur USB-USB ADUM3160) supprime l'essentiel de ces parasites.
 - **Le disque USB de la radio** (encodeur enfoncé à l'allumage) n'est pas une vraie clé USB : sa mémoire flash supporte un nombre limité d'écritures (environ 100 000). **Éjectez-le** toujours sur l'ordinateur après y avoir écrit.
@@ -189,7 +190,7 @@ L'écran de réussite remplace les étapes : une courte pluie de confettis (abse
 | NVS (0x9000) | réglages, mémoires | **réinitialisé** | **réinitialisé** |
 | otadata (0xE000) | quel emplacement d'application démarre | réinitialisé (démarre app0) | réinitialisé |
 | app1 (0x150000) | second emplacement inutilisé | laissé tel quel | effacé |
-| Disque FAT (0x290000) | fichiers du disque USB de la radio | **normalement conservés** | **supprimés** |
+| Disque FAT (0x290000) | fichiers du disque USB de la radio | **normalement conservés** (version Bluetooth : `ble` et `noserial` ajoutés) | **supprimés** |
 
 ### Exporter mémoires et réglages d'abord {#export-memories}
 
@@ -224,7 +225,7 @@ Avant toute écriture, le flasheur vérifie le fichier dans votre navigateur :
 | Application intacte | La somme de contrôle et l'empreinte SHA-256 de l'application sont valides et elle tient dans sa partition. |
 | Écrit en 0x0 uniquement | L'image doit être écrite en 0x0. L'écrire en 0x10000 rendrait la radio incapable de démarrer. |
 | Correspond au catalogue | Le SHA-256 du binaire est une version connue de la variante choisie. |
-| Fichiers du disque USB conservés | L'image se termine avant la partition FAT : une installation standard n'y touche pas. |
+| Fichiers du disque USB conservés | L'image se termine avant la partition FAT : une installation standard n'y touche pas. Avec la version Bluetooth, le flasheur ajoute seulement deux fichiers vides à la liste des fichiers du disque. |
 
 ### Fichiers inconnus {#unknown-file}
 
@@ -305,7 +306,7 @@ Rappel de ce que cette version ne fait pas : elle n'a **pas d'I2S**, donc **ni S
 
 Elle demande quelques étapes en plus, sinon elle semblera ne pas fonctionner :
 
-1. Sur le disque USB de la radio, créez deux fichiers vides (sans extension) nommés **`noserial`** et **`ble`** ([comment](#ble-files)). L'auteur recommande vivement `noserial`, et a constaté qu'après une installation neuve le Bluetooth ne pouvait être activé qu'une fois **les deux** fichiers présents, faute de mémoire.
+1. Le disque USB de la radio doit contenir deux fichiers vides (sans extension) nommés **`noserial`** et **`ble`**. **Le flasheur les crée pour vous** juste après l'installation, et l'écran de réussite le confirme. S'il n'a pas pu (l'écran dit alors pourquoi), créez-les à la main ([comment](#ble-files)). L'auteur recommande vivement `noserial`, et a constaté qu'après une installation neuve le Bluetooth ne pouvait être activé qu'une fois **les deux** fichiers présents, faute de mémoire.
 2. Avec `ble`, le Bluetooth s'active tout seul **30 secondes** après l'allumage, tant que vous ne touchez pas à l'encodeur.
 3. Pour l'activer à la main : **Backlight 43**, puis un **appui long sur Freeze**. Un symbole BLE gris apparaît et devient bleu quand un appareil est connecté.
 4. Connectez-vous avec une application de terminal série Bluetooth LE (la radio se comporte comme un périphérique UART Nordic). Les commandes série habituelles fonctionnent en Bluetooth.
@@ -315,7 +316,7 @@ Elle demande quelques étapes en plus, sinon elle semblera ne pas fonctionner :
 
 #### Créer `ble` et `noserial` {#ble-files}
 
-Allumez la radio et branchez-la : son disque USB apparaît sur l'ordinateur (environ 1,4 Mo, souvent nommé **NO NAME**). Créez les deux fichiers vides à la racine du disque, puis éjectez-le avant de débrancher. Les fichiers déjà présents ne sont pas modifiés.
+Uniquement si le flasheur n'a pas pu les créer (l'écran de réussite le dit). Branchez la radio, puis **maintenez l'encodeur enfoncé en l'allumant** : son disque USB apparaît sur l'ordinateur (environ 1,4 Mo, souvent nommé **NO NAME**). Créez les deux fichiers vides à la racine du disque, puis éjectez-le avant de débrancher. Les fichiers déjà présents ne sont pas modifiés.
 
 ::: os
 ```powershell windows
