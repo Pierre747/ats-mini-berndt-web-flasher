@@ -774,7 +774,9 @@ Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau
 > L'appli ne se met pas à jour toute seule (elle n'a pas internet). Une nouvelle version est publiée à chaque nouveau firmware et à chaque évolution du flasheur : retéléchargez-la et installez-la par-dessus l'ancienne. Android refuse une mise à jour signée par quelqu'un d'autre, ce qui vous protège d'une contrefaçon.
 
 > [!TIP]
-> Pour vérifier le téléchargement sur un ordinateur, comparez son SHA-256 avec le fichier `.sha256` de la version, comme pour le [kit hors ligne](#offline-kit) (`Get-FileHash`, `shasum -a 256` ou `sha256sum` sur `ats-mini-berndt-flasher.apk`). Sur le téléphone, l'appli gratuite **AppVerifier** (F-Droid) affiche le SHA-256 du certificat de signature : il doit être identique à celui de `ats-mini-berndt-flasher.apk.txt` sur la page des versions.
+> Pour vérifier le téléchargement sur un ordinateur, comparez son SHA-256 avec le fichier `.sha256` de la version, comme pour le [kit hors ligne](#offline-kit) (`Get-FileHash`, `shasum -a 256` ou `sha256sum` sur `ats-mini-berndt-flasher.apk`). Sur le téléphone, l'appli gratuite **AppVerifier** (F-Droid) affiche le SHA-256 du certificat de signature. Pour toutes les versions, il doit être :
+>
+> `8632500972f84f8161488148bb7d01601c0ad9a35536219bccbe904472e449f7`
 
 > [!IMPORTANT]
 > Google a annoncé que les téléphones Android certifiés refuseront peu à peu les applis de développeurs non enregistrés chez Google (dès septembre 2026 au Brésil, en Indonésie, à Singapour et en Thaïlande, partout à partir de 2027). Là où cela s'applique, Android propose une **procédure avancée** pour les utilisateurs expérimentés (un réglage à faire une fois, avec un temps d'attente), et l'installation depuis un ordinateur avec **ADB** continue de fonctionner. Le flasheur web dans Chrome n'est pas concerné.
