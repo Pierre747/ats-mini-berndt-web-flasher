@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by watch-upstream.yml on its proposal branch: pull requests opened with a workflow's token do not
+  # trigger "pull_request", and main's ruleset requires this "test" check before merging.
+  workflow_dispatch:
 
 permissions:
   contents: read
