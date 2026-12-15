@@ -18,6 +18,8 @@ export interface OfflineState {
   installable: boolean;
   /** The page runs as an installed app (own window). */
   standalone: boolean;
+  /** A newer flasher was downloaded while this (older) page was open: reloading shows it. */
+  updateReady: boolean;
 }
 
 /** The event Chrome fires when the site can be installed (not in the DOM typings). */
@@ -38,7 +40,7 @@ export function offlineAvailable(env: OfflineEnv): boolean {
   return env.production && env.secure && env.hasServiceWorker && (env.protocol === "https:" || env.protocol === "http:");
 }
 
-const state: OfflineState = { ready: false, installable: false, standalone: false };
+const state: OfflineState = { ready: false, installable: false, standalone: false, updateReady: false };
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
 
 export function offlineState(): Readonly<OfflineState> {
@@ -69,6 +71,19 @@ export async function promptInstall(onChange: () => void): Promise<void> {
   }
 }
 
+/** Asks a service worker whether it stores this page's own script; null when it does not answer. */
+export function askIsCurrent(worker: Pick<ServiceWorker, "postMessage">, scriptUrl: string, timeoutMs = 3000): Promise<boolean | null> {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(null), timeoutMs);
+    channel.port1.onmessage = (e: MessageEvent<{ current?: unknown }>) => {
+      clearTimeout(timer);
+      resolve(typeof e.data?.current === "boolean" ? e.data.current : null);
+    };
+    worker.postMessage({ type: "is-current", url: scriptUrl }, [channel.port2]);
+  });
+}
+
 /** Registers the service worker and listens for installability. `onChange` re-renders the page. */
 export function initOffline(onChange: () => void): void {
   const env: OfflineEnv = {
@@ -93,6 +108,19 @@ export function initOffline(onChange: () => void): void {
     state.installable = false;
     persistStorage();
     onChange();
+  });
+
+  // A new deploy took over while this page was open. If the page came from the network it is already
+  // that version; if it came from the offline copy (no or slow network), offer a reload.
+  const scriptUrl = new URL(import.meta.url, location.href).href;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    const worker = navigator.serviceWorker.controller;
+    if (!worker) return;
+    void askIsCurrent(worker, scriptUrl).then((current) => {
+      if (current !== false) return;
+      state.updateReady = true;
+      onChange();
+    });
   });
 
   navigator.serviceWorker

@@ -60,7 +60,7 @@ describe("generated service worker", () => {
     const handlers: Record<string, (e: unknown) => void> = {};
     const self = { addEventListener: (type: string, fn: (e: unknown) => void) => (handlers[type] = fn), registration: { scope: "https://x.test/" }, location: { origin: "https://x.test" } };
     new Function("self", renderServiceWorker(template, "abc", ["./"]))(self);
-    expect(Object.keys(handlers).sort()).toEqual(["activate", "fetch", "install"]);
+    expect(Object.keys(handlers).sort()).toEqual(["activate", "fetch", "install", "message"]);
     let answered = 0;
     const respondWith = () => answered++;
     handlers.fetch({ request: { method: "POST", url: "https://x.test/api/flash-count", mode: "cors" }, respondWith });
@@ -77,5 +77,41 @@ describe("offline mode availability", () => {
     expect(offlineAvailable({ ...env, protocol: "file:" })).toBe(false);
     expect(offlineAvailable({ ...env, secure: false })).toBe(false);
     expect(offlineAvailable({ ...env, hasServiceWorker: false })).toBe(false);
+  });
+});
+
+describe("update ready check", () => {
+  const run = (urls: string[]) => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = { addEventListener: (type: string, fn: (e: unknown) => void) => (handlers[type] = fn), registration: { scope: "https://x.test/" }, location: { origin: "https://x.test" } };
+    new Function("self", renderServiceWorker(template, "abc", urls))(self);
+    return (url: string) => {
+      const replies: unknown[] = [];
+      handlers.message({ data: { type: "is-current", url }, ports: [{ postMessage: (m: unknown) => replies.push(m) }] });
+      return replies;
+    };
+  };
+
+  it("tells the page whether its script belongs to the stored build", () => {
+    const ask = run(["./", "assets/main-NEW.js"]);
+    expect(ask("https://x.test/assets/main-NEW.js")).toEqual([{ current: true }]);
+    expect(ask("https://x.test/assets/main-OLD.js")).toEqual([{ current: false }]);
+  });
+
+  it("ignores other messages", () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = { addEventListener: (type: string, fn: (e: unknown) => void) => (handlers[type] = fn), registration: { scope: "https://x.test/" }, location: { origin: "https://x.test" } };
+    new Function("self", renderServiceWorker(template, "abc", []))(self);
+    const replies: unknown[] = [];
+    handlers.message({ data: { type: "other" }, ports: [{ postMessage: (m: unknown) => replies.push(m) }] });
+    handlers.message({ data: null, ports: [] });
+    expect(replies).toEqual([]);
+  });
+
+  it("the page reads the worker's answer, and gives up on silence", async () => {
+    const { askIsCurrent } = await import("../../src/ui/offline");
+    const answering = { postMessage: (_m: unknown, ports: MessagePort[]) => ports[0].postMessage({ current: false }) };
+    expect(await askIsCurrent(answering as never, "https://x.test/a.js")).toBe(false);
+    expect(await askIsCurrent({ postMessage: () => undefined } as never, "https://x.test/a.js", 20)).toBe(null);
   });
 });

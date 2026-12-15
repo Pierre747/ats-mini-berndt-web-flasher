@@ -802,6 +802,8 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 
 Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrètement la dernière version et le dernier firmware, tout ensemble, puis les utilise dès l'ouverture suivante. L'ancienne version est gardée jusque-là : une mise à jour ne vous laisse jamais sans flasheur qui marche.
 
+Si le réseau est lent à l'ouverture, le flasheur démarre tout de suite sur la copie enregistrée et télécharge la nouvelle version pendant ce temps. Une petite pastille **Mise à jour prête · Recharger** apparaît alors en haut : cliquez dessus pour utiliser la nouvelle version (elle n'est jamais proposée pendant une installation). Sinon, la nouvelle version sera utilisée à l'ouverture suivante.
+
 ### Bon à savoir {#offline-limits}
 
 - Le **livre d'or** et le **compteur d'installations** ont besoin d'internet. Hors ligne, le lien du livre d'or vous ramène au flasheur, et l'installation n'est simplement pas comptée.

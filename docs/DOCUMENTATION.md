@@ -802,6 +802,8 @@ The author's two firmware files, already checked by SHA-256, are kept too: about
 
 Each time you open the flasher with internet, it quietly gets the newest version and the newest firmware in the background, all at once, then uses them from the next opening. The previous version is kept until then, so an update never leaves you without a working flasher.
 
+If the network is slow when you open it, the flasher starts from the stored copy straight away and downloads the new version meanwhile. A small **Update ready · Reload** badge then appears at the top: click it to use the new version (it is never offered during an install). If you ignore it, the new version is used at the next opening anyway.
+
 ### Good to know {#offline-limits}
 
 - The **guestbook** and the **install counter** need internet. Offline, the guestbook link brings you back to the flasher, and the install is simply not counted.
