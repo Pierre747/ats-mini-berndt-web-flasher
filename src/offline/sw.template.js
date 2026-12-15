@@ -96,6 +96,14 @@ async function file(request) {
   return hit ?? fetch(request);
 }
 
+// The page asks whether the build it runs is the one this worker stores (see src/ui/offline.ts):
+// if not, a newer flasher has just been downloaded and the page offers to reload.
+self.addEventListener("message", (event) => {
+  const data = event.data;
+  if (!data || data.type !== "is-current" || typeof data.url !== "string" || !event.ports[0]) return;
+  event.ports[0].postMessage({ current: PRECACHE.some((path) => scopeUrl(path) === data.url) });
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;

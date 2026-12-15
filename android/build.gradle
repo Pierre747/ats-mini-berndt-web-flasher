@@ -1,0 +1,6 @@
+// Android app of the ATS Mini Berndt Web Flasher: the offline kit (one HTML file) in a WebView,
+// plus a small USB bridge because Android's WebView has neither Web Serial nor WebUSB.
+// No dependency besides the Android framework: no Google Play services, no AndroidX, no analytics.
+plugins {
+    id "com.android.application" version "8.7.3" apply false
+}

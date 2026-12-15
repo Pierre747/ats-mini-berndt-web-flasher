@@ -21,6 +21,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - terminal | [Faire fonctionner le port de la radio](#serial-port) | Windows, macOS ou Linux : trouver le port, l'ouvrir, régler l'accès.
 - usb | [Flasher depuis un téléphone Android](#android) | Dans Chrome, avec un adaptateur USB-C OTG. Sans application ni ordinateur.
 - plane | [Flasher sans internet](#offline) | Le préparer une fois, puis flasher partout, même en mode avion.
+- smartphone | [Installer l'appli Android](#android-app) | Marche sans aucun réseau. Sans Google, sans Play Store, firmware inclus.
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
@@ -756,9 +757,31 @@ Le flasheur fonctionne aussi sur un téléphone ou une tablette **Android**, dan
 > [!NOTE]
 > Testé avec un ATS Mini V4 (version sans Bluetooth) et, par l'auteur, avec un V3S (version Bluetooth) sur un Redmi Note 13 sous Android 14. Les autres navigateurs Android n'ont pas été testés. Sur iPhone ou iPad, il n'y a aucun moyen de flasher la radio.
 
+### L'appli Android : sans internet, sans Google {#android-app}
+
+Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau**, il existe aussi une **appli Android** : le même flasheur, avec à l'intérieur les deux fichiers de firmware actuels de l'auteur (non modifiés, avec son accord, revérifiés par SHA-256 avant chaque installation).
+
+- **Aucune permission internet.** C'est Android lui-même qui empêche l'appli d'aller en ligne : elle ne peut rien envoyer ni rien recevoir. Les liens vers la documentation et le livre d'or ouvrent votre navigateur.
+- **Sans Google.** Pas de Play Store, pas de services Google, aucun pistage, aucune publicité. Elle est publiée uniquement ici, sur GitHub, avec son code source.
+- **Signée et vérifiable.** Chaque version est accompagnée de son SHA-256 et signée avec la clé du projet. N'importe qui peut [la reconstruire depuis le code source](#apk-build) et vérifier que c'est bien la même appli.
+
+1. Sur le téléphone, téléchargez [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (aussi listé avec son SHA-256 sur la [page des versions](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
+2. Ouvrez-le depuis la notification de téléchargement ou l'appli **Fichiers**. Android demande d'autoriser l'installation d'applis depuis cette source (Chrome ou Fichiers) : autorisez, revenez en arrière, puis touchez **Installer**.
+3. Si **Play Protect** prévient qu'il s'agit d'une appli inconnue, touchez **Plus de détails**, puis **Installer quand même**. L'appli ne collecte rien, il n'y a donc rien à analyser.
+4. Branchez la radio avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C **de données**, ouvrez **ATS Flasher** et flashez comme d'habitude. Quand vous touchez **Connecter**, Android demande d'autoriser l'accès à la radio : cochez **Toujours ouvrir** si vous voulez, puis **OK**. Les sauvegardes sont enregistrées dans **Téléchargements**.
+
+> [!NOTE]
+> L'appli ne se met pas à jour toute seule (elle n'a pas internet). Une nouvelle version est publiée à chaque nouveau firmware et à chaque évolution du flasheur : retéléchargez-la et installez-la par-dessus l'ancienne. Android refuse une mise à jour signée par quelqu'un d'autre, ce qui vous protège d'une contrefaçon.
+
+> [!TIP]
+> Pour vérifier le téléchargement sur un ordinateur, comparez son SHA-256 avec le fichier `.sha256` de la version, comme pour le [kit hors ligne](#offline-kit) (`Get-FileHash`, `shasum -a 256` ou `sha256sum` sur `ats-mini-berndt-flasher.apk`). Sur le téléphone, l'appli gratuite **AppVerifier** (F-Droid) affiche le SHA-256 du certificat de signature : il doit être identique à celui de `ats-mini-berndt-flasher.apk.txt` sur la page des versions.
+
+> [!IMPORTANT]
+> Google a annoncé que les téléphones Android certifiés refuseront peu à peu les applis de développeurs non enregistrés chez Google (dès septembre 2026 au Brésil, en Indonésie, à Singapour et en Thaïlande, partout à partir de 2027). Là où cela s'applique, Android propose une **procédure avancée** pour les utilisateurs expérimentés (un réglage à faire une fois, avec un temps d'attente), et l'installation depuis un ordinateur avec **ADB** continue de fonctionner. Le flasheur web dans Chrome n'est pas concerné.
+
 ### Autre possibilité : la méthode de l'auteur avec deux applications {#android-apps}
 
-Une fois [préparé pour une utilisation hors ligne](#offline), le flasheur marche aussi sans internet sur un téléphone. L'auteur décrit une autre méthode, qui marche aussi partout une fois les applications et le fichier sur le téléphone, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
+Une fois [préparé pour une utilisation hors ligne](#offline), ou avec l'[appli Android](#android-app), le flasheur marche aussi sans internet sur un téléphone. L'auteur décrit une autre méthode, qui marche aussi partout une fois les applications et le fichier sur le téléphone, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
 
 1. Installez **Serial USB Terminal** (Kai Morich) et **ESP32_Flash** depuis le Play Store.
 2. Récupérez le ZIP dans la section de téléchargement de l'auteur et décompressez le `.bin` dans le dossier que Serial USB Terminal a créé dans Téléchargements (un gestionnaire de fichiers comme Total Commander le fait).
@@ -777,6 +800,9 @@ Une fois préparé, le flasheur marche **sans aucun réseau** : sur le terrain, 
 ::: if hosted
 Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont gardés aussi : environ 3 Mo en tout.
 ::: endif
+
+> [!TIP]
+> Trois façons, au choix : le flasheur installé (ci-dessous, ordinateur ou Android), le [kit hors ligne](#offline-kit) (un fichier sur une clé USB, ordinateur) ou l'[appli Android](#android-app) (téléphone, sans aucune permission internet).
 ::: if user-supplied
 > [!NOTE]
 > Le firmware n'est pas gardé par le flasheur : conservez le ZIP de l'auteur sur votre ordinateur ou votre téléphone, puis déposez-le à l'étape 2 comme d'habitude.
@@ -792,9 +818,48 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 > [!TIP]
 > Faites-le **avant** de partir, tant que vous avez internet.
 
+### Une fois l'appli installée {#offline-installed}
+
+> [!NOTE]
+> **C'est voulu, ce n'est pas un bug.** Une fois l'appli installée, l'encadré **Installer** sous les cartes de firmware n'apparaît plus : le navigateur ne propose d'installer qu'une appli qui ne l'est pas encore. La pastille **Marche hors ligne** en haut de la page montre que tout est en place.
+
+- L'appli et l'adresse habituelle du site **partagent les mêmes fichiers enregistrés**. Ouvert depuis son icône ou dans un onglet normal, le flasheur marche sans réseau dans les deux cas, et les deux se mettent à jour en même temps.
+- Avec internet, un onglet du navigateur affiche tout de suite la dernière version du site ; l'appli aussi.
+- Chrome peut proposer **Ouvrir dans l'application** (une icône dans la barre d'adresse sur ordinateur, ou une entrée du menu **⋮** sous Android). Les deux choix conviennent.
+- Pour retrouver l'encadré **Installer**, désinstallez l'appli (sous Android : appui long sur son icône, puis **Désinstaller** ; sur ordinateur : ouvrez l'appli, menu **⋮**, **Désinstaller**).
+
 ### Mises à jour {#offline-updates}
 
 Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrètement la dernière version et le dernier firmware, tout ensemble, puis les utilise dès l'ouverture suivante. L'ancienne version est gardée jusque-là : une mise à jour ne vous laisse jamais sans flasheur qui marche.
+
+Si le réseau est lent à l'ouverture, le flasheur démarre tout de suite sur la copie enregistrée et télécharge la nouvelle version pendant ce temps. Une petite pastille **Mise à jour prête · Recharger** apparaît alors en haut : cliquez dessus pour utiliser la nouvelle version (elle n'est jamais proposée pendant une installation). Sinon, la nouvelle version sera utilisée à l'ouverture suivante.
+
+### Kit hors ligne : un fichier sur une clé USB {#offline-kit}
+
+Pour un ordinateur qui n'a jamais vu le flasheur, ou qui ne va jamais sur internet : le **kit hors ligne** est le flasheur complet dans **un seul fichier HTML** (environ 2 Mo), avec les deux firmwares actuels de l'auteur dedans (sans modification, avec son accord). Copiez-le sur une clé USB, puis **double-cliquez** dessus sur n'importe quel ordinateur équipé de **Chrome, Edge, Chromium ou Opera**. Pas d'installation, pas de réseau, rien n'est envoyé nulle part.
+
+1. Téléchargez [ats-mini-berndt-flasher-offline.html](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher-offline.html) (aussi listé avec son SHA-256 sur la [page des versions](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
+2. Facultatif mais prudent : vérifiez que le fichier est intact. La commande affiche un SHA-256 qui doit être identique à celui du fichier `.sha256` de la version.
+
+::: os
+```powershell windows
+Get-FileHash .\ats-mini-berndt-flasher-offline.html -Algorithm SHA256
+```
+```zsh macos
+shasum -a 256 ats-mini-berndt-flasher-offline.html
+```
+```fish linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+```bash linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+:::
+
+3. Ouvrez-le dans Chrome ou Edge (clic droit, **Ouvrir avec**, si un autre navigateur s'ouvre par défaut), puis flashez comme d'habitude.
+
+> [!NOTE]
+> Le kit est reconstruit automatiquement à chaque nouveau firmware et à chaque évolution du flasheur. Il ne se met pas à jour tout seul : retéléchargez-le de temps en temps. Les liens vers la documentation et le livre d'or ouvrent le site, ils ont donc besoin d'internet.
 
 ### Bon à savoir {#offline-limits}
 
@@ -802,6 +867,7 @@ Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrèteme
 - Effacer les données du navigateur pour ce site supprime les fichiers enregistrés. Un flasheur installé est protégé du nettoyage automatique.
 - Un fichier que vous choisissez vous-même (**Utiliser mon propre fichier**) marche aussi hors ligne : de toute façon, il ne quitte jamais votre appareil.
 - Firefox, Safari et l'iPhone ne peuvent pas flasher la radio, avec ou sans internet (voir [Navigateurs et ordinateurs](#browsers)).
+- Le kit et l'appli Android contiennent le firmware du jour où ils ont été construits : prenez la dernière version avant de partir.
 
 ## Livre d'or {#guestbook}
 
@@ -920,6 +986,7 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 ## Confidentialité et sécurité {#privacy}
 
 - **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur ou téléphone.
+- L'[appli Android](#android-app) n'a **aucune permission internet** : c'est Android lui-même qui la garde hors ligne. Elle n'a ni compteur ni pistage.
 - La page n'a **ni statistiques, ni cookies, ni scripts tiers, ni polices externes**. Votre langue, votre thème et, après une installation vérifiée, la version installée (pour la [pastille de nouvelle version](#notifications)) sont stockés uniquement dans votre navigateur (localStorage, jamais envoyés).
 - Une **Content Security Policy** stricte n'autorise que le code de la page elle-même et interdit son intégration dans un cadre.
 ::: if hosted
@@ -934,7 +1001,7 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 
 ## Fonctionnement {#how-it-works}
 
-Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial (sous Android : via WebUSB, grâce à un petit adaptateur maison pour le port série USB de la puce), et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
+Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial (sous Android : via WebUSB, grâce à un petit adaptateur maison pour le port série USB de la puce ; dans l'[appli Android](#android-app) : via un petit pont Java vers l'API USB hôte d'Android), et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
 ::: if hosted
 
 Les archives de l'auteur ne sont pas stockées dans le dépôt Git du projet : la construction du site les télécharge depuis ses liens et ne les déploie que si leur taille et leur SHA-256 correspondent au catalogue. Une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations, et quatre autres font tourner le [livre d'or](#guestbook) (messages, modération, alertes du modérateur, e-mail hebdomadaire facultatif). Ce sont les seules parties qui ne sont pas statiques.
@@ -962,6 +1029,8 @@ L'en-tête de l'image indique 4 Mo. Sur les radios avec 8 ou 16 Mo de flash c'es
 Chaque jour, un workflow GitHub (`.github/workflows/watch-upstream.yml`) lit la page de l'auteur, suit le lien de téléchargement après chaque ancre (`#download`, `#downloadble`) et télécharge les archives **en mémoire** pour comparer leur SHA-256 au catalogue. Une nouvelle archive passe les mêmes vérifications que dans votre navigateur (limites du ZIP, image fusionnée ESP32-S3, bootloader, table des partitions, application). Si elle les réussit, le workflow l'ajoute au catalogue comme **en attente de validation** et ouvre une **pull request** : rien ne change sur le site tant qu'un mainteneur ne l'a pas relue et fusionnée, idéalement après un test depuis l'aperçu de la pull request. Quand l'auteur a remplacé un fichier sur place, l'ancienne entrée est marquée comme plus diffusée. Tout imprévu (page modifiée, fichier absent, vérifications échouées) ouvre plutôt une issue. Les fichiers de l'auteur ne sont jamais stockés dans le dépôt, mis en cache ni joints nulle part.
 
 Une fois fusionnée, un second workflow (`.github/workflows/firmware-releases.yml`) publie une Release GitHub avec les notes, le flux Atom est reconstruit avec le site, et les visiteurs habituels voient la pastille : voir [Être prévenu des nouvelles versions](#notifications).
+
+La branche `main` est protégée : tout changement passe par une pull request et exige que la vérification `test` (de `.github/workflows/tests.yml`) réussisse. Une pull request ouverte par un workflow ne lance pas les autres workflows, donc le veilleur lance lui-même les tests sur sa branche juste après avoir ouvert la pull request. Si une ancienne proposition affiche encore « Expected — Waiting for status to be reported », ouvrez **Actions > tests > Run workflow** et choisissez sa branche `upstream/firmware-…`.
 
 ## Pour les développeurs {#developers}
 
@@ -1006,7 +1075,93 @@ npm run build        # site statique dans dist/
 - `npm run build` lance aussi `npm run firmware`, qui télécharge les archives de l'auteur dans `public/firmware/` (ignoré par Git) et ne les garde que si leur taille et leur SHA-256 correspondent au catalogue. Pour ne pas les télécharger (comme en CI), définissez `FETCH_FIRMWARE=skip`.
 - Sources de cette documentation : `docs/DOCUMENTATION.md` et `docs/DOCUMENTATION.fr.md`, rendues par `scripts/build-docs.mjs`.
 - Les animations du README sont des SVG générés par `scripts/readme-art/gen.py` (voir le fichier pour l'utilisation).
+- `main` est protégée par un ruleset : pas de push direct, pas de force push, pas de suppression ; les changements arrivent par pull request une fois la vérification `test` au vert. Le workflow de release (releases, kit hors ligne, appli Android signée) tourne sur main après une fusion et ne crée que des tags et des releases, que cette règle ne couvre pas ; la compilation de l'appli Android sur les pull requests (`android.yml`, job `build`) n'est pas une vérification obligatoire car elle ne tourne que si l'appli ou le flasheur change.
+- `npm run kit` construit le [kit hors ligne](#offline-kit) dans `dist-kit/` et `npm run apk` l'[appli Android](#android-app) dans `dist-apk/` (`android/` : une WebView plus un petit pont USB en Java, sans aucune dépendance en dehors d'Android).
 - Voir [CONTRIBUTING.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/CONTRIBUTING.md) et [SECURITY.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/SECURITY.md).
+
+### Appli Android : la reconstruire soi-même et la vérifier {#apk-build}
+
+L'appli Android est construite de façon **reproductible** : le même code source donne la même appli, octet pour octet. Vous n'avez donc pas à faire confiance au fichier publié : reconstruisez-le et comparez. Il vous faut [Node.js](https://nodejs.org) 22.12 ou plus récent, Git, le **JDK 17** et le **SDK Android** (`ANDROID_HOME` défini, par exemple par Android Studio). La construction télécharge une version fixe de Gradle et vérifie son SHA-256. Elle télécharge aussi les deux fichiers de firmware de l'auteur et les vérifie avec le catalogue, exactement comme la construction officielle.
+
+::: os
+```powershell windows
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+git checkout <commit>     # « Built from commit » dans ats-mini-berndt-flasher.apk.txt
+npm ci
+npm run kit
+npm run apk                              # dist-apk\ats-mini-berndt-flasher.apk (non signé)
+npm run apk:compare -- $HOME\Downloads\ats-mini-berndt-flasher.apk dist-apk\ats-mini-berndt-flasher.apk
+```
+```zsh macos
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+git checkout <commit>     # « Built from commit » dans ats-mini-berndt-flasher.apk.txt
+npm ci
+npm run kit
+npm run apk                              # dist-apk/ats-mini-berndt-flasher.apk (non signé)
+npm run apk:compare -- ~/Downloads/ats-mini-berndt-flasher.apk dist-apk/ats-mini-berndt-flasher.apk
+```
+```fish linux
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+git checkout <commit>     # « Built from commit » dans ats-mini-berndt-flasher.apk.txt
+npm ci
+npm run kit
+npm run apk                              # dist-apk/ats-mini-berndt-flasher.apk (non signé)
+npm run apk:compare -- ~/Downloads/ats-mini-berndt-flasher.apk dist-apk/ats-mini-berndt-flasher.apk
+```
+```bash linux
+git clone https://github.com/Pierre747/ats-mini-berndt-web-flasher.git
+cd ats-mini-berndt-web-flasher
+git checkout <commit>     # « Built from commit » dans ats-mini-berndt-flasher.apk.txt
+npm ci
+npm run kit
+npm run apk                              # dist-apk/ats-mini-berndt-flasher.apk (non signé)
+npm run apk:compare -- ~/Downloads/ats-mini-berndt-flasher.apk dist-apk/ats-mini-berndt-flasher.apk
+```
+:::
+
+La comparaison ouvre les deux applis et compare chaque fichier qu'elles contiennent. Elle ignore seulement la signature, impossible à reproduire sans la clé privée du projet. **Contenu identique** veut dire que l'appli publiée a été construite à partir de ce code source et de rien d'autre. Chaque pull request construit aussi l'appli deux fois en CI et vérifie que les deux constructions sont identiques.
+
+### Clé de signature de l'appli Android (mainteneur) {#apk-signing}
+
+L'appli est signée avec une clé que seul le mainteneur possède. Elle n'apparaît jamais dans le dépôt ni dans aucun journal : GitHub la garde sous forme de secrets chiffrés et ne la donne qu'au workflow de publication sur `main`. Tant que les secrets manquent, aucune appli n'est publiée. Pour la créer, une seule fois, avec **keytool** (fourni avec le JDK) :
+
+::: os
+```powershell windows
+keytool -genkeypair -v -keystore ats-flasher-release.jks -storetype PKCS12 -alias ats-flasher -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=ATS Mini Berndt Web Flasher"
+keytool -list -v -keystore ats-flasher-release.jks -alias ats-flasher    # notez la ligne SHA256
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("ats-flasher-release.jks")) | Set-Clipboard
+```
+```zsh macos
+keytool -genkeypair -v -keystore ats-flasher-release.jks -storetype PKCS12 -alias ats-flasher -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=ATS Mini Berndt Web Flasher"
+keytool -list -v -keystore ats-flasher-release.jks -alias ats-flasher    # notez la ligne SHA256
+base64 -i ats-flasher-release.jks | pbcopy
+```
+```fish linux
+keytool -genkeypair -v -keystore ats-flasher-release.jks -storetype PKCS12 -alias ats-flasher -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=ATS Mini Berndt Web Flasher"
+keytool -list -v -keystore ats-flasher-release.jks -alias ats-flasher    # notez la ligne SHA256
+base64 -w0 ats-flasher-release.jks | wl-copy     # ou : | xclip -selection clipboard
+```
+```bash linux
+keytool -genkeypair -v -keystore ats-flasher-release.jks -storetype PKCS12 -alias ats-flasher -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=ATS Mini Berndt Web Flasher"
+keytool -list -v -keystore ats-flasher-release.jks -alias ats-flasher    # notez la ligne SHA256
+base64 -w0 ats-flasher-release.jks | wl-copy     # ou : | xclip -selection clipboard
+```
+:::
+
+Ensuite, sur GitHub : **Settings**, **Secrets and variables**, **Actions**, **New repository secret**, quatre fois :
+
+| Nom | Valeur |
+| --- | --- |
+| `ATS_KEYSTORE_BASE64` | le texte copié par la dernière commande |
+| `ATS_KEYSTORE_PASSWORD` | le mot de passe choisi dans `keytool` |
+| `ATS_KEY_ALIAS` | `ats-flasher` |
+| `ATS_KEY_PASSWORD` | le même mot de passe (une clé PKCS12 n'en a qu'un) |
+
+> [!WARNING]
+> Gardez `ats-flasher-release.jks` et son mot de passe à deux endroits sûrs (un gestionnaire de mots de passe et une copie hors ligne). Si la clé est perdue, les applis installées ne peuvent plus être mises à jour : tout le monde devrait désinstaller puis réinstaller. Ne la commitez jamais, ne l'envoyez à personne. Le SHA-256 du certificat est public : il est écrit dans `ats-mini-berndt-flasher.apk.txt` à chaque version pour que chacun puisse le vérifier.
 
 ## FAQ {#faq}
 
@@ -1044,7 +1199,7 @@ Non : le flasheur les ajoute sur le disque USB de la radio juste après l'instal
 Sur le conseil de l'auteur : son firmware fonctionne sur tous ces appareils et ne demande aucune distinction de taille de flash, alors que beaucoup de gens ne savent pas quelle version ils ont achetée. Le flasheur vérifie lui-même la puce et la flash à la connexion. Voir [Faut-il connaître le modèle de sa radio ?](#identify-your-radio).
 
 **Est-ce que ça marche sur téléphone ?**
-Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Il marche aussi [sans internet](#offline), et la [méthode de l'auteur avec deux applications](#android-apps) est une autre possibilité. Un iPhone ne peut pas flasher la radio.
+Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Il marche aussi [sans internet](#offline), il existe une [appli Android](#android-app) avec le firmware à l'intérieur et sans permission internet, et la [méthode de l'auteur avec deux applications](#android-apps) est une autre possibilité. Un iPhone ne peut pas flasher la radio.
 
 ## Crédits et licences {#credits}
 

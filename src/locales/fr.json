@@ -191,6 +191,8 @@
   "offline.offer_title": "Pas de réseau sur le terrain ?",
   "offline.ready": "Marche hors ligne",
   "offline.ready_title": "Tout est enregistré dans ce navigateur : le flasheur s'ouvre et installe le firmware même sans internet.",
+  "offline.update_ready": "Mise à jour prête · Recharger",
+  "offline.update_ready_title": "Une nouvelle version du flasheur (et du firmware) vient d'être téléchargée. Rechargez pour l'utiliser.",
   "progress.ble_files": "Ajout de ble et noserial sur le disque de la radio…",
   "progress.connecting": "Connexion au bootloader (25 s maximum)…",
   "progress.done": "Écrit et vérifié · MD5 {md5}",

@@ -9,6 +9,8 @@ Thank you for helping! A few rules keep users' radios safe and respect the firmw
 5. Keep the single source of truth: firmware facts live in `firmware/catalog.json` only.
 6. Add a translation by copying `src/locales/en.json`; the test suite checks that every language has the same keys and placeholders.
 
+`main` is protected: open a pull request; it can be merged once the `test` check passes.
+
 Before opening a pull request:
 
 ```fish

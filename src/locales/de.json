@@ -191,6 +191,8 @@
   "offline.offer_title": "Kein Netz unterwegs?",
   "offline.ready": "Funktioniert offline",
   "offline.ready_title": "Alles ist in diesem Browser gespeichert: Der Flasher öffnet sich und installiert die Firmware auch ohne Internet.",
+  "offline.update_ready": "Update bereit · Neu laden",
+  "offline.update_ready_title": "Eine neuere Version des Flashers (und der Firmware) wurde gerade geladen. Neu laden, um sie zu nutzen.",
   "progress.ble_files": "ble und noserial werden auf dem Laufwerk des Radios angelegt…",
   "progress.connecting": "Verbindung zum Bootloader (max. 25 s)…",
   "progress.done": "Geschrieben und geprüft · MD5 {md5}",

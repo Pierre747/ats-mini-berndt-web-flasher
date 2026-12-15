@@ -1,0 +1,61 @@
+plugins {
+    id "com.android.application"
+}
+
+// Version from the build (see .github/workflows/android.yml): same inputs, same APK.
+def ver = (findProperty("atsVersionName") ?: "0.0.0-dev").toString()
+def code = (findProperty("atsVersionCode") ?: "1").toString().toInteger()
+
+android {
+    namespace "io.github.pierre747.atsflasher"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.pierre747.atsflasher"
+        minSdk 26
+        targetSdk 35
+        versionCode code
+        versionName ver
+    }
+
+    signingConfigs {
+        // Pierre's own key, only on the release workflow (GitHub secrets). Never in the repository.
+        release {
+            def ks = System.getenv("ATS_KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("ATS_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ATS_KEY_ALIAS")
+                keyPassword System.getenv("ATS_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (System.getenv("ATS_KEYSTORE_FILE")) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        // Nothing that changes from one machine to another.
+        jniLibs { useLegacyPackaging false }
+    }
+
+    dependenciesInfo {
+        // No encrypted dependency block (Google Play only): keeps the APK verifiable by anyone.
+        includeInApk false
+        includeInBundle false
+    }
+}

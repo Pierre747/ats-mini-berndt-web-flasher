@@ -17,7 +17,10 @@
     "docs": "node scripts/build-docs.mjs",
     "firmware": "node scripts/fetch-firmware.mjs",
     "feed": "node scripts/build-feed.mjs",
-    "watch-upstream": "node scripts/watch-upstream.mjs"
+    "watch-upstream": "node scripts/watch-upstream.mjs",
+    "kit": "npm run firmware && vite build --mode kit && node scripts/build-kit.mjs",
+    "apk": "node scripts/build-apk.mjs",
+    "apk:compare": "node scripts/compare-apk.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.13",

@@ -1,6 +1,7 @@
 # Dependencies and build output
 node_modules/
 dist/
+dist-kit/
 coverage/
 *.tsbuildinfo
 
@@ -35,3 +36,14 @@ public/releases.atom
 # Scratch files of scripts/watch-upstream.mjs when run locally
 .watch-pr.md
 .watch-issue.md
+
+# Android app: build output, the kit copied in by scripts/build-apk.mjs, pinned Gradle
+dist-apk/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
+.cache/
+*.jks
+*.keystore

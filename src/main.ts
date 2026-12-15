@@ -43,6 +43,7 @@ import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
+import { NativeUsbSerialPort, toBase64 } from "./flasher/native-usb";
 import { detectSerialSupport, restoreAllowed } from "./flasher/support";
 import { RestoreError, checkBackup, shaFileText, type BackupCheck } from "./flasher/restore";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
@@ -54,6 +55,7 @@ import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
 import { BleFilesError } from "./flasher/ble-files";
 import { newVersionSince, readLastFlash, rememberFlash } from "./ui/updates";
 import { initOffline, offlineState, promptInstall } from "./ui/offline";
+import { IS_KIT, siteLink } from "./kit";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
@@ -153,11 +155,38 @@ function renderUpdatePill(): void {
   pill.disabled = state.busy;
 }
 
+/* ---------------- saving a file (backup) ---------------- */
+type FilesBridge = { begin(name: string): string; append(b64: string): string; finish(): string };
+/** A download in a browser; in the Android app (no downloads in a WebView), the app writes it to Downloads. */
+function saveFile(name: string, data: Uint8Array): void {
+  const files = (window as unknown as { AtsFiles?: FilesBridge }).AtsFiles;
+  if (files) {
+    const check = (r: string) => {
+      if (r) throw new Error(r);
+    };
+    check(files.begin(name));
+    for (let i = 0; i < data.length; i += 1 << 20) check(files.append(toBase64(data.subarray(i, i + (1 << 20)))));
+    check(files.finish());
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/octet-stream" }));
+  const a = h("a", { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 /* ---------------- offline mode (ui/offline.ts) ---------------- */
 function renderOffline(): void {
   const o = offlineState();
   // A third, secondary option under the firmware cards while the app can be installed; once installed, a quiet badge.
   $("offline-offer").hidden = !o.installable;
+  const reload = $("reload-pill") as HTMLButtonElement;
+  reload.hidden = !o.updateReady;
+  if (o.updateReady) {
+    reload.replaceChildren(icon(RotateCcw), t("offline.update_ready"));
+    reload.title = t("offline.update_ready_title");
+    reload.disabled = state.busy; // never reload in the middle of an install
+  }
   const pill = $("offline-pill") as HTMLAnchorElement;
   pill.hidden = !o.ready || o.installable;
   if (pill.hidden) return;
@@ -551,7 +580,7 @@ async function prepareBleFiles(s: FlasherSession): Promise<BleFilesOutcome> {
 }
 
 function docsUrl(anchor = ""): string {
-  return `./documentation/${getLang() === "fr" ? "fr/" : ""}${anchor ? `#${anchor}` : ""}`;
+  return siteLink(`./documentation/${getLang() === "fr" ? "fr/" : ""}${anchor ? `#${anchor}` : ""}`);
 }
 
 function showError(e: unknown): void {
@@ -566,7 +595,9 @@ async function connect(): Promise<void> {
   $("result").replaceChildren();
   let port: RadioPort;
   try {
-    port = detectSerialSupport().link === "usb" ? await UsbCdcSerialPort.request() : await navigator.serial.requestPort();
+    const link = detectSerialSupport().link;
+    port =
+      link === "native" ? await NativeUsbSerialPort.request() : link === "usb" ? await UsbCdcSerialPort.request() : await navigator.serial.requestPort();
   } catch {
     $("result").replaceChildren(h("p", { class: "callout warn" }, t("error.cancelled_port")));
     return;
@@ -674,7 +705,7 @@ async function install(): Promise<void> {
   try {
     const installedVariant = (state.firmware.known?.variant ?? selectedVariant())?.id;
     log(`Installing ${state.firmware.binaryName} at 0x0 (clean install: ${clean})`);
-    warmUpCounter();
+    if (!IS_KIT) warmUpCounter(); // the offline kit sends nothing
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
     // ble/noserial are only added for a catalogued Bluetooth build. For an unknown file (an older build the
@@ -718,7 +749,7 @@ async function install(): Promise<void> {
     );
     renderRitual(); // hide the steps first, so the confetti starts from where the badge really is
     celebrate($("result").querySelector(".success-badge"));
-    void reportVerifiedInstall(imageSha, fetch, undefined, (reason) => {
+    if (!IS_KIT) void reportVerifiedInstall(imageSha, fetch, undefined, (reason) => {
       log(`Install counter unavailable: ${reason}`);
       console.warn(`Install counter unavailable: ${reason}`); // the log is hidden on the success screen
     }).then((total) => {
@@ -758,15 +789,9 @@ async function backup(): Promise<void> {
     const sha = await sha256Hex(data);
     const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
     const name = `ats-mini-backup-${session.device.mac.replace(/:/g, "")}-${stamp}.bin`;
-    const url = URL.createObjectURL(new Blob([data as BlobPart], { type: "application/octet-stream" }));
-    h("a", { href: url, download: name }).click();
+    saveFile(name, data);
     // The hash next to the backup, in the `sha256sum` format, so that a restore (web or command line) can check it.
-    const shaUrl = URL.createObjectURL(new Blob([shaFileText(sha, name)], { type: "text/plain" }));
-    h("a", { href: shaUrl, download: `${name}.sha256` }).click();
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-      URL.revokeObjectURL(shaUrl);
-    }, 60_000);
+    saveFile(`${name}.sha256`, new TextEncoder().encode(shaFileText(sha, name)));
     backupDone = true;
     log(`Backup ${name}: ${data.length} bytes, SHA-256 ${sha}`);
     $("result").replaceChildren(h("div", { class: "callout ok" }, t("backup.done", { name, size: formatBytes(data.length), sha })));
@@ -810,7 +835,7 @@ function renderLinks(): void {
 
 /** The guestbook page, in the current language; `write` opens its form straight away. */
 function guestbookUrl(write = false): string {
-  return `./guestbook/?lang=${getLang()}${write ? "#write" : ""}`;
+  return siteLink(`./guestbook/?lang=${getLang()}${write ? "#write" : ""}`);
 }
 
 function renderAll(): void {
@@ -851,6 +876,9 @@ function init(): void {
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
   $("app-install").addEventListener("click", () => void promptInstall(renderOffline));
+  $("reload-pill").addEventListener("click", () => {
+    if (!state.busy) location.reload();
+  });
   $("update-pill").addEventListener("click", () => {
     const upd = pendingUpdate();
     if (!upd || state.busy) return;

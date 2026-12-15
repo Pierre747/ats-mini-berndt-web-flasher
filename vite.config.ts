@@ -52,23 +52,45 @@ function offlinePlugin(): Plugin {
 }
 
 // Relative base so the build works from GitHub Pages sub-paths and from a local file server.
-export default defineConfig({
-  base: "./",
-  plugins: [cspPlugin(), offlinePlugin()],
-  build: {
-    target: "es2022",
-    sourcemap: true,
-    // Three pages: the flasher, the guestbook and its moderation page.
-    rollupOptions: {
-      input: {
-        main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        guestbook: fileURLToPath(new URL("./guestbook/index.html", import.meta.url)),
-        moderation: fileURLToPath(new URL("./guestbook/admin/index.html", import.meta.url)),
+export default defineConfig(({ mode }) =>
+  mode === "kit"
+    ? {
+        // Offline kit (scripts/build-kit.mjs): one page, one script with every chunk inlined, no public/ copy.
+        // The CSP and the embedded archives are added by the script once everything is inlined.
+        base: "./",
+        publicDir: false,
+        build: {
+          target: "es2022",
+          outDir: "dist-kit",
+          emptyOutDir: true,
+          sourcemap: false,
+          cssCodeSplit: false,
+          assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+          modulePreload: false,
+          rollupOptions: {
+            input: fileURLToPath(new URL("./index.html", import.meta.url)),
+            output: { inlineDynamicImports: true },
+          },
+        },
+      }
+    : {
+        base: "./",
+        plugins: [cspPlugin(), offlinePlugin()],
+        build: {
+          target: "es2022",
+          sourcemap: true,
+          // Three pages: the flasher, the guestbook and its moderation page.
+          rollupOptions: {
+            input: {
+              main: fileURLToPath(new URL("./index.html", import.meta.url)),
+              guestbook: fileURLToPath(new URL("./guestbook/index.html", import.meta.url)),
+              moderation: fileURLToPath(new URL("./guestbook/admin/index.html", import.meta.url)),
+            },
+          },
+        },
+        test: {
+          environment: "jsdom",
+          include: ["tests/**/*.test.ts"],
+        },
       },
-    },
-  },
-  test: {
-    environment: "jsdom",
-    include: ["tests/**/*.test.ts"],
-  },
-});
+);
