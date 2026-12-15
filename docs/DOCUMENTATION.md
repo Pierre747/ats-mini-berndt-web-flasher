@@ -839,13 +839,14 @@ Android protects you from apps found on the internet, so it asks you to confirm 
 **Obtainium** is a free, open-source app that follows GitHub releases directly: no store, no account, no Google. Every new build of the app (new firmware or new flasher) is published as a release of its own, named **Android app & offline kit · r…**, where the number is the app's version code (also shown in **App info**, at the end of the version, for example `0.1.0-r101`). Obtainium sees each one.
 
 1. Install Obtainium from [its GitHub page](https://github.com/ImranR98/Obtainium) (or from IzzyOnDroid).
-2. In Obtainium, tap **Add App**, paste `https://github.com/Pierre747/ats-mini-berndt-web-flasher` and tap **Add**.
-3. If Obtainium asks which file to install, pick `ats-mini-berndt-flasher.apk`.
+2. On the phone, tap **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22io.github.pierre747.atsflasher%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FPierre747%2Fats-mini-berndt-web-flasher%22%2C%22author%22%3A%22Pierre747%22%2C%22name%22%3A%22ATS%20Mini%20Berndt%20Flasher%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EAndroid%20app%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22ats-mini-berndt-flasher%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22versionDetection%5C%22%3Afalse%7D%22%7D)**. The link opens Obtainium's own web page, which hands over to the app: the flasher is added, already set up (only the app releases, only `ats-mini-berndt-flasher.apk`). Nothing to type.
+
+If the link does not open Obtainium (an old version of it, or a browser that blocks the hand-over), add it by hand: in Obtainium, tap **Add App**, paste `https://github.com/Pierre747/ats-mini-berndt-web-flasher`, tap **Add**, and pick `ats-mini-berndt-flasher.apk` if asked.
 
 Obtainium then checks for new releases from time to time, tells you when one is out, and installs it over the old one in one tap. Android still checks that the update is signed with the same key as the installed app.
 
 > [!NOTE]
-> The repository also publishes one release per **firmware** version (named **Firmware …**), without any file. The app releases are always published after them, so the newest release is always the app's. If your Obtainium version lets you filter releases by title, `Android app` keeps only those.
+> The repository also publishes one release per **firmware** version (named **Firmware …**), without any file. The app releases are always published after them, so the newest release is always the app's. The **Add to Obtainium** link already filters on that title; by hand, the release title filter `^Android app` does the same.
 
 ### Another way: the author's two-app method {#android-apps}
 
