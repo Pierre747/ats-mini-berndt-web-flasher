@@ -53,14 +53,14 @@ describe("user interface", () => {
     expect(cards()[0].textContent).toMatch(/Audio spectrum · I2S mod/);
   });
 
-  it("preselects the build without Bluetooth and offers the Bluetooth build to everyone, flagged untested on V4", () => {
+  it("preselects the build without Bluetooth and offers the Bluetooth build to everyone, with the first V4 report", () => {
     const [noble, ble] = cards();
     expect(noble.classList.contains("selected")).toBe(true);
     expect(ble.classList.contains("selected")).toBe(false);
     expect(document.querySelectorAll("#variant-cards .card.disabled")).toHaveLength(0);
     expect(ble.querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
     expect(noble.textContent).toMatch(/Every ATS Mini · validated on V4/);
-    expect(ble.textContent).toMatch(/not tested on V4/);
+    expect(ble.textContent).toMatch(/works on V4 \(first report\)/);
     // the BLE card carries one discreet "Read first" link to the BLE setup section of the docs
     const pill = ble.querySelector<HTMLAnchorElement>("a.read-first")!;
     expect(pill.textContent).toBe("Read first");

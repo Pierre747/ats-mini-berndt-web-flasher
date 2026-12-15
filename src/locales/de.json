@@ -237,7 +237,7 @@
   "update.pill": "Neue Version seit Ihrem letzten Flash",
   "update.title": "{variant}: Version vom {date}. Zum Installieren klicken.",
   "variant.ble.name": "Mit Bluetooth",
-  "variant.ble.tested": "Vom Autor auf V1/V3 getestet · nicht auf V4 getestet",
+  "variant.ble.tested": "Vom Autor auf V1/V3 getestet · läuft auf V4 (erster Bericht)",
   "variant.ble_short": "Experimentell: sehr wenig freier RAM, kein I2S: kein SSTV, WeFAX oder Audiospektrum.",
   "variant.no-ble.name": "Ohne Bluetooth",
   "variant.no-ble.tested": "Jeder ATS Mini · auf V4 validiert · vom Autor auf V1/V3 getestet",

@@ -47,15 +47,15 @@
     {
       "id": "ats-mini-v4",
       "name": "ATS Mini V4",
-      "notes": "Not available to the author, who makes no statement about V4. Both builds can be installed (the author: his firmware runs on all these devices); the Bluetooth build has not been tested on a V4.",
+      "notes": "Not available to the author, who makes no statement about V4. Both builds can be installed (the author: his firmware runs on all these devices); the Bluetooth build was reported working on the maintainer's V4 (2026-12-15), not yet validated.",
       "variants": {
         "no-ble": {
           "status": "validated",
           "source": "2026-12-13: installed with this flasher on the maintainer's V4 (16 MB flash), write verified by MD5, radio works after power cycle. See docs/hardware-tests.md."
         },
         "ble": {
-          "status": "untested",
-          "source": "Not tested on a V4 by the author or by the maintainers."
+          "status": "user-reported",
+          "source": "2026-12-15: installed with this flasher on the maintainer's V4 (ble and noserial created by the flasher); the maintainer reports that Bluetooth works. Other features of this build not checked individually. See docs/hardware-tests.md."
         }
       }
     },

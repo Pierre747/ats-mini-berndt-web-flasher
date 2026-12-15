@@ -17,6 +17,8 @@
   🖥️ Chrome, Edge or Opera on a computer, 📱 or Chrome on Android &nbsp;·&nbsp; 🔌 a USB-C <b>data</b> cable &nbsp;·&nbsp; 📻 any ATS Mini
 </p>
 
+<p align="center"><sub>✈️ <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#offline">Works without internet</a> once installed as an app &nbsp;·&nbsp; 🔔 <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#notifications">Be told about new versions</a></sub></p>
+
 <p align="center"><sub><a href="README.fr.md">🇫🇷 Lire en français</a></sub></p>
 
 <br/>
@@ -24,6 +26,7 @@
 ## 1 · Pick your firmware
 
 **Without Bluetooth** is recommended and already selected. Not sure? [Which one should I choose?](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#variants)
+With Bluetooth, the flasher also creates the two files it needs (`ble` and `noserial`) on the radio's drive for you.
 
 <p align="center">
   <picture>
