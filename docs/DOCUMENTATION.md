@@ -787,32 +787,32 @@ For a phone that must flash **anywhere, with no network at all**, there is also 
 2. Open it from the download notification or the **Files** app and install it. Android shows a few warnings on the way: they are expected for any app that does not come from the Play Store. [Step by step below](#android-app-install).
 3. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks whether **ATS Flasher** may access the radio: tap **OK**. It may ask again after each unplugging, or not at all if it remembers your answer: both are normal. Backups are saved in **Downloads**.
 
-   ![Android asks whether ATS Flasher may access the radio: tap OK](assets/android-usb-access.webp)
+   ![Android asks whether ATS Flasher may access the radio: tap OK](assets/android-usb-access-en.webp)
 
 > [!NOTE]
 > Plugging the radio in does not open **ATS Flasher** by itself, on purpose. But if another USB app is installed on the phone (a serial terminal, a mesh radio app…), Android may now and then offer to open **that** app when you plug the radio in. Tap **Cancel**, without ticking **Always open**, then open **ATS Flasher** yourself and tap **Connect**.
 >
-> ![Another app offers to handle the radio: tap Cancel](assets/android-usb-other-app.webp)
+> ![Another app offers to handle the radio: tap Cancel](assets/android-usb-other-app-en.webp)
 
 #### Installing step by step: the expected warnings {#android-app-install}
 
-Android protects you from apps found on the internet, so it asks you to confirm a few times. These screens are normal for an app published outside the Play Store, such as this one. The wording varies a little from one phone to another; the screenshots come from a French phone.
+Android protects you from apps found on the internet, so it asks you to confirm a few times. These screens are normal for an app published outside the Play Store, such as this one. The wording and look vary a little from one phone to another; the pictures below are English redrawings of real screens met on a test phone.
 
 1. **Allow this source, once.** The first time, Android says that, for your security, your phone is not allowed to install unknown apps from this source (the browser or **Files**). Tap **Settings**, turn on **Allow from this source**, then go back.
 
-   ![Permission required: tap Settings, then allow this source](assets/android-install-1-source.webp)
+   ![Permission required: tap Settings, then allow this source](assets/android-install-1-source-en.webp)
 
 2. **Install.** The installation screen comes back: tap **Install**.
 
-   ![Install this app? Tap Install](assets/android-install-2-install.webp)
+   ![Install this app? Tap Install](assets/android-install-2-install-en.webp)
 
 3. **Play Protect: install without scanning.** Google's Play Protect then recommends a scan, simply because Google has never seen this app. Tap **More details** to unfold the window, scroll down if needed, then tap **Install without scanning**.
 
-   ![Play Protect recommends a scan: tap More details, then Install without scanning](assets/android-install-3-play-protect.webp)
+   ![Play Protect recommends a scan: tap More details, then Install without scanning](assets/android-install-3-play-protect-en.webp)
 
-   Do not choose **Scan app**: the scan needs Google's servers and, with this app, it always ends with **Couldn't complete the scan, check your internet connection**, even when the phone is online. If that happens, tap **Cancel and don't install**, then open the APK again and choose **Install without scanning**.
+   Do not choose **Scan app**: the scan needs Google's servers and, with this app, it always ends with **Couldn't finish scan, check your internet connection and try again**, even when the phone is online. If that happens, tap **Cancel and don't install**, then open the APK again and choose **Install without scanning**.
 
-   ![The scan always fails with a false internet error](assets/android-install-4-scan-failed.webp)
+   ![The scan always fails with a false internet error](assets/android-install-4-scan-failed-en.webp)
 
 4. The app appears as **ATS Flasher**. You can turn **Allow from this source** off again in the settings if you like.
 
