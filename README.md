@@ -17,7 +17,7 @@
   🖥️ Chrome, Edge or Opera on a computer, 📱 or Chrome on Android &nbsp;·&nbsp; 🔌 a USB-C <b>data</b> cable &nbsp;·&nbsp; 📻 any ATS Mini
 </p>
 
-<p align="center"><sub>✈️ <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#offline">Works without internet</a>: installed app, one-file kit or <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#android-app">Android app</a> &nbsp;·&nbsp; 🔔 <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#notifications">Be told about new versions</a></sub></p>
+<p align="center"><sub>✈️ <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#offline">Works without internet</a>: installed app, one-file kit or <img src="docs/assets/readme/android-app.svg" height="14" alt="" /> <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#android-app">Android app, fully offline</a> &nbsp;·&nbsp; 🔔 <a href="https://ats-mini-berndt-web-flasher.netlify.app/documentation/#notifications">Be told about new versions</a></sub></p>
 
 <p align="center"><sub><a href="README.fr.md">🇫🇷 Lire en français</a></sub></p>
 

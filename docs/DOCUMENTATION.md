@@ -773,7 +773,10 @@ The flasher also works on an **Android** phone or tablet, in **Chrome**, with no
 
 ### The Android app: no internet, no Google {#android-app}
 
-For a phone that must flash **anywhere, with no network at all**, there is also an **Android app**: the same flasher, with the author's two current firmware files inside (unmodified, with his permission, checked by SHA-256 again before every install).
+For a phone that must flash **anywhere, with no network at all**, there is also an **Android app**: the same flasher, with the author's two current firmware files inside (unmodified, with his permission, checked by SHA-256 again before every install). It is a **complete offline app**: nothing to fetch, ever, once it is on the phone.
+
+> [!TIP]
+> This app is mainly meant for **adventurers and preppers**: expeditions, remote places, blackouts, emergencies. At home with internet, the [web flasher](https://ats-mini-berndt-web-flasher.netlify.app/) does the same job with nothing to install.
 
 - **No internet permission.** Android itself prevents the app from going online: it cannot send or receive anything. The documentation and guestbook links open your browser.
 - **No Google.** No Play Store, no Google services, no tracking, no ads. It is only published here, on GitHub, with its source code.

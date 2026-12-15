@@ -773,7 +773,10 @@ Le flasheur fonctionne aussi sur un téléphone ou une tablette **Android**, dan
 
 ### L'appli Android : sans internet, sans Google {#android-app}
 
-Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau**, il existe aussi une **appli Android** : le même flasheur, avec à l'intérieur les deux fichiers de firmware actuels de l'auteur (non modifiés, avec son accord, revérifiés par SHA-256 avant chaque installation).
+Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau**, il existe aussi une **appli Android** : le même flasheur, avec à l'intérieur les deux fichiers de firmware actuels de l'auteur (non modifiés, avec son accord, revérifiés par SHA-256 avant chaque installation). C'est une **appli complète, 100 % hors ligne** : une fois sur le téléphone, elle n'a plus jamais rien à télécharger.
+
+> [!TIP]
+> Cette appli s'adresse surtout aux **aventuriers et aux preppers** : expéditions, coins isolés, coupures de courant ou de réseau, situations d'urgence. À la maison avec internet, le [flasheur web](https://ats-mini-berndt-web-flasher.netlify.app/) fait la même chose sans rien installer.
 
 - **Aucune permission internet.** C'est Android lui-même qui empêche l'appli d'aller en ligne : elle ne peut rien envoyer ni rien recevoir. Les liens vers la documentation et le livre d'or ouvrent votre navigateur.
 - **Sans Google.** Pas de Play Store, pas de services Google, aucun pistage, aucune publicité. Elle est publiée uniquement ici, sur GitHub, avec son code source.
