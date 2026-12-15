@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { catalog, publishedReleases, releaseToOffer, validateCatalog, type Catalog, type Release } from "../../src/firmware/catalog";
 import { LAST_FLASH_KEY, newVersionSince, readLastFlash, rememberFlash } from "../../src/ui/updates";
-import { appReleaseNote, atomFeed, releaseNote, releaseNotes } from "../../src/firmware/announce";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { OBTAINIUM_ADD_URL, appReleaseNote, atomFeed, releaseNote, releaseNotes } from "../../src/firmware/announce";
 
 const clone = (): Catalog => JSON.parse(JSON.stringify(catalog));
 const memStore = () => {
@@ -74,6 +76,17 @@ describe("published releases (GitHub Releases, Atom feed)", () => {
     expect(app.body).toContain("`ats-mini-berndt-flasher.apk`");
     expect(app.body).toContain("documentation/fr/#android-app");
     expect(app.body).toContain("documentation/#android-app-updates");
+    // one tap adds the app to Obtainium, already set up; the docs carry the very same link
+    expect(app.body).toContain(`[Add to Obtainium](${OBTAINIUM_ADD_URL})`);
+    const deep = decodeURIComponent(OBTAINIUM_ADD_URL.split("r=obtainium://app/")[1]);
+    const cfg = JSON.parse(deep);
+    expect(cfg.id).toBe("io.github.pierre747.atsflasher");
+    const extra = JSON.parse(cfg.additionalSettings);
+    expect(extra.filterReleaseTitlesByRegEx).toBe("^Android app");
+    expect(new RegExp(extra.apkFilterRegEx).test("ats-mini-berndt-flasher.apk")).toBe(true);
+    expect(new RegExp(extra.apkFilterRegEx).test("ats-mini-berndt-flasher.apk.sha256")).toBe(false);
+    expect(new RegExp(extra.filterReleaseTitlesByRegEx).test(app.name)).toBe(true);
+    for (const f of ["docs/DOCUMENTATION.md", "docs/DOCUMENTATION.fr.md"]) expect(readFileSync(resolve(__dirname, "../..", f), "utf8")).toContain(OBTAINIUM_ADD_URL);
     expect(appReleaseNote(c, "0.1.0-r102", 102, "x").tag).not.toBe(app.tag);
     const feed = atomFeed(c, "https://example.org/");
     const doc = new DOMParser().parseFromString(feed, "application/xml");

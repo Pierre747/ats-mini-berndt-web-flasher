@@ -104,6 +104,27 @@ export function releaseNotes(c: Catalog, siteUrl = DEFAULT_SITE_URL): ReleaseNot
 export const appReleaseTag = (versionCode: number): string => `app-r${versionCode}`;
 
 /**
+ * One tap adds the app to Obtainium, already set up: only the app releases (title "Android app & offline kit · r…"),
+ * only our APK, an older app release if the newest release is a firmware one, and no version matching (the tag is
+ * app-r<version code>, the app's version name 0.1.0-r<version code>). Goes through Obtainium's own redirect page,
+ * because obtainium:// links are not clickable everywhere. The docs (EN/FR) carry the same link.
+ */
+export const OBTAINIUM_APP = {
+  id: "io.github.pierre747.atsflasher",
+  url: "https://github.com/Pierre747/ats-mini-berndt-web-flasher",
+  author: "Pierre747",
+  name: "ATS Mini Berndt Flasher",
+  additionalSettings: JSON.stringify({
+    includePrereleases: false,
+    fallbackToOlderReleases: true,
+    filterReleaseTitlesByRegEx: "^Android app",
+    apkFilterRegEx: "ats-mini-berndt-flasher\\.apk$",
+    versionDetection: false,
+  }),
+};
+export const OBTAINIUM_ADD_URL = `https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/${encodeURIComponent(JSON.stringify(OBTAINIUM_APP))}`;
+
+/**
  * One release per build of the Android app (and of the offline kit built with it), so that each new build has its own
  * tag: Obtainium compares tags, and a file replaced inside an existing release would go unnoticed.
  */
@@ -118,9 +139,9 @@ export function appReleaseNote(c: Catalog, versionName: string, versionCode: num
     `Firmware inside: ${inside}.`,
     "",
     ...offlineFiles(site),
-    `To get each new version of the app in one tap, follow this repository with [Obtainium](${site}documentation/#android-app-updates).`,
+    `**[Add to Obtainium](${OBTAINIUM_ADD_URL})** (open on the phone, Obtainium installed): you then get each new version of the app in one tap. [How it works](${site}documentation/#android-app-updates).`,
     "",
-    `> 🇫🇷 Le flasheur en **appli Android** et en **kit en un fichier**, sans aucun réseau. Firmware inclus : ${insideFr}. [Installer l'appli](${site}documentation/fr/#android-app) · [Le kit](${site}documentation/fr/#offline-kit) · [Mises à jour avec Obtainium](${site}documentation/fr/#android-app-updates)`,
+    `> 🇫🇷 Le flasheur en **appli Android** et en **kit en un fichier**, sans aucun réseau. Firmware inclus : ${insideFr}. [Installer l'appli](${site}documentation/fr/#android-app) · [Le kit](${site}documentation/fr/#offline-kit) · [Ajouter à Obtainium](${OBTAINIUM_ADD_URL})`,
   ].join("\n");
   return { tag: appReleaseTag(versionCode), name: `Android app & offline kit · r${versionCode}`, body };
 }
