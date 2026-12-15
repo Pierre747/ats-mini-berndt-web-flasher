@@ -181,7 +181,7 @@
   "nav.back": "Back",
   "nav.help": "Help & full documentation",
   "nav.next": "Continue",
-  "offline.install": "Install",
+  "offline.install": "Install the offline app",
   "offline.install_title": "Install the flasher as an app, to use it anywhere, even without internet",
   "offline.ready": "Works offline",
   "offline.ready_title": "Everything is stored in this browser: the flasher opens and installs the firmware even without internet.",

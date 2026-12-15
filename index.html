@@ -33,9 +33,6 @@
         <a href="https://github.com/Pierre747/ats-mini-berndt-web-flasher" rel="noopener" target="_blank" data-i18n-attr="aria-label:header.github;title:header.github">
           <i data-lucide="code-xml" aria-hidden="true"></i>
         </a>
-        <button id="app-install" class="icon-btn" type="button" hidden data-i18n-attr="aria-label:offline.install_title;title:offline.install_title">
-          <i data-lucide="monitor-down" aria-hidden="true"></i><span class="nav-label" data-i18n="offline.install"></span>
-        </button>
         <label class="lang">
           <i data-lucide="languages" aria-hidden="true"></i>
           <span class="sr-only" data-i18n="header.language">Language</span>
@@ -59,6 +56,9 @@
             <a id="offline-pill" class="pill ok" hidden></a>
             <span class="pill subtle"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="hero.local"></span></span>
           </div>
+          <button id="app-install" class="btn offline-cta" type="button" hidden data-i18n-attr="title:offline.install_title">
+            <i data-lucide="download" aria-hidden="true"></i><span data-i18n="offline.install"></span>
+          </button>
           <p id="serial-help" class="callout warn" hidden data-i18n="serial.help"></p>
         </div>
       </section>

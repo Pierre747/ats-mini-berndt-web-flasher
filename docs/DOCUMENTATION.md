@@ -741,12 +741,12 @@ The author's two firmware files, already checked by SHA-256, are kept too: about
 ### Prepare it while you still have internet {#offline-prepare}
 
 1. Open the flasher once in **Chrome, Edge, Chromium or Opera** on a computer, or **Chrome** on Android.
-2. Wait for the **Works offline** badge at the top of the page. Everything is stored.
-3. Recommended: click **Install** in the top bar. On Android, open Chrome's menu **⋮** and tap **Install app** (or **Add to Home screen**). The flasher gets its own icon and window, and the browser keeps its files for good.
-4. Check it: switch to airplane mode and open the flasher. The badge is still there.
+2. Wait a few seconds: everything is stored in the background.
+3. Recommended: click the **Install the offline app** button under the badges, on a computer as on Android. If it does not show, use the browser's own menu: **⋮** then **Install app** (or **Add to Home screen**). The flasher gets its own icon and window, and the browser keeps its files for good.
+4. Check it: switch to airplane mode and open the flasher from its icon. The **Works offline** badge shows that everything is stored.
 
 > [!TIP]
-> Do it **before** you leave. Without the badge, nothing is stored yet.
+> Do it **before** you leave, while you still have internet.
 
 ### Updates {#offline-updates}
 

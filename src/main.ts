@@ -21,7 +21,6 @@ import {
   Languages,
   LifeBuoy,
   LoaderCircle,
-  MonitorDown,
   PartyPopper,
   Plane,
   RotateCcw,
@@ -154,10 +153,11 @@ function renderUpdatePill(): void {
 /* ---------------- offline mode (ui/offline.ts) ---------------- */
 function renderOffline(): void {
   const o = offlineState();
+  // A real button while the app can be installed; once installed (or if the browser never offers it), a quiet badge.
   $("app-install").hidden = !o.installable;
   const pill = $("offline-pill") as HTMLAnchorElement;
-  pill.hidden = !o.ready;
-  if (!o.ready) return;
+  pill.hidden = !o.ready || o.installable;
+  if (pill.hidden) return;
   pill.replaceChildren(icon(Plane), t("offline.ready"));
   pill.title = t("offline.ready_title");
   pill.href = docsUrl("offline");
@@ -730,7 +730,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, MonitorDown, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
