@@ -107,9 +107,15 @@ function fileReady(): boolean {
 function canReach(s: Step): boolean {
   if (s === 2) return true;
   if (s === 3) return Boolean(state.variantId);
-  return fileReady();
+  return restoreMode || fileReady();
 }
+/**
+ * "Restore a backup" from the first screen: straight to the connect step, where only the restore is offered
+ * (no firmware is chosen). Leaving step 4 ends this mode.
+ */
+let restoreMode = false;
 function goTo(s: Step, focus = true): void {
+  if (s !== 4 && restoreMode) restoreMode = false;
   if (!canReach(s) || state.busy) return;
   if (s !== 4) resetFinished();
   step = s;
@@ -121,7 +127,7 @@ function goTo(s: Step, focus = true): void {
 function renderStepper(): void {
   $("stepper").replaceChildren(
     ...STEPS.map((s, i) => {
-      const done = s < step || (s === 4 && finished);
+      const done = !restoreMode && (s < step || (s === 4 && finished));
       const b = h(
         "button",
         { type: "button", class: "step-dot", disabled: !canReach(s) || state.busy, "aria-current": s === step ? "step" : undefined },
@@ -446,7 +452,7 @@ let backupDone = false;
 
 /** The discreet "back up first?" line: once connected, before the first install, until a backup is made. */
 function renderBackupNudge(): void {
-  $("backup-nudge").hidden = !session || state.busy || finished || backupDone;
+  $("backup-nudge").hidden = !session || state.busy || finished || backupDone || restoreMode;
 }
 
 /* ---------------- restore (hidden behind ?restore until tested on hardware) ---------------- */
@@ -555,7 +561,15 @@ function renderInstallState(): void {
   const blockers = installBlockers(state, catalog);
   const btn = $("install-btn") as HTMLButtonElement;
   btn.disabled = blockers.length > 0 || state.busy;
-  $("install-hint").hidden = blockers.length === 0 || state.busy;
+  $("install-hint").hidden = blockers.length === 0 || state.busy || restoreMode;
+  // Restore mode (entered from the first screen): the restore replaces Install, nothing else is offered.
+  $("install-row").hidden = restoreMode;
+  $("restore-row").hidden = !restoreMode;
+  ($("restore-main-btn") as HTMLButtonElement).disabled = !session || state.busy;
+  $("restore-mode-hint").hidden = !restoreMode || Boolean(session);
+  $("s4").textContent = t(restoreMode ? "restore.panel_title" : "step4.title");
+  $("restore-entry").hidden = !restoreAllowed(window);
+  $("restore-entry-sep").hidden = !restoreAllowed(window);
   ($("connect-btn") as HTMLButtonElement).disabled = state.busy || !detectSerialSupport().supported;
 }
 
@@ -872,7 +886,14 @@ function init(): void {
     restoreInput.value = "";
     if (files.length) void restoreFrom(files);
   });
-  $("back-btn").addEventListener("click", () => goTo((step > 2 ? step - 1 : 2) as Step));
+  $("back-btn").addEventListener("click", () => goTo((restoreMode || step <= 2 ? 2 : step - 1) as Step));
+  $("restore-entry").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (state.busy) return;
+    restoreMode = true;
+    goTo(4);
+  });
+  $("restore-main-btn").addEventListener("click", () => ($("restore-input") as HTMLInputElement).click());
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
   $("app-install").addEventListener("click", () => void promptInstall(renderOffline));
