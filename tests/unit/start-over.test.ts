@@ -63,9 +63,9 @@ async function installBle(beforeInstall: () => void = () => undefined, known = t
     const release = catalog.variants.find((v) => v.id === "ble")!.releases[0];
     const realSha = release.binary.sha256;
     if (known) release.binary.sha256 = createHash("sha256").update(image).digest("hex");
-    const ble = document.querySelectorAll<HTMLElement>("#variant-cards .card")[1];
-    expect(ble.querySelector("a.read-first")).not.toBeNull();
-    ble.querySelector<HTMLButtonElement>("button")!.click();
+    document.querySelectorAll<HTMLButtonElement>("#variant-cards .vside")[1].click();
+    expect(q("#variant-details a.read-first")).not.toBeNull();
+    q<HTMLButtonElement>("#variant-next").click();
     expect(q("#panel-3").hidden).toBe(false);
     q<HTMLButtonElement>("#own-file-btn").click();
     const input = q<HTMLInputElement>("#file-input");
@@ -127,9 +127,9 @@ describe("Flash another radio", () => {
     // install step locked again until a file is checked
     expect([...document.querySelectorAll<HTMLButtonElement>(".step-dot")].map((b) => b.disabled)).toEqual([false, false, true]);
     // the recommended build (without Bluetooth) is preselected again, as on a fresh visit
-    const [noble, bleAgain] = document.querySelectorAll<HTMLElement>("#variant-cards .card");
-    expect(noble.classList.contains("selected")).toBe(true);
-    expect(bleAgain.classList.contains("selected")).toBe(false);
+    const [noble, bleAgain] = document.querySelectorAll<HTMLElement>("#variant-cards .vside");
+    expect(noble.getAttribute("aria-checked")).toBe("true");
+    expect(bleAgain.getAttribute("aria-checked")).toBe("false");
   });
 
   it("shows the manual procedure when the drive cannot be changed safely", async () => {

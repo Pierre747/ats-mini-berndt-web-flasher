@@ -32,7 +32,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 ## Démarrage rapide {#quick-start}
 
 1. Ouvrez le flasheur dans **Chrome, Edge, Chromium ou Opera sur ordinateur**, ou dans **Chrome sur un téléphone Android** ([détails](#android)).
-2. Gardez le **firmware sans Bluetooth** (recommandé, présélectionné) ou choisissez la version Bluetooth expérimentale. Vous n'avez **pas** besoin de connaître le modèle de votre ATS Mini.
+2. Gardez le **firmware sans Bluetooth** (recommandé, présélectionné) ou basculez l'interrupteur sur la version Bluetooth expérimentale. Vous n'avez **pas** besoin de connaître le modèle de votre ATS Mini.
 ::: if hosted
 3. Le flasheur **récupère le firmware pour vous** et le vérifie. Attendez **Fichier vérifié**, puis **Continuer**.
 ::: endif
@@ -90,9 +90,11 @@ L'auteur recommande expressément de sauvegarder le firmware d'origine de la rad
 
 ![Étape 1 : choisir la variante](assets/flasher-1-fr.webp)
 
-Le flasheur s'ouvre directement sur cette étape : aucune question sur votre radio. La version **sans Bluetooth**, recommandée par l'auteur, est **présélectionnée** : cliquez sur **Continuer**. Vous pouvez choisir à la place la version **Bluetooth** expérimentale ; sa carte porte un lien **À lire avant** vers [ce qu'il faut faire après l'installation](#ble-setup). Un doute ? Sous les cartes, **Pourquoi choisir le Bluetooth ?** mène aux [trois usages pour lesquels elle est faite](#why-ble).
+Sous le titre, un ruban fait défiler doucement ce que le flasheur fait pour vous : toutes les ATS Mini, 3 clics, zéro cookie, hors ligne, Android, vérification SHA-256, sauvegarde et restauration, Bluetooth configuré automatiquement, et les décodeurs, le micro I2S et le lien TinySA de l'auteur. Il s'arrête sous le pointeur de la souris, et reste immobile (sur plusieurs lignes) si votre système demande de réduire les animations. Il disparaît dès que vous passez aux étapes suivantes.
 
-Chaque carte montre la dernière version connue, sa date de compilation, ses fonctions et les radios sur lesquelles elle a été testée :
+Le flasheur s'ouvre directement sur cette étape : aucune question sur votre radio. Le choix tient en **un interrupteur** : à gauche, la version **sans Bluetooth**, marquée **Recommandée** par l'auteur et **présélectionnée** ; à droite, la version **avec Bluetooth**, marquée **Expérimentale**. Les deux badges restent toujours visibles. Cliquez sur un côté, ou sur l'interrupteur lui-même, puis sur **Continuer**.
+
+Juste sous l'interrupteur, **Le Bluetooth, pour quels usages ?** mène aux [trois usages pour lesquels il est fait](#why-ble). En dessous, le flasheur montre **seulement ce qui change** entre les deux versions : en vert ce que la version choisie apporte, barré ce qu'elle n'a pas, et une ligne pour ce que les deux partagent (CW, RTTY, contrôle USB et TinySA). Avec la version Bluetooth, un lien **À lire avant** mène à [ce qu'il faut faire après l'installation](#ble-setup). Une petite ligne sous **Continuer** donne la dernière version connue, sa date de compilation et les radios sur lesquelles elle a été testée :
 
 - **Sans Bluetooth** : fonctionne sur tous les ATS Mini ; validée sur un V4 avec ce flasheur, testée par l'auteur sur V1 et V3.
 - **Avec Bluetooth** : testée par l'auteur sur V1 et V3 ; **fonctionne sur un V4** d'après un premier test du mainteneur, pas encore validée.
@@ -588,7 +590,7 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # doit co
 
 #### Depuis le navigateur {#web-restore}
 
-1. Sur le premier écran, cliquez sur **Restaurer une sauvegarde** sous les cartes de firmware (c'est aussi dans **Avancé** à l'étape d'installation).
+1. Sur le premier écran, cliquez sur **Restaurer une sauvegarde** sous le choix du firmware (c'est aussi dans **Avancé** à l'étape d'installation).
 2. Branchez et allumez la radio, cliquez sur **Connecter** et choisissez son port.
 3. Cliquez sur **Choisir la sauvegarde** et sélectionnez le `.bin` **et** son `.sha256` ensemble (maintenez Ctrl, ou ⌘ sur Mac).
 4. Le flasheur refuse le fichier s'il n'a pas exactement la taille de la flash de cette radio, s'il ne commence pas par un bootloader et une table de partitions ESP32-S3 valides, ou s'il ne correspond pas à son `.sha256`. Si le nom indique l'adresse MAC d'une autre radio, il vous prévient et demande de cocher une case.
@@ -865,7 +867,7 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 
 1. Ouvrez le flasheur une fois dans **Chrome, Edge, Chromium ou Opera** sur ordinateur, ou dans **Chrome** sous Android.
 2. Attendez quelques secondes : tout s'enregistre en arrière-plan.
-3. Conseillé : sous les deux cartes de firmware, dans l'encadré **Pas de réseau sur le terrain ?**, cliquez sur **Installer**, sur ordinateur comme sous Android. S'il n'apparaît pas, passez par le menu du navigateur : **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le flasheur a alors sa propre icône et sa propre fenêtre, et le navigateur garde ses fichiers pour de bon.
+3. Conseillé : sous le choix du firmware, dans l'encadré **Pas de réseau sur le terrain ?**, cliquez sur **Installer**, sur ordinateur comme sous Android. S'il n'apparaît pas, passez par le menu du navigateur : **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le flasheur a alors sa propre icône et sa propre fenêtre, et le navigateur garde ses fichiers pour de bon.
 4. Vérifiez : passez en mode avion et ouvrez le flasheur depuis son icône. La pastille **Marche hors ligne** montre que tout est enregistré.
 
 > [!TIP]
@@ -874,7 +876,7 @@ Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont g
 ### Une fois l'appli installée {#offline-installed}
 
 > [!NOTE]
-> **C'est voulu, ce n'est pas un bug.** Une fois l'appli installée, l'encadré **Installer** sous les cartes de firmware n'apparaît plus : le navigateur ne propose d'installer qu'une appli qui ne l'est pas encore. La pastille **Marche hors ligne** en haut de la page montre que tout est en place.
+> **C'est voulu, ce n'est pas un bug.** Une fois l'appli installée, l'encadré **Installer** sous le choix du firmware n'apparaît plus : le navigateur ne propose d'installer qu'une appli qui ne l'est pas encore. La pastille **Marche hors ligne** en haut de la page montre que tout est en place.
 
 - L'appli et l'adresse habituelle du site **partagent les mêmes fichiers enregistrés**. Ouvert depuis son icône ou dans un onglet normal, le flasheur marche sans réseau dans les deux cas, et les deux se mettent à jour en même temps.
 - Avec internet, un onglet du navigateur affiche tout de suite la dernière version du site ; l'appli aussi.

@@ -16,7 +16,12 @@ beforeAll(async () => {
 });
 
 const q = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
-const cards = () => [...document.querySelectorAll<HTMLElement>("#variant-cards .card")];
+const sides = () => [...document.querySelectorAll<HTMLButtonElement>("#variant-cards .vside")];
+const details = () => q("#variant-details");
+const pick = (i: number) => {
+  sides()[i].click();
+  q<HTMLButtonElement>("#variant-next").click();
+};
 
 describe("user interface", () => {
   it("starts in US English, dark theme, with install disabled", () => {
@@ -43,38 +48,57 @@ describe("user interface", () => {
     expect(q("#serial-help").hidden).toBe(false);
   });
 
-  it("shows two variant cards, the no-BLE one recommended and the BLE one experimental", () => {
-    expect(cards()).toHaveLength(2);
-    expect(cards()[0].querySelector(".badge")!.textContent).toBe("Recommended");
-    expect(cards()[1].querySelector(".badge")!.textContent).toBe("Experimental");
-    expect(cards()[1].textContent).toMatch(/no SSTV, WeFAX or audio spectrum/);
-    // the BLE build has no I2S, hence no audio spectrum (the author's correction, 2026-12-14)
-    expect(cards()[1].textContent).not.toMatch(/Audio spectrum/);
-    expect(cards()[0].textContent).toMatch(/Audio spectrum · I2S mod/);
+  it("shows the strengths ribbon under the title, once for screen readers and once more for the seamless loop", () => {
+    const lists = document.querySelectorAll("#strengths .ribbon-list");
+    expect(lists).toHaveLength(2);
+    expect(lists[0].getAttribute("aria-hidden")).toBeNull();
+    expect(lists[1].getAttribute("aria-hidden")).toBe("true");
+    const text = lists[0].textContent!;
+    for (const s of ["Every ATS Mini", "3 clicks", "Zero cookies", "Works offline", "Android too", "Verified", "Backup", "Bluetooth set up", "Berndt's decoders", "I2S microphone"]) expect(text).toContain(s);
+    expect(lists[0].querySelectorAll("li")).toHaveLength(10);
   });
 
-  it("preselects the build without Bluetooth and offers the Bluetooth build to everyone, with the first V4 report", () => {
-    const [noble, ble] = cards();
-    expect(noble.classList.contains("selected")).toBe(true);
-    expect(ble.classList.contains("selected")).toBe(false);
-    expect(document.querySelectorAll("#variant-cards .card.disabled")).toHaveLength(0);
-    expect(ble.querySelector<HTMLButtonElement>("button")!.disabled).toBe(false);
-    expect(noble.textContent).toMatch(/Every ATS Mini · validated on V4/);
-    expect(ble.textContent).toMatch(/works on V4 \(first report\)/);
-    // the BLE card carries one discreet "Read first" link to the BLE setup section of the docs
-    const pill = ble.querySelector<HTMLAnchorElement>("a.read-first")!;
+  it("shows one switch between the two builds, each side with its badge always visible", () => {
+    expect(sides()).toHaveLength(2);
+    expect(q("#variant-cards").getAttribute("role")).toBe("radiogroup");
+    expect(sides()[0].querySelector(".badge")!.textContent).toBe("Recommended");
+    expect(sides()[1].querySelector(".badge")!.textContent).toBe("Experimental");
+    expect(sides().map((b) => b.getAttribute("role"))).toEqual(["radio", "radio"]);
+  });
+
+  it("preselects the build without Bluetooth, shows only what differs, and offers the Bluetooth build to everyone", () => {
+    const [noble, ble] = sides();
+    expect(noble.getAttribute("aria-checked")).toBe("true");
+    expect(ble.getAttribute("aria-checked")).toBe("false");
+    // without Bluetooth: the I2S features are gained, Bluetooth control is not there; the rest is in both
+    expect([...details().querySelectorAll(".vdiff li.plus")].map((li) => li.textContent)).toEqual(["SSTV · I2S mod", "WeFAX · I2S mod", "Audio spectrum · I2S mod"]);
+    expect(details().querySelector(".vdiff li.minus")!.textContent).toBe("Without: Bluetooth remote");
+    expect(details().querySelector(".vcommon")!.textContent).toBe("CW, RTTY, USB remote, and TinySA in both builds");
+    expect(details().textContent).toMatch(/Every ATS Mini · validated on V4/);
+    expect(details().querySelector("a.read-first")).toBeNull();
+    // under the switch, a clear link explains what Bluetooth is for
+    expect(q<HTMLAnchorElement>("#why-ble-link").getAttribute("href")).toBe("./documentation/#why-ble");
+    expect(q("#why-ble-link").textContent).toBe("Bluetooth: what is it for?");
+    // the Bluetooth build: the I2S features go away (the author's correction, 2026-12-14), the first V4 report shows
+    sides()[1].click();
+    expect(sides()[1].getAttribute("aria-checked")).toBe("true");
+    expect(q(".vtrack").classList.contains("right")).toBe(true);
+    expect([...details().querySelectorAll(".vdiff li.plus")].map((li) => li.textContent)).toEqual(["Bluetooth remote"]);
+    expect(details().querySelectorAll(".vdiff li.minus")).toHaveLength(3);
+    expect(details().textContent).toMatch(/works on V4 \(first report\)/);
+    // the Bluetooth build carries one discreet "Read first" link to the BLE setup section of the docs
+    const pill = details().querySelector<HTMLAnchorElement>("a.read-first")!;
     expect(pill.textContent).toBe("Read first");
     expect(pill.getAttribute("href")).toBe("./documentation/#ble-setup");
-    // under the cards, a discreet link explains when Bluetooth is worth it
-    expect(q<HTMLAnchorElement>("#why-ble-link").getAttribute("href")).toBe("./documentation/#why-ble");
-    expect(q("#why-ble-link").textContent).toBe("Why choose Bluetooth?");
-    expect(noble.querySelector("a.read-first")).toBeNull();
-    ble.querySelector<HTMLButtonElement>("button")!.click();
+    // the track itself flips back
+    q<HTMLButtonElement>(".vtrack").click();
+    expect(sides()[0].getAttribute("aria-checked")).toBe("true");
+    pick(1);
     expect(q("#panel-3").hidden).toBe(false);
     expect(q<HTMLAnchorElement>("#download-link").href).toMatch(/^https:\/\/www\.dropbox\.com\/.+targetBLEtest\.zip/);
     q<HTMLButtonElement>("#back-btn").click();
     expect(q("#panel-2").hidden).toBe(false);
-    cards()[0].querySelector<HTMLButtonElement>("button")!.click();
+    pick(0);
     expect(q("#panel-3").hidden).toBe(false);
     // one click to the author's own file for the chosen variant (the link exists in both modes)
     expect(q<HTMLAnchorElement>("#download-link").href).toBe("http://www.hjberndt.de/dvb/targetTinySA.zip");
