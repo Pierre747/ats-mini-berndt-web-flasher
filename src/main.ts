@@ -547,7 +547,8 @@ function confirmInstall(clean: boolean): Promise<boolean> {
   });
   $("confirm-target").textContent = t("confirm.target", { chip: session!.device.description, flash: session!.device.flashSize ?? "?" });
   $("confirm-clean").hidden = !clean;
-  $("confirm-ble-files").hidden = variant?.id !== "ble";
+  // Only for a catalogued Bluetooth build: an unknown (older or newer) file may not use these files.
+  $("confirm-ble-files").hidden = fw.known?.variant.id !== "ble";
   const ackSettings = $("ack-settings") as HTMLInputElement;
   const ackClean = $("ack-clean") as HTMLInputElement;
   const go = $("confirm-go") as HTMLButtonElement;
@@ -586,7 +587,10 @@ async function install(): Promise<void> {
     warmUpCounter();
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
-    const bleFiles = installedVariant === "ble" ? await prepareBleFiles(session) : null;
+    // ble/noserial are only added for a catalogued Bluetooth build. For an unknown file (an older build the
+    // user prefers, or a newer one), the success screen shows the manual step instead of writing anything.
+    const bleFiles: BleFilesOutcome | null =
+      installedVariant !== "ble" ? null : state.firmware.known ? await prepareBleFiles(session) : { ok: false, reason: t("blefiles.unknown_file") };
     hideProgress();
     await session.reset();
     const imageSha = state.firmware.report.sha256;

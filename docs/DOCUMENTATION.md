@@ -110,7 +110,7 @@ There is **nothing to download**. As soon as you reach this step, the flasher fe
 
 When **File verified** appears, click **Continue**. The file is not modified in any way: it is the author's original build.
 
-If the download fails (no connection, file changed), click **Get the firmware** to try again. **Use my own file instead** lets you drop a ZIP or `.bin` you already have, for example a newer build from the author's page; it goes through the same checks.
+If the download fails (no connection, file changed), click **Get the firmware** to try again. **Use my own file instead** lets you drop a ZIP or `.bin` you already have, for example a newer build from the author's page, or an older release you prefer ([how](#older-release)); it goes through the same checks.
 ::: endif
 ::: if user-supplied
 ![Step 2: drop the firmware file](assets/flasher-2-en.webp)
@@ -129,7 +129,7 @@ The file is opened **in your browser**, never uploaded. The flasher then runs ev
 The verdict:
 
 - **File verified** (green): the file is intact and its SHA-256 matches a known release. Click **Continue**.
-- **Unknown file** (amber): the file is a valid image but is not in the catalogue, for example a newer release that has not been checked yet. You must tick an explicit "I understand the risk" box to continue. See [Unknown files](#unknown-file).
+- **Unknown file** (amber): the file is a valid image but is not in the catalogue, for example an older release you prefer or a newer one that has not been checked yet. You must tick an explicit "I understand the risk" box to continue. See [Unknown files](#unknown-file).
 - **File rejected** (red): the file is damaged, is not a merged ESP32-S3 image, or does not match the variant you chose. Installation is impossible.
 
 Click **N checks passed** to see the detailed list and the file's SHA-256.
@@ -163,7 +163,7 @@ The success screen replaces the steps: a short confetti burst (skipped if your s
 2. Flash size, mode and frequency in the image header are **kept as they are** (no patching of the author's binary).
 3. Data is sent compressed, then the chip computes the **MD5** of the written range.
 4. The flasher compares that MD5 with the MD5 of the file. If they differ, it reports an error and asks you to install again.
-5. **Bluetooth build only:** the flasher adds two empty files, `ble` and `noserial`, to the radio's USB drive (they are needed by this build, see [below](#ble-files)). It reads the drive first, changes only its file list (one 4 KB block), checks it by MD5 and puts the original back if the check fails. Files already on the drive are kept. If the drive cannot be changed safely (for example after a clean install, when it does not exist yet), nothing is written and the success screen tells you to create them by hand.
+5. **Catalogued Bluetooth build only:** the flasher adds two empty files, `ble` and `noserial`, to the radio's USB drive (they are needed by this build, see [below](#ble-files)). It reads the drive first, changes only its file list (one 4 KB block), checks it by MD5 and puts the original back if the check fails. Files already on the drive are kept. If the drive cannot be changed safely (for example after a clean install, when it does not exist yet), nothing is written and the success screen tells you to create them by hand.
 6. The radio is reset. The flasher disconnects.
 ::: if hosted
 7. Only now, the page adds one to the anonymous install counter (see [Privacy](#privacy)).
@@ -227,9 +227,26 @@ Before anything can be written, the flasher checks the file in your browser:
 | Matches the catalogue | The SHA-256 of the binary is a known release of the chosen variant. |
 | Files on the USB drive are kept | The image ends before the FAT partition, so a standard install does not touch it. With the Bluetooth build, the flasher only adds two empty files to the drive's file list. |
 
+### Installing an older release {#older-release}
+
+You prefer an older release of Berndt's firmware, because it works better for your use or on your V1, V2 or V3? You can install it, as long as you still have the file (ZIP or `.bin`):
+
+1. At step 2, click **Use my own file instead** and drop the file.
+2. The flasher checks its structure, then compares its SHA-256 with the catalogue:
+   - **known** (a release listed since December 2026): it is shown with its date, like the current one;
+   - **unknown**: you see **Unknown file** and must tick **I understand the risk** to go on. Details just below.
+3. Confirm and install as usual. Your radio's settings are reset (as with any install); the files on its USB drive are kept.
+
+What is refused, whatever the version: an application-only `.bin` (meant for 0x10000), an image for another chip than the ESP32-S3, a damaged file, or one too big for the flash. This site does not host the older releases: the author no longer publishes them.
+
 ### Unknown files {#unknown-file}
 
-A file that passes every structural check but whose SHA-256 is **not in the catalogue** is shown as **Unknown file**. It may be a newer release that has not been added to the catalogue yet, or a file that was modified. You can still install it after ticking **I understand the risk and want to use this unverified file**, but nobody has tested it.
+A file that passes every structural check but whose SHA-256 is **not in the catalogue** is shown as **Unknown file**. It may be an **older release** of the author that you kept because it suits your use or your radio better (V1, V2, V3…), a newer release that has not been added to the catalogue yet, or a file that was modified. You can still install it after ticking **I understand the risk and want to use this unverified file**, but nobody has tested it with this flasher.
+
+- The structural checks still apply: full ESP32-S3 image for address 0x0, intact bootloader, partition table and application, compatible size. An application-only `.bin` (meant for 0x10000) is refused.
+- The author publishes no SHA-256 for his files, and his older releases are no longer online, so this site cannot check a release older than December 2026.
+- Since December 2026, every release seen on the author's page stays in the catalogue, even after he replaces it. An older release downloaded from that date on is therefore **recognised** (no tick box), as long as the file has not been changed.
+- With an unknown file, the flasher **does not add** `ble` and `noserial` (an older build may not use them). If your Bluetooth build needs them, create them by hand ([how](#ble-files)).
 
 ### Variant mismatch {#variant-mismatch}
 
