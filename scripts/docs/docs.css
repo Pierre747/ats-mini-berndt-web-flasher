@@ -152,3 +152,6 @@ details > summary { cursor: pointer; font-weight: 600; }
   .brand span, .topnav a.cta span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+.store-badge { margin: 14px 0; }
+.store-badge a { display: inline-block; border-radius: 10px; line-height: 0; }
+.store-badge img { display: block; height: 48px; width: auto; }
