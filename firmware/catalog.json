@@ -6,10 +6,10 @@
     "pageUrl": "http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html",
     "pageEncoding": "windows-1252",
     "lastChecked": null,
-    "licence": "No licence stated by the author. All rights reserved by H. J. Berndt. Redistribution through this flasher permitted by the author by email on 2026-12-14, until revoked (\"bis auf Widerruf\").",
+    "licence": "No licence stated by the author. All rights reserved by H. J. Berndt. Redistribution through this flasher permitted by the author by email on 2026-12-14, until revoked (\"bis auf Widerruf\"); embedding in the offline kit and the Android app permitted by email on 2026-12-15.",
     "permission": {
       "granted": "2026-12-14",
-      "scope": "Hosting the author's unmodified archives so that the flasher fetches and verifies them for the user",
+      "scope": "Hosting the author's unmodified archives so that the flasher fetches and verifies them for the user; since 2026-12-15 (email), also embedding them unmodified in the offline kit (single HTML file) and the Android app published on GitHub Releases",
       "revocable": true
     }
   },

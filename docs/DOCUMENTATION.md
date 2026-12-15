@@ -804,6 +804,33 @@ Each time you open the flasher with internet, it quietly gets the newest version
 
 If the network is slow when you open it, the flasher starts from the stored copy straight away and downloads the new version meanwhile. A small **Update ready · Reload** badge then appears at the top: click it to use the new version (it is never offered during an install). If you ignore it, the new version is used at the next opening anyway.
 
+### Offline kit: one file on a USB stick {#offline-kit}
+
+For a computer that has never seen the flasher, or one that never goes online: the **offline kit** is the whole flasher in **one HTML file** (about 2 MB), with the author's two current firmware files inside (unmodified, with his permission). Copy it to a USB stick, then **double-click** it on any computer with **Chrome, Edge, Chromium or Opera**. No installation, no network, nothing sent anywhere.
+
+1. Download [ats-mini-berndt-flasher-offline.html](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher-offline.html) (also listed with its SHA-256 on the [releases page](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
+2. Optional but wise: check that the file is intact. The command prints a SHA-256 that must match the `.sha256` file of the release.
+
+::: os
+```powershell windows
+Get-FileHash .\ats-mini-berndt-flasher-offline.html -Algorithm SHA256
+```
+```zsh macos
+shasum -a 256 ats-mini-berndt-flasher-offline.html
+```
+```fish linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+```bash linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+:::
+
+3. Open it in Chrome or Edge (right-click, **Open with**, if another browser opens by default), and flash as usual.
+
+> [!NOTE]
+> The kit is rebuilt automatically for every new firmware and every change of the flasher. It does not update itself: download it again now and then. The documentation and guestbook links open the website, so they need internet.
+
 ### Good to know {#offline-limits}
 
 - The **guestbook** and the **install counter** need internet. Offline, the guestbook link brings you back to the flasher, and the install is simply not counted.

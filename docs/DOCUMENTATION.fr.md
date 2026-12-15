@@ -804,6 +804,33 @@ Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrèteme
 
 Si le réseau est lent à l'ouverture, le flasheur démarre tout de suite sur la copie enregistrée et télécharge la nouvelle version pendant ce temps. Une petite pastille **Mise à jour prête · Recharger** apparaît alors en haut : cliquez dessus pour utiliser la nouvelle version (elle n'est jamais proposée pendant une installation). Sinon, la nouvelle version sera utilisée à l'ouverture suivante.
 
+### Kit hors ligne : un fichier sur une clé USB {#offline-kit}
+
+Pour un ordinateur qui n'a jamais vu le flasheur, ou qui ne va jamais sur internet : le **kit hors ligne** est le flasheur complet dans **un seul fichier HTML** (environ 2 Mo), avec les deux firmwares actuels de l'auteur dedans (sans modification, avec son accord). Copiez-le sur une clé USB, puis **double-cliquez** dessus sur n'importe quel ordinateur équipé de **Chrome, Edge, Chromium ou Opera**. Pas d'installation, pas de réseau, rien n'est envoyé nulle part.
+
+1. Téléchargez [ats-mini-berndt-flasher-offline.html](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher-offline.html) (aussi listé avec son SHA-256 sur la [page des versions](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
+2. Facultatif mais prudent : vérifiez que le fichier est intact. La commande affiche un SHA-256 qui doit être identique à celui du fichier `.sha256` de la version.
+
+::: os
+```powershell windows
+Get-FileHash .\ats-mini-berndt-flasher-offline.html -Algorithm SHA256
+```
+```zsh macos
+shasum -a 256 ats-mini-berndt-flasher-offline.html
+```
+```fish linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+```bash linux
+sha256sum ats-mini-berndt-flasher-offline.html
+```
+:::
+
+3. Ouvrez-le dans Chrome ou Edge (clic droit, **Ouvrir avec**, si un autre navigateur s'ouvre par défaut), puis flashez comme d'habitude.
+
+> [!NOTE]
+> Le kit est reconstruit automatiquement à chaque nouveau firmware et à chaque évolution du flasheur. Il ne se met pas à jour tout seul : retéléchargez-le de temps en temps. Les liens vers la documentation et le livre d'or ouvrent le site, ils ont donc besoin d'internet.
+
 ### Bon à savoir {#offline-limits}
 
 - Le **livre d'or** et le **compteur d'installations** ont besoin d'internet. Hors ligne, le lien du livre d'or vous ramène au flasheur, et l'installation n'est simplement pas comptée.

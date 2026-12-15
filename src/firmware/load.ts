@@ -3,6 +3,7 @@
  */
 import { extractFirmwareBinary, isZip } from "./archive";
 import { analyseMergedImage, sha256Hex, type MergedImageReport } from "./image";
+import { embeddedArchive } from "../kit";
 import { allBinaryNames, findArchiveByHash, findBinaryByHash, type Catalog, type KnownBinary, type Release } from "./catalog";
 
 export interface LoadedFirmware {
@@ -50,11 +51,16 @@ export async function fetchHostedArchive(
   catalog: Catalog,
   release: Release,
   fetchImpl: (url: string) => Promise<Pick<Response, "ok" | "arrayBuffer">> = (u) => fetch(u, { credentials: "omit", cache: "no-cache" }),
+  embedded: (hostedPath: string) => Uint8Array | null = embeddedArchive,
 ): Promise<Uint8Array> {
   if (catalog.distribution !== "hosted" || !release.archive.hostedPath) throw new HostedFetchError("not_hosted");
-  const res = await fetchImpl(`./firmware/${release.archive.hostedPath}`);
-  if (!res.ok) throw new HostedFetchError("http_error");
-  const bytes = new Uint8Array(await res.arrayBuffer());
+  // The offline kit carries the archives inside the page; they go through the same size and SHA-256 checks.
+  let bytes = embedded(release.archive.hostedPath);
+  if (!bytes) {
+    const res = await fetchImpl(`./firmware/${release.archive.hostedPath}`);
+    if (!res.ok) throw new HostedFetchError("http_error");
+    bytes = new Uint8Array(await res.arrayBuffer());
+  }
   if (bytes.length !== release.archive.size) throw new HostedFetchError("size_mismatch");
   if ((await sha256Hex(bytes)) !== release.archive.sha256) throw new HostedFetchError("hash_mismatch");
   return bytes;
