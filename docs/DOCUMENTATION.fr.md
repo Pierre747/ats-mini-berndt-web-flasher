@@ -89,7 +89,7 @@ L'auteur recommande expressément de sauvegarder le firmware d'origine de la rad
 
 ![Étape 1 : choisir la variante](assets/flasher-1-fr.webp)
 
-Le flasheur s'ouvre directement sur cette étape : aucune question sur votre radio. La version **sans Bluetooth**, recommandée par l'auteur, est **présélectionnée** : cliquez sur **Continuer**. Vous pouvez choisir à la place la version **Bluetooth** expérimentale ; sa carte porte un lien **À lire avant** vers [ce qu'il faut faire après l'installation](#ble-setup).
+Le flasheur s'ouvre directement sur cette étape : aucune question sur votre radio. La version **sans Bluetooth**, recommandée par l'auteur, est **présélectionnée** : cliquez sur **Continuer**. Vous pouvez choisir à la place la version **Bluetooth** expérimentale ; sa carte porte un lien **À lire avant** vers [ce qu'il faut faire après l'installation](#ble-setup). Un doute ? Sous les cartes, **Pourquoi choisir le Bluetooth ?** mène aux [trois usages pour lesquels elle est faite](#why-ble).
 
 Chaque carte montre la dernière version connue, sa date de compilation, ses fonctions et les radios sur lesquelles elle a été testée :
 
@@ -250,6 +250,28 @@ Berndt publie deux versions du même firmware :
 | Intégration TinySA (expérimentale) | oui | oui |
 | RAM libre | normale | très faible, peut être instable |
 | Consommation | normale | plus élevée quand le BLE est actif |
+
+### Pourquoi choisir la version Bluetooth ? {#why-ble}
+
+La version **sans Bluetooth** convient à la plupart des gens : gardez-la, sauf si l'un de ces trois usages est la raison pour laquelle vous voulez cette radio.
+
+| Usage | Ce que le Bluetooth vous apporte |
+|---|---|
+| **Piloter la radio depuis un téléphone ou une tablette** | Envoyer à la radio les mêmes commandes série qu'en USB, depuis une application de terminal série Bluetooth LE (la radio apparaît comme un périphérique « Nordic UART »), sans câble. |
+| **Envoyer des séquences de commandes** | Coller plusieurs commandes d'un coup (sur plusieurs lignes) : la radio les exécute l'une après l'autre, toujours sans câble. |
+| **Secourir une radio à l'encodeur usé ou cassé** | Continuer à utiliser la radio quand son bouton ne répond plus. **C'est le but principal de l'auteur pour cette version** : il la présente comme un programme de secours pour ces radios. |
+
+Un bonus dans les trois cas : sans câble USB branché, la réception **n'est pas perturbée** par l'ordinateur pendant que vous pilotez la radio.
+
+Ce que vous perdez en échange (la liste de l'auteur lui-même) :
+
+- **Pas d'I2S** : ni SSTV, ni WeFAX, ni spectre audio, même avec le [mod micro](#i2s-mod).
+- **Très peu de mémoire libre** : la radio peut être moins stable, et la mémoire tampon des commandes reçues est petite (environ 2 000 caractères).
+- **Consommation plus élevée** quand le Bluetooth est actif (le mode **Slow** de la radio reste utilisable).
+- **Évolutions peu probables** : l'auteur indique que cette version ne sera sans doute pas développée davantage, car le Bluetooth et les futures fonctions risquent de ne pas tenir ensemble.
+- Le Bluetooth LE est fait pour de petites quantités de données et se perturbe facilement avec de si petites antennes : gardez un câble USB sous la main.
+
+**En bref :** choisissez le Bluetooth seulement si vous avez besoin de piloter la radio sans fil, ou si son encodeur flanche. Sinon, gardez la version sans Bluetooth. Vous pouvez changer à tout moment en installant l'autre version (réglages et mémoires sont réinitialisés à chaque fois, voir [Ce qui est effacé](#what-is-erased)).
 
 ### Compatibilité par radio {#compatibility}
 

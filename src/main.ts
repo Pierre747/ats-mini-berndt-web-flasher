@@ -20,6 +20,7 @@ import {
   HardDriveDownload,
   Languages,
   LifeBuoy,
+  CircleQuestionMark,
   LoaderCircle,
   PartyPopper,
   Plane,
@@ -703,6 +704,7 @@ function initFileInput(): void {
 
 function renderLinks(): void {
   for (const id of ["docs-link", "help-link"]) ($(id) as HTMLAnchorElement).href = docsUrl();
+  ($("why-ble-link") as HTMLAnchorElement).href = docsUrl("why-ble");
   for (const id of ["guestbook-link", "footer-guestbook"]) ($(id) as HTMLAnchorElement).href = guestbookUrl();
 }
 
@@ -727,7 +729,7 @@ function renderAll(): void {
 }
 
 function init(): void {
-  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
