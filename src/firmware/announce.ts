@@ -4,8 +4,9 @@
  * Both are generated from firmware/catalog.json, so they always say what the flasher really offers.
  *
  * No firmware file is ever attached on its own: the author's files are only served by the flasher, or embedded
- * unmodified in the offline kit and the Android app, with his permission. Those two are attached to the newest
- * release (scripts/publish-offline.mjs), so its notes say how to install and use them.
+ * unmodified in the offline kit and the Android app, with his permission. Those two get a release of their own for
+ * every new build of the app (tag app-r<version code>, scripts/publish-offline.mjs), so that Obtainium and the
+ * "latest" download links always see the newest app, even when the firmware has not changed.
  */
 import { publishedReleases, type Catalog, type PublishedRelease } from "./catalog";
 
@@ -46,15 +47,23 @@ export interface ReleaseNote {
   body: string;
 }
 
-/** Notes for the newest release, which carries the offline kit and the Android app. */
+/** The files of an app release, with how to install and use them. */
 function offlineFiles(site: string): string[] {
   return [
-    "**Without internet**, files attached below (the author's firmware is inside, unmodified, with his permission):",
+    "**Files attached below** (the author's firmware is inside, unmodified, with his permission):",
     "",
     `- 📱 \`ats-mini-berndt-flasher.apk\`: the Android app, fully offline. [How to install and use it](${site}documentation/#android-app) · [en français](${site}documentation/fr/#android-app)`,
     `- 💾 \`ats-mini-berndt-flasher-offline.html\`: the one-file kit for a computer (Chrome/Edge). [How to use it](${site}documentation/#offline-kit) · [en français](${site}documentation/fr/#offline-kit)`,
     "",
     "Each file comes with its `.sha256`; the `.apk.txt` gives the app's version, commit and signing certificate.",
+    "",
+  ];
+}
+
+/** The newest firmware release points to the app releases, which carry the Android app and the offline kit. */
+function offlinePointer(site: string): string[] {
+  return [
+    `**Without internet**: the [Android app](${site}documentation/#android-app) and the [one-file kit](${site}documentation/#offline-kit) carry this firmware. They are published as their own releases, named **Android app & offline kit**, one per new build of the app; the newest one is this repository's latest release.`,
     "",
   ];
 }
@@ -76,7 +85,7 @@ export function releaseNote(c: Catalog, r: PublishedRelease, siteUrl = DEFAULT_S
     ...rows,
     "",
     ...(changes.length ? ["**What's new** (see the author's page for details)", "", ...changes, ""] : []),
-    ...(withOffline ? offlineFiles(site) : []),
+    ...(withOffline ? offlinePointer(site) : []),
     `> 🇫🇷 Nouvelle version du firmware de ${c.upstream.author} (${variantList(r, VARIANT_FR)}, version du ${dateFr(r.date)}). [Installez-la depuis votre navigateur](${site}) · [Documentation](${site}documentation/fr/)`,
     "",
     "<sub>The author's firmware files are never attached on their own: they are served only by the flasher, or embedded unmodified in the offline kit and the Android app, with his permission, and checked by size and SHA-256 before use. This repository is not affiliated with the author.</sub>",
@@ -88,6 +97,32 @@ export function releaseNote(c: Catalog, r: PublishedRelease, siteUrl = DEFAULT_S
 export function releaseNotes(c: Catalog, siteUrl = DEFAULT_SITE_URL): ReleaseNote[] {
   const all = publishedReleases(c).reverse();
   return all.map((r, i) => releaseNote(c, r, siteUrl, i === all.length - 1));
+}
+
+/* ---------------- Android app and offline kit ---------------- */
+
+export const appReleaseTag = (versionCode: number): string => `app-r${versionCode}`;
+
+/**
+ * One release per build of the Android app (and of the offline kit built with it), so that each new build has its own
+ * tag: Obtainium compares tags, and a file replaced inside an existing release would go unnoticed.
+ */
+export function appReleaseNote(c: Catalog, versionName: string, versionCode: number, commit: string, siteUrl = DEFAULT_SITE_URL): ReleaseNote {
+  const site = withSlash(siteUrl);
+  const fw = publishedReleases(c)[0];
+  const inside = fw ? `${variantList(fw, VARIANT_EN)}, ${fw.label}, build of ${longDate(fw.date)}` : "the author's current builds";
+  const insideFr = fw ? `${variantList(fw, VARIANT_FR)}, version du ${dateFr(fw.date)}` : "les versions actuelles de l'auteur";
+  const body = [
+    `The flasher as an **Android app** and as a **one-file kit**, both working with no network at all. Version \`${versionName}\` (version code ${versionCode}), built from commit \`${commit.slice(0, 12)}\`.`,
+    "",
+    `Firmware inside: ${inside}.`,
+    "",
+    ...offlineFiles(site),
+    `To get each new version of the app in one tap, follow this repository with [Obtainium](${site}documentation/#android-app-updates).`,
+    "",
+    `> 🇫🇷 Le flasheur en **appli Android** et en **kit en un fichier**, sans aucun réseau. Firmware inclus : ${insideFr}. [Installer l'appli](${site}documentation/fr/#android-app) · [Le kit](${site}documentation/fr/#offline-kit) · [Mises à jour avec Obtainium](${site}documentation/fr/#android-app-updates)`,
+  ].join("\n");
+  return { tag: appReleaseTag(versionCode), name: `Android app & offline kit · r${versionCode}`, body };
 }
 
 /* ---------------- Atom feed ---------------- */
