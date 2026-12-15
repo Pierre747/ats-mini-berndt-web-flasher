@@ -773,7 +773,10 @@ The flasher also works on an **Android** phone or tablet, in **Chrome**, with no
 
 ### The Android app: no internet, no Google {#android-app}
 
-For a phone that must flash **anywhere, with no network at all**, there is also an **Android app**: the same flasher, with the author's two current firmware files inside (unmodified, with his permission, checked by SHA-256 again before every install).
+For a phone that must flash **anywhere, with no network at all**, there is also an **Android app**: the same flasher, with the author's two current firmware files inside (unmodified, with his permission, checked by SHA-256 again before every install). It is a **complete offline app**: nothing to fetch, ever, once it is on the phone.
+
+> [!TIP]
+> This app is mainly meant for **adventurers and preppers**: expeditions, remote places, blackouts, emergencies. At home with internet, the [web flasher](https://ats-mini-berndt-web-flasher.netlify.app/) does the same job with nothing to install.
 
 - **No internet permission.** Android itself prevents the app from going online: it cannot send or receive anything. The documentation and guestbook links open your browser.
 - **No Google.** No Play Store, no Google services, no tracking, no ads. It is only published here, on GitHub, with its source code.
@@ -1256,6 +1259,7 @@ Yes on Android, in Chrome, with a USB-C OTG adapter: see [Flash from an Android 
 - **Firmware**: H. J. Berndt, all rights reserved. Served unmodified by this site with his permission (December 2026, until revoked); never stored in the project's GitHub repository. [Original page](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasher**: Sam & Pierrot, MIT licence. The MIT licence does not apply to the firmware.
 - **Libraries**: [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL or MIT), [pako](https://github.com/nodeca/pako) (MIT and Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) for this page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) for the install counter and the guestbook (MIT), [altcha-lib](https://github.com/altcha-org/altcha-lib) for the guestbook's anti-spam check (MIT), [obscenity](https://github.com/jo3-l/obscenity) (MIT) and the [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0, French and German lists, a few everyday words removed) for its automatic moderation.
+- **Android logo** (README): the Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
 - **Illustrations**: original drawings made for this project. They are stylised and not affiliated with any manufacturer.
 - Not affiliated with H. J. Berndt, AMNVOLT, Espressif or Skyworks.
 

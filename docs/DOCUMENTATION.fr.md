@@ -773,7 +773,10 @@ Le flasheur fonctionne aussi sur un téléphone ou une tablette **Android**, dan
 
 ### L'appli Android : sans internet, sans Google {#android-app}
 
-Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau**, il existe aussi une **appli Android** : le même flasheur, avec à l'intérieur les deux fichiers de firmware actuels de l'auteur (non modifiés, avec son accord, revérifiés par SHA-256 avant chaque installation).
+Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau**, il existe aussi une **appli Android** : le même flasheur, avec à l'intérieur les deux fichiers de firmware actuels de l'auteur (non modifiés, avec son accord, revérifiés par SHA-256 avant chaque installation). C'est une **appli complète, 100 % hors ligne** : une fois sur le téléphone, elle n'a plus jamais rien à télécharger.
+
+> [!TIP]
+> Cette appli s'adresse surtout aux **aventuriers et aux preppers** : expéditions, coins isolés, coupures de courant ou de réseau, situations d'urgence. À la maison avec internet, le [flasheur web](https://ats-mini-berndt-web-flasher.netlify.app/) fait la même chose sans rien installer.
 
 - **Aucune permission internet.** C'est Android lui-même qui empêche l'appli d'aller en ligne : elle ne peut rien envoyer ni rien recevoir. Les liens vers la documentation et le livre d'or ouvrent votre navigateur.
 - **Sans Google.** Pas de Play Store, pas de services Google, aucun pistage, aucune publicité. Elle est publiée uniquement ici, sur GitHub, avec son code source.
@@ -1256,6 +1259,7 @@ Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depu
 - **Firmware** : H. J. Berndt, tous droits réservés. Servi sans modification par ce site avec son accord (décembre 2026, révocable) ; jamais stocké dans le dépôt GitHub du projet. [Page d'origine](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html).
 - **Flasheur** : Sam & Pierrot, licence MIT. La licence MIT ne s'applique pas au firmware.
 - **Bibliothèques** : [esptool-js](https://github.com/espressif/esptool-js) (Apache-2.0), [fflate](https://github.com/101arrowz/fflate) (MIT), icônes [Lucide](https://lucide.dev) (ISC), [SparkMD5](https://github.com/satazor/js-spark-md5) (WTFPL ou MIT), [pako](https://github.com/nodeca/pako) (MIT et Zlib), [markdown-it](https://github.com/markdown-it/markdown-it) pour cette page (MIT), [@netlify/blobs](https://github.com/netlify/primitives) pour le compteur d'installations et le livre d'or (MIT), [altcha-lib](https://github.com/altcha-org/altcha-lib) pour la vérification anti-spam du livre d'or (MIT), [obscenity](https://github.com/jo3-l/obscenity) (MIT) et la [List of Dirty, Naughty, Obscene, and Otherwise Bad Words](https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words) (CC BY 4.0, listes française et allemande, quelques mots courants retirés) pour sa modération automatique.
+- **Logo Android** (README) : le robot Android est reproduit ou modifié à partir d'une création de Google, partagée et utilisée selon les termes de la [licence Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/deed.fr).
 - **Illustrations** : dessins originaux réalisés pour ce projet. Ils sont stylisés et sans lien avec un fabricant.
 - Sans lien avec H. J. Berndt, AMNVOLT, Espressif ou Skyworks.
 
