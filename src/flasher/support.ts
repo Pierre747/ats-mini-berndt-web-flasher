@@ -55,3 +55,14 @@ export function detectSerialSupport(win: Win = window): SerialSupport {
   if (!hasSerial) return { supported: false, secureContext, family, reason: "no_web_serial", link: null };
   return { supported: true, secureContext, family, reason: "ok", link: "serial" };
 }
+
+/**
+ * Restoring a backup from the browser is hidden behind `?restore` in the page address until it has been
+ * tested on a real radio (protocol in docs/hardware-tests.md). Set to true to offer it to everyone.
+ */
+export const RESTORE_PUBLIC = false;
+
+export function restoreAllowed(win: { location?: Pick<Location, "search"> }): boolean {
+  if (RESTORE_PUBLIC) return true;
+  return new URLSearchParams(win.location?.search ?? "").has("restore");
+}

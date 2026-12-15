@@ -67,3 +67,17 @@ Phone model, Android version and timings of the maintainer's test, and the backu
 - Result reported by the maintainer: Bluetooth works on the V4 afterwards.
 - Not recorded individually: the listing of the drive after the test, whether the flasher reconnected without the BOOT button with `noserial` present, and whether a second run changed nothing (covered by unit tests only).
 - After this report the creation became automatic for every install of the Bluetooth build (no option, mentioned in the confirmation dialog).
+
+## Pending — restore from the browser, test address `?restore`
+
+Built 2026-12-15, **not yet tested on hardware**. Hidden behind `?restore` (`RESTORE_PUBLIC = false` in `src/flasher/support.ts`) until this protocol passes on a real radio.
+
+What the flasher does: checks that the file is exactly the size of the detected flash, starts with a valid ESP32-S3 bootloader and partition table, and matches its `.sha256` file when one is picked with it; warns (tick box) when the MAC in the file name is another radio's; asks for an explicit "everything is replaced" confirmation; writes the whole file at 0x0 with flash mode, frequency and size kept; compares the MD5 computed by the chip over the whole flash with the file's; resets the radio.
+
+Protocol (maintainer's V4):
+
+1. Open the flasher with `?restore`, connect, make a web backup (`.bin` + `.sha256`). Note one or two settings on the radio (volume, band) and the files on its USB drive.
+2. Install the other build (for example the Bluetooth one), check that the radio starts with it.
+3. Advanced → **Restore a backup**, pick the `.bin` and its `.sha256` together. Check the dialog (file, SHA-256 matches, same radio), confirm.
+4. Note the duration. The success message must show the MD5. Switch the radio off and on.
+5. Check: the original build runs again, the noted settings are back, the USB drive shows the same files.

@@ -18,6 +18,7 @@ import {
   Download,
   FileArchive,
   HardDriveDownload,
+  HardDriveUpload,
   Languages,
   LifeBuoy,
   CircleQuestionMark,
@@ -43,7 +44,8 @@ import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
 import { NativeUsbSerialPort, toBase64 } from "./flasher/native-usb";
-import { detectSerialSupport } from "./flasher/support";
+import { detectSerialSupport, restoreAllowed } from "./flasher/support";
+import { RestoreError, checkBackup, shaFileText, type BackupCheck } from "./flasher/restore";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
 import { radioArt } from "./ui/art";
@@ -306,6 +308,7 @@ async function fetchHosted(): Promise<void> {
 function errorText(e: unknown): string {
   if (e instanceof ArchiveError) return t(`archive.${e.code}`);
   if (e instanceof ImageError) return t(`image.${e.code}`);
+  if (e instanceof RestoreError) return t(`restore.${e.code}`);
   if (e instanceof FlashError) return e.code === "unknown" ? t("error.unknown", { message: e.message }) : t(`error.${e.code}`);
   return t("error.unknown", { message: e instanceof Error ? e.message : String(e) });
 }
@@ -405,6 +408,7 @@ function renderDevice(): void {
   $("connect-btn").hidden = Boolean(session);
   $("disconnect-btn").hidden = !session;
   ($("backup-btn") as HTMLButtonElement).disabled = !session || state.busy;
+  ($("restore-btn") as HTMLButtonElement).disabled = !session || state.busy;
   if (!session) {
     out.replaceChildren();
     return;
@@ -438,6 +442,91 @@ function resetFinished(): void {
 }
 
 /** "Flash another radio": back to the very start, as on a fresh visit (port released, every choice cleared). */
+let backupDone = false;
+
+/** The discreet "back up first?" line: once connected, before the first install, until a backup is made. */
+function renderBackupNudge(): void {
+  $("backup-nudge").hidden = !session || state.busy || finished || backupDone;
+}
+
+/* ---------------- restore (hidden behind ?restore until tested on hardware) ---------------- */
+
+function restoreProgress(p: ProgressEvent): void {
+  const pct = p.total ? Math.min(100, Math.floor((p.done / p.total) * 100)) : 0;
+  if (p.phase === "writing") setProgress(t("restore.writing", { pct }), pct);
+  else setProgress(t("progress.verifying"), null);
+}
+
+/** Explicit confirmation for a restore: the whole flash is rewritten. */
+function confirmRestore(fileName: string, c: BackupCheck): Promise<boolean> {
+  const dlg = $("restore-dialog") as HTMLDialogElement;
+  $("restore-summary").textContent = `${fileName} · ${formatBytes(c.size)} · SHA-256 ${c.sha256.slice(0, 12)}…`;
+  $("restore-target").textContent = t("confirm.target", { chip: session!.device.description, flash: session!.device.flashSize ?? "?" });
+  $("restore-sha-ok").hidden = c.shaFileMatches !== true;
+  $("restore-sha-none").hidden = c.shaFileMatches !== null;
+  $("restore-other-radio").hidden = c.sameRadio !== false;
+  $("restore-unknown-radio").hidden = c.sameRadio !== null;
+  const ack = $("ack-restore") as HTMLInputElement;
+  const ackOther = $("ack-restore-other") as HTMLInputElement;
+  const go = $("restore-go") as HTMLButtonElement;
+  ack.checked = false;
+  ackOther.checked = false;
+  const update = () => {
+    go.disabled = !ack.checked || (c.sameRadio === false && !ackOther.checked);
+  };
+  update();
+  ack.onchange = update;
+  ackOther.onchange = update;
+  dlg.returnValue = "";
+  dlg.showModal();
+  return new Promise((resolve) => {
+    dlg.addEventListener("close", () => resolve(dlg.returnValue === "go" && !go.disabled), { once: true });
+  });
+}
+
+async function restoreFrom(files: File[]): Promise<void> {
+  if (!session || state.busy) return;
+  $("result").replaceChildren();
+  const bin = files.find((f) => !/\.sha256$/i.test(f.name));
+  const shaFile = files.find((f) => /\.sha256$/i.test(f.name));
+  if (!bin) {
+    $("result").replaceChildren(h("p", { class: "callout warn" }, t("restore.no_bin")));
+    return;
+  }
+  let data: Uint8Array;
+  let check: BackupCheck;
+  try {
+    data = new Uint8Array(await bin.arrayBuffer());
+    check = await checkBackup(data, bin.name, session.device, shaFile ? await shaFile.text() : undefined);
+    log(`Restore file ${bin.name}: ${check.size} bytes, SHA-256 ${check.sha256}, same radio: ${check.sameRadio}, .sha256: ${check.shaFileMatches}`);
+  } catch (e) {
+    log(`Restore file refused: ${(e as Error).message}`);
+    $("result").replaceChildren(h("p", { class: "callout danger" }, t("restore.refused", { reason: errorText(e) })));
+    return;
+  }
+  if (!(await confirmRestore(bin.name, check))) {
+    log("Restore cancelled by the user.");
+    return;
+  }
+  state.busy = true;
+  renderAll();
+  try {
+    log(`Restoring ${bin.name} at 0x0 (whole flash)`);
+    const { md5 } = await session.restore(data, check.md5, restoreProgress);
+    hideProgress();
+    await session.reset();
+    log(`Restore verified: MD5 ${md5}`);
+    $("result").replaceChildren(
+      h("div", { class: "callout ok" }, h("strong", {}, t("restore.done_title")), h("p", {}, t("restore.done", { md5 }))),
+    );
+  } catch (e) {
+    showError(e);
+  } finally {
+    state.busy = false;
+    renderAll();
+  }
+}
+
 async function startOver(): Promise<void> {
   if (state.busy) return;
   const closing = session;
@@ -518,6 +607,7 @@ async function connect(): Promise<void> {
   setProgress(t("progress.connecting"), null);
   try {
     session = await FlasherSession.connect(port, terminal);
+    backupDone = false;
     state.connected = true;
     log(`Connected: ${session.device.description}, flash ${session.device.flashSize ?? "unknown"}`);
     hideProgress();
@@ -700,6 +790,9 @@ async function backup(): Promise<void> {
     const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
     const name = `ats-mini-backup-${session.device.mac.replace(/:/g, "")}-${stamp}.bin`;
     saveFile(name, data);
+    // The hash next to the backup, in the `sha256sum` format, so that a restore (web or command line) can check it.
+    saveFile(`${name}.sha256`, new TextEncoder().encode(shaFileText(sha, name)));
+    backupDone = true;
     log(`Backup ${name}: ${data.length} bytes, SHA-256 ${sha}`);
     $("result").replaceChildren(h("div", { class: "callout ok" }, t("backup.done", { name, size: formatBytes(data.length), sha })));
     hideProgress();
@@ -757,11 +850,12 @@ function renderAll(): void {
   renderDevice();
   renderInstallState();
   renderRitual();
+  renderBackupNudge();
   renderLinks();
 }
 
 function init(): void {
-  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark, Plane } });
+  createIcons({ icons: { BookHeart, BookOpen, CodeXml, Languages, SunMoon, Download, FileArchive, Usb, Unplug, HardDriveDownload, HardDriveUpload, Zap, Power, Cable, ShieldCheck, SlidersHorizontal, ArrowLeft, ArrowRight, ArrowDown, LifeBuoy, CircleQuestionMark, Plane } });
   $("hero-art").append(radioArt("ats-mini-v4", { animated: true, waves: true }));
   initTheme();
   initFileInput();
@@ -769,6 +863,15 @@ function init(): void {
   $("disconnect-btn").addEventListener("click", () => void disconnect());
   $("install-btn").addEventListener("click", () => void install());
   $("backup-btn").addEventListener("click", () => void backup());
+  $("backup-nudge-btn").addEventListener("click", () => void backup());
+  $("restore-block").hidden = !restoreAllowed(window);
+  const restoreInput = $("restore-input") as HTMLInputElement;
+  $("restore-btn").addEventListener("click", () => restoreInput.click());
+  restoreInput.addEventListener("change", () => {
+    const files = [...(restoreInput.files ?? [])];
+    restoreInput.value = "";
+    if (files.length) void restoreFrom(files);
+  });
   $("back-btn").addEventListener("click", () => goTo((step > 2 ? step - 1 : 2) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());

@@ -150,6 +150,8 @@ Le flasheur dialogue avec le bootloader de l'ESP32-S3 et affiche la puce, la tai
 > [!NOTE]
 > Quand le flasheur se connecte, l'**écran de la radio s'éteint**. C'est normal : la puce est passée en mode téléchargement. Il revient après l'installation, quand vous éteignez puis rallumez la radio.
 
+Une fois connectée, une ligne discrète sous le nom de la radio propose **Gardez d'abord une copie de votre radio** ([sauvegarde web](#web-backup)) : facultatif, mais c'est le seul moyen de retrouver exactement ce qu'il y a aujourd'hui sur la radio.
+
 4. Cliquez sur **Installer**. Une fenêtre de confirmation résume ce qui va être écrit et où. Cochez **J'ai compris que mes réglages seront réinitialisés**, puis **Installer maintenant**.
 5. La barre de progression montre l'écriture, puis la vérification. Ne **débranchez pas** la radio pendant ce temps.
 6. Quand **C'est fait !** s'affiche, éteignez puis rallumez la radio.
@@ -433,11 +435,13 @@ La plupart des lecteurs le trouvent aussi tout seuls si vous leur donnez l'adres
 
 ### Sauvegarde depuis le navigateur {#web-backup}
 
-À l'étape 3, connectez la radio, ouvrez **Avancé** et cliquez sur **Sauvegarder toute la flash**. Le flasheur :
+À l'étape 3, connectez la radio. Sous le nom de la radio, une ligne discrète propose **Gardez d'abord une copie de votre radio** (elle disparaît une fois la sauvegarde faite ou l'installation terminée) ; la même sauvegarde reste toujours dans **Avancé → Sauvegarder toute la flash**. Le flasheur :
 
 1. lit toute la flash (4, 8 ou 16 Mo selon votre radio),
 2. demande à la puce de calculer le MD5 de la même zone et le compare à ce qu'il a reçu,
-3. enregistre le fichier dans votre dossier **Téléchargements** sous le nom `ats-mini-backup-<MAC>-<date>.bin` et affiche son SHA-256.
+3. enregistre le fichier dans votre dossier **Téléchargements** sous le nom `ats-mini-backup-<MAC>-<date>.bin`, avec à côté un petit fichier `.sha256` (même format que `sha256sum`), et affiche son SHA-256.
+
+Le navigateur peut demander une fois si ce site peut **télécharger plusieurs fichiers** : acceptez, sinon le fichier `.sha256` n'est pas enregistré. Gardez les deux fichiers ensemble, sur votre ordinateur et sur un second support.
 
 La sauvegarde web reste marquée **expérimentale** : un premier test sur un ATS Mini V4 était identique octet pour octet sur les zones connues du firmware, et la comparaison avec une sauvegarde en ligne de commande est en cours. Gardez une [sauvegarde en ligne de commande](#cli-backup) comme référence.
 
@@ -582,11 +586,11 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # doit co
 > [!CAUTION]
 > La restauration **réécrit toute la flash**. Ne restaurez que **votre propre** sauvegarde, faite sur **cette** radio.
 
-Ouvrez un terminal où `ATS_PORT` et `ATS_BACKUP` sont définis (étapes 2 et 4), ou redéfinissez-les avec votre port et votre fichier de sauvegarde.
+Ouvrez un terminal où `ATS_PORT` et `ATS_BACKUP` sont définis (étapes 2 et 4), ou redéfinissez-les avec votre port et votre fichier de sauvegarde. Pour une sauvegarde faite dans le navigateur, placez-vous d'abord dans son dossier (`cd` vers vos Téléchargements) : son fichier `.sha256` nomme la sauvegarde sans dossier.
 
 ::: os
 ```powershell windows
-$expected = (Get-Content "$env:ATS_BACKUP.sha256").Trim()
+$expected = ((Get-Content "$env:ATS_BACKUP.sha256" -Raw).Trim() -split '\s+')[0].ToLower()
 $actual = (Get-FileHash -Algorithm SHA256 $env:ATS_BACKUP).Hash.ToLower()
 if ($expected -eq $actual) { "OK" } else { "MISMATCH - do not restore" }   # doit afficher « OK »
 esptool --chip esp32s3 --port $env:ATS_PORT write-flash --flash-size keep 0 $env:ATS_BACKUP

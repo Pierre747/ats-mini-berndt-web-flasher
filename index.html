@@ -112,6 +112,7 @@
           <button id="disconnect-btn" class="btn ghost" type="button" hidden><i data-lucide="unplug" aria-hidden="true"></i><span data-i18n="step4.disconnect"></span></button>
         </div>
         <div id="device-info" class="pre-install" aria-live="polite"></div>
+        <p id="backup-nudge" class="backup-nudge pre-install" hidden><i data-lucide="hard-drive-download" aria-hidden="true"></i><span data-i18n="backup.nudge_q"></span> <button id="backup-nudge-btn" class="link-btn" type="button" data-i18n="backup.nudge"></button></p>
 
         <div class="row center pre-install">
           <button id="install-btn" class="btn primary big" type="button" disabled><i data-lucide="zap" aria-hidden="true"></i><span data-i18n="step4.install"></span></button>
@@ -133,6 +134,12 @@
           <hr />
           <p class="small muted" data-i18n="backup.lead"></p>
           <button id="backup-btn" class="btn ghost" type="button" disabled><i data-lucide="hard-drive-download" aria-hidden="true"></i><span data-i18n="backup.start"></span></button>
+          <div id="restore-block" hidden>
+            <hr />
+            <p class="small muted" data-i18n="restore.lead"></p>
+            <button id="restore-btn" class="btn ghost" type="button" disabled><i data-lucide="hard-drive-upload" aria-hidden="true"></i><span data-i18n="restore.start"></span></button>
+            <input id="restore-input" type="file" accept=".bin,.sha256" multiple hidden />
+          </div>
           <hr />
           <details class="log">
             <summary data-i18n="progress.log"></summary>
@@ -170,6 +177,27 @@
         <div class="row end">
           <button value="cancel" class="btn ghost" type="submit" data-i18n="confirm.cancel"></button>
           <button id="confirm-go" value="go" class="btn primary" type="submit" disabled data-i18n="confirm.go"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="restore-dialog" aria-labelledby="restore-title">
+      <form method="dialog">
+        <div class="dialog-icon"><i data-lucide="hard-drive-upload" aria-hidden="true"></i></div>
+        <h2 id="restore-title" data-i18n="restore.title"></h2>
+        <p id="restore-summary" class="mono"></p>
+        <p id="restore-target" class="small muted"></p>
+        <p id="restore-sha-ok" class="small muted" data-i18n="restore.sha_ok" hidden></p>
+        <p id="restore-sha-none" class="small muted" data-i18n="restore.sha_none" hidden></p>
+        <p id="restore-unknown-radio" class="small muted" data-i18n="restore.unknown_radio" hidden></p>
+        <div id="restore-other-radio" hidden>
+          <p class="callout warn" data-i18n="restore.other_radio"></p>
+          <label class="check"><input id="ack-restore-other" type="checkbox" /><span data-i18n="restore.ack_other"></span></label>
+        </div>
+        <p class="callout danger" data-i18n="restore.warning"></p>
+        <label class="check"><input id="ack-restore" type="checkbox" /><span data-i18n="restore.ack"></span></label>
+        <div class="row end">
+          <button value="cancel" class="btn ghost" type="submit" data-i18n="confirm.cancel"></button>
+          <button id="restore-go" value="go" class="btn primary" type="submit" disabled data-i18n="restore.go"></button>
         </div>
       </form>
     </dialog>

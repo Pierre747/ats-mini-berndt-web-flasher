@@ -94,8 +94,13 @@ async function installBle(beforeInstall: () => void = () => undefined, known = t
 
 describe("Flash another radio", () => {
   it("goes back to the very first step with every choice cleared and the port released", async () => {
-    await installBle();
+    await installBle(() => {
+      // connected, before the install: the discreet "back up first?" line is there; restore stays hidden without ?restore
+      expect(q("#backup-nudge").hidden).toBe(false);
+      expect(q("#restore-block").hidden).toBe(true);
+    });
     expect(q("#panel-4").classList.contains("finished")).toBe(true);
+    expect(q("#backup-nudge").hidden).toBe(true);
     // the anonymous counter answered: its number is shown on the success screen
     const count = q("#result .flash-count");
     expect(count.hidden).toBe(false);

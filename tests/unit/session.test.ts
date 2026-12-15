@@ -161,4 +161,27 @@ describe("FlasherSession", () => {
     };
     await expect(session.backup()).rejects.toMatchObject({ code: "verify_failed" });
   });
+
+  it("restores a whole-flash backup at 0x0 with flash parameters kept, and checks the whole flash", async () => {
+    const { session, calls, flash } = await setup({ flashSize: "4MB" });
+    const data = new Uint8Array(4 * 1048576).fill(0x5a);
+    const { md5 } = await session.restore(data, md5Hex(data));
+    expect(md5).toBe(md5Hex(data));
+    expect(calls).toContain("write:0:keep:keep:keep:false");
+    expect(flash[123]).toBe(0x5a);
+  });
+
+  it("refuses to restore anything but the checked, whole-flash data", async () => {
+    const { session, calls } = await setup({ flashSize: "4MB" });
+    const data = new Uint8Array(4 * 1048576).fill(0x5a);
+    await expect(session.restore(data.subarray(0, 1024), md5Hex(data))).rejects.toMatchObject({ code: "image_not_checked" });
+    await expect(session.restore(data, "0".repeat(32))).rejects.toMatchObject({ code: "image_not_checked" });
+    expect(calls.some((c) => c.startsWith("write"))).toBe(false);
+  });
+
+  it("reports a restore whose written data does not verify", async () => {
+    const { session } = await setup({ flashSize: "4MB", corruptWrite: true });
+    const data = new Uint8Array(4 * 1048576).fill(0x5a);
+    await expect(session.restore(data, md5Hex(data))).rejects.toMatchObject({ code: "verify_failed" });
+  });
 });

@@ -258,7 +258,7 @@ export class FlasherSession {
     }
   }
 
-  /** Read the whole detected flash (experimental; not yet validated on hardware). */
+  /** Read the whole detected flash, checked against the MD5 computed by the chip (experimental). */
   async backup(onProgress?: (p: ProgressEvent) => void): Promise<Uint8Array> {
     const size = this.device.flashSizeBytes;
     if (!size) throw new FlashError("flash_size_unknown", "The flash size could not be detected");
@@ -276,6 +276,39 @@ export class FlasherSession {
         throw new FlashError("verify_failed", `Backup MD5 ${fileMd5} does not match flash MD5 ${flashMd5}`);
       }
       return data;
+    } catch (e) {
+      if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
+      throw classify(e);
+    }
+  }
+
+  /**
+   * Write a whole-flash backup back at 0x0 (checked first by restore.ts/checkBackup), then compare the MD5
+   * the chip computes over the whole flash with the file's. Flash parameters are kept as in the backup.
+   */
+  async restore(data: Uint8Array, expectedMd5: string, onProgress?: (p: ProgressEvent) => void): Promise<{ md5: string }> {
+    if (!this.device.flashSizeBytes || data.length !== this.device.flashSizeBytes) {
+      throw new FlashError("image_not_checked", "A restore must cover exactly the whole flash");
+    }
+    if (md5Hex(data) !== expectedMd5) throw new FlashError("image_not_checked", "The data to write is not the checked backup");
+    this.checkAlive();
+    try {
+      await this.loader.writeFlash({
+        fileArray: [{ data, address: 0x0 }],
+        flashMode: "keep",
+        flashFreq: "keep",
+        flashSize: "keep",
+        eraseAll: false,
+        compress: true,
+        reportProgress: (_i, written, total) => onProgress?.({ phase: "writing", done: written, total }),
+        calculateMD5Hash: (image) => md5Hex(image),
+      });
+      this.checkAlive();
+      onProgress?.({ phase: "verifying", done: 0, total: 1 });
+      const flashMd5 = await this.loader.flashMd5sum(0x0, data.length);
+      onProgress?.({ phase: "verifying", done: 1, total: 1 });
+      if (flashMd5 !== expectedMd5) throw new FlashError("verify_failed", `Flash MD5 ${flashMd5} does not match backup MD5 ${expectedMd5}`);
+      return { md5: flashMd5 };
     } catch (e) {
       if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
       throw classify(e);
