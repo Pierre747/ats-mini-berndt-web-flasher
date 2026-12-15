@@ -780,12 +780,28 @@ For a phone that must flash **anywhere, with no network at all**, there is also 
 - **Signed and verifiable.** Each version comes with its SHA-256 and is signed with the project's own key. Anyone can [rebuild it from the source](#apk-build) and check that it is the same app.
 
 1. On the phone, download [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (also listed with its SHA-256 on the [releases page](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
-2. Open it from the download notification or the **Files** app. Android asks to allow installing apps from this source (Chrome or Files): allow it, go back, then tap **Install**.
-3. If **Play Protect** warns about an unknown app, tap **More details**, then **Install anyway**. The app collects nothing, so there is nothing to scan.
-4. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks to allow access to the radio: tick **Always open** if you like, then **OK**. Backups are saved in **Downloads**.
+   If the download stays stuck at 100% (common in a browser tab opened from another app, such as a chat or mail app), the file is usually already there: look in **Files**, **Downloads**. Otherwise open the link in the browser itself (**⋮**, then **Open in Chrome** or **Open in Brave**) and download it again.
+2. Open it from the download notification or the **Files** app and install it. Android shows one or two warnings on the way: they are expected for any app that does not come from the Play Store. [Step by step below](#android-app-install).
+3. Connect the radio with a **USB-C OTG** adapter or a USB-C to USB-C **data** cable, open **ATS Flasher** and flash as usual. When you tap **Connect**, Android asks whether **ATS Flasher** may access the radio: tap **OK**. Android asks again after each unplugging, which is normal. Backups are saved in **Downloads**.
+
+> [!NOTE]
+> Plugging the radio in does not open anything by itself. That is on purpose: if you also have another USB serial app (such as Serial USB Terminal), Android does not ask you which app to use. Open **ATS Flasher** yourself, then tap **Connect**.
+
+#### Installing step by step: the expected warnings {#android-app-install}
+
+Android protects you from apps found on the internet, so it asks you to confirm twice. Both screens are normal for an app published outside the Play Store, such as this one.
+
+1. **Allow this source, once.** The first time, Android says that, for your security, your phone is not allowed to install unknown apps from this source (the browser or **Files**). Tap **Settings**, turn on **Allow from this source**, then go back: the installation screen comes back. Tap **Install**.
+2. **Play Protect.** Google's Play Protect may then say that the app is unknown, or even block it as unsafe, simply because Google has never seen it. Tap **More details** (or the small arrow), then **Install anyway**. If it offers to **send the app for scanning**, either answer works: the app contains nothing about you.
+3. The app appears as **ATS Flasher**. You can turn **Allow from this source** off again in the settings if you like.
+
+> [!TIP]
+> Why trust it anyway? The app has **no internet permission** (Android shows it in **App info**, **Permissions**: there is none to grant except USB access), its source code is public, and its signature can be [checked](#android-app). Nobody else can publish an update to it.
 
 > [!NOTE]
 > The app does not update itself (it has no internet). A new version is published for every new firmware and every change of the flasher: download it again and install it over the old one. Android refuses an update signed by anybody else, which protects you from a fake.
+>
+> To be told about new versions and install them in one tap, you can use **Obtainium**, a free open-source app that follows GitHub Releases directly (no store, no account). Add `https://github.com/Pierre747/ats-mini-berndt-web-flasher` in Obtainium; it then tells you when a new release is published.
 
 > [!TIP]
 > To check the download on a computer, compare its SHA-256 with the `.sha256` file of the release, as for the [offline kit](#offline-kit) (`Get-FileHash`, `shasum -a 256` or `sha256sum` on `ats-mini-berndt-flasher.apk`). On the phone, the free app **AppVerifier** (F-Droid) shows the signing certificate's SHA-256. It must be, for every version:

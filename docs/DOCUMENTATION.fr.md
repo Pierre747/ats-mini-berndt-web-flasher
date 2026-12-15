@@ -780,12 +780,28 @@ Pour un téléphone qui doit pouvoir flasher **n'importe où, sans aucun réseau
 - **Signée et vérifiable.** Chaque version est accompagnée de son SHA-256 et signée avec la clé du projet. N'importe qui peut [la reconstruire depuis le code source](#apk-build) et vérifier que c'est bien la même appli.
 
 1. Sur le téléphone, téléchargez [ats-mini-berndt-flasher.apk](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest/download/ats-mini-berndt-flasher.apk) (aussi listé avec son SHA-256 sur la [page des versions](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases/latest)).
-2. Ouvrez-le depuis la notification de téléchargement ou l'appli **Fichiers**. Android demande d'autoriser l'installation d'applis depuis cette source (Chrome ou Fichiers) : autorisez, revenez en arrière, puis touchez **Installer**.
-3. Si **Play Protect** prévient qu'il s'agit d'une appli inconnue, touchez **Plus de détails**, puis **Installer quand même**. L'appli ne collecte rien, il n'y a donc rien à analyser.
-4. Branchez la radio avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C **de données**, ouvrez **ATS Flasher** et flashez comme d'habitude. Quand vous touchez **Connecter**, Android demande d'autoriser l'accès à la radio : cochez **Toujours ouvrir** si vous voulez, puis **OK**. Les sauvegardes sont enregistrées dans **Téléchargements**.
+   Si le téléchargement reste bloqué à 100 % (fréquent dans un onglet de navigateur ouvert depuis une autre appli, comme une messagerie ou un client mail), le fichier est en général déjà là : regardez dans **Fichiers**, **Téléchargements**. Sinon, ouvrez le lien dans le navigateur lui-même (**⋮**, puis **Ouvrir dans Chrome** ou **Ouvrir dans Brave**) et retéléchargez-le.
+2. Ouvrez-le depuis la notification de téléchargement ou l'appli **Fichiers** et installez-le. Android affiche un ou deux avertissements en chemin : ils sont normaux pour toute appli qui ne vient pas du Play Store. [Pas à pas ci-dessous](#android-app-install).
+3. Branchez la radio avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C **de données**, ouvrez **ATS Flasher** et flashez comme d'habitude. Quand vous touchez **Connecter**, Android demande si **ATS Flasher** peut accéder à la radio : touchez **OK**. Android redemande après chaque débranchement, c'est normal. Les sauvegardes sont enregistrées dans **Téléchargements**.
+
+> [!NOTE]
+> Brancher la radio n'ouvre rien tout seul. C'est voulu : si vous avez aussi une autre appli série USB (comme Serial USB Terminal), Android ne vous demande pas quelle appli utiliser. Ouvrez vous-même **ATS Flasher**, puis touchez **Connecter**.
+
+#### Installer pas à pas : les avertissements attendus {#android-app-install}
+
+Android vous protège des applis trouvées sur internet, il vous demande donc de confirmer deux fois. Ces deux écrans sont normaux pour une appli publiée en dehors du Play Store, comme celle-ci.
+
+1. **Autoriser cette source, une seule fois.** La première fois, Android indique que, pour votre sécurité, votre téléphone n'est pas autorisé à installer des applis inconnues depuis cette source (le navigateur ou **Fichiers**). Touchez **Paramètres**, activez **Autoriser cette source**, puis revenez en arrière : l'écran d'installation réapparaît. Touchez **Installer**.
+2. **Play Protect.** Play Protect, de Google, peut ensuite dire que l'appli est inconnue, voire la bloquer comme dangereuse, simplement parce que Google ne l'a jamais vue. Touchez **Plus de détails** (ou la petite flèche), puis **Installer quand même**. S'il propose d'**envoyer l'appli pour analyse**, les deux réponses conviennent : l'appli ne contient rien sur vous.
+3. L'appli apparaît sous le nom **ATS Flasher**. Vous pouvez désactiver **Autoriser cette source** dans les paramètres ensuite si vous le souhaitez.
+
+> [!TIP]
+> Pourquoi lui faire confiance malgré tout ? L'appli n'a **aucune permission internet** (Android l'affiche dans **Infos sur l'appli**, **Autorisations** : il n'y a rien à accorder à part l'accès USB), son code source est public et sa signature peut être [vérifiée](#android-app). Personne d'autre ne peut publier de mise à jour à sa place.
 
 > [!NOTE]
 > L'appli ne se met pas à jour toute seule (elle n'a pas internet). Une nouvelle version est publiée à chaque nouveau firmware et à chaque évolution du flasheur : retéléchargez-la et installez-la par-dessus l'ancienne. Android refuse une mise à jour signée par quelqu'un d'autre, ce qui vous protège d'une contrefaçon.
+>
+> Pour être prévenu des nouvelles versions et les installer d'un geste, vous pouvez utiliser **Obtainium**, une appli gratuite et open source qui suit directement les versions GitHub (sans store, sans compte). Ajoutez `https://github.com/Pierre747/ats-mini-berndt-web-flasher` dans Obtainium : il vous prévient ensuite quand une nouvelle version est publiée.
 
 > [!TIP]
 > Pour vérifier le téléchargement sur un ordinateur, comparez son SHA-256 avec le fichier `.sha256` de la version, comme pour le [kit hors ligne](#offline-kit) (`Get-FileHash`, `shasum -a 256` ou `sha256sum` sur `ats-mini-berndt-flasher.apk`). Sur le téléphone, l'appli gratuite **AppVerifier** (F-Droid) affiche le SHA-256 du certificat de signature. Pour toutes les versions, il doit être :
