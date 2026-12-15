@@ -140,11 +140,13 @@ describe("Choosing the link", () => {
   it("keeps Web Serial on desktop, even with ?android", () => {
     expect(detectSerialSupport(win(DESKTOP, { serial: true, usb: true, search: "?android" })).link).toBe("serial");
   });
-  it("uses WebUSB on Android only with the test address while it is not public", () => {
-    expect(detectSerialSupport(win(ANDROID, { usb: true })).reason).toBe("no_web_serial");
+  it("uses WebUSB on Android for everyone", () => {
+    expect(detectSerialSupport(win(ANDROID, { usb: true })).reason).toBe("ok_usb");
     expect(detectSerialSupport(win(ANDROID, { usb: true, search: "?android" })).link).toBe("usb");
     // Chrome 148+ on Android may also expose Web Serial: WebUSB is still preferred there.
-    expect(detectSerialSupport(win(ANDROID, { serial: true, usb: true, search: "?android" })).link).toBe("usb");
-    expect(detectSerialSupport(win(ANDROID, { serial: true, usb: true })).link).toBe("serial");
+    expect(detectSerialSupport(win(ANDROID, { serial: true, usb: true })).link).toBe("usb");
+  });
+  it("refuses Android browsers without WebUSB", () => {
+    expect(detectSerialSupport(win(ANDROID, {})).reason).toBe("no_web_serial");
   });
 });

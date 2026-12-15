@@ -19,7 +19,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - undo | [Revenir à mon ancien firmware](#restore) | Restaurer une sauvegarde faite sur cette radio.
 - radio | [Savoir quelle version choisir](#variants) | Avec ou sans Bluetooth, et ce qui est testé sur quelle radio.
 - terminal | [Faire fonctionner le port de la radio](#serial-port) | Windows, macOS ou Linux : trouver le port, l'ouvrir, régler l'accès.
-- usb | [Flasher depuis un téléphone Android](#android) | Sans ordinateur, avec deux applications.
+- usb | [Flasher depuis un téléphone Android](#android) | Dans Chrome, avec un adaptateur USB-C OTG. Sans application ni ordinateur.
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
@@ -29,7 +29,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 
 ## Démarrage rapide {#quick-start}
 
-1. Ouvrez le flasheur dans **Chrome, Edge, Chromium ou Opera sur ordinateur**.
+1. Ouvrez le flasheur dans **Chrome, Edge, Chromium ou Opera sur ordinateur**, ou dans **Chrome sur un téléphone Android** ([détails](#android)).
 2. Gardez le **firmware sans Bluetooth** (recommandé, présélectionné) ou choisissez la version Bluetooth expérimentale. Vous n'avez **pas** besoin de connaître le modèle de votre ATS Mini.
 ::: if hosted
 3. Le flasheur **récupère le firmware pour vous** et le vérifie. Attendez **Fichier vérifié**, puis **Continuer**.
@@ -55,8 +55,8 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 |---|---|
 | Radio | Un ATS Mini (ESP32-S3 + SI4732/SI4735) avec **au moins 4 Mo de flash** |
 | Câble | Un câble USB-C qui transporte les **données** (beaucoup de câbles bon marché ne font que charger) |
-| Ordinateur | Windows, macOS, Linux ou ChromeOS avec un navigateur de bureau |
-| Navigateur | Chrome, Edge, Chromium ou Opera, version 89 ou plus récente ([détails](#browsers)) |
+| Ordinateur ou téléphone | Windows, macOS, Linux ou ChromeOS avec un navigateur de bureau, ou un téléphone ou une tablette Android avec un adaptateur USB-C OTG |
+| Navigateur | Chrome, Edge, Chromium ou Opera, version 89 ou plus récente ; sous Android, Chrome ([détails](#browsers)) |
 ::: if hosted
 | Firmware | Rien à télécharger : le flasheur récupère le fichier de l'auteur et le vérifie |
 ::: endif
@@ -532,7 +532,7 @@ esptool --chip esp32s3 --port "$ATS_PORT" write-flash --flash-size keep 0 "$ATS_
 
 ## Navigateurs et ordinateurs {#browsers}
 
-Le flasheur utilise **Web Serial**, que seuls certains navigateurs prennent en charge :
+Sur ordinateur, le flasheur utilise **Web Serial** ; sous Android, il utilise **WebUSB**. Seuls certains navigateurs les prennent en charge :
 
 | Navigateur | Fonctionne |
 |---|---|
@@ -540,7 +540,8 @@ Le flasheur utilise **Web Serial**, que seuls certains navigateurs prennent en c
 | Brave et autres navigateurs basés sur Chromium | Web Serial parfois désactivé ; non testé |
 | Firefox, Safari | non |
 | Navigateurs sur iPhone et iPad | non |
-| Android | pas avec ce flasheur ; voir [Flasher depuis un téléphone Android](#android) |
+| Chrome sous Android (WebUSB) | oui, voir [Flasher depuis un téléphone Android](#android) |
+| Autres navigateurs sous Android | non testé |
 
 La page doit être servie en **HTTPS** (ou `localhost` pendant le développement).
 
@@ -620,7 +621,7 @@ Un seul programme peut utiliser le port à la fois, sous Windows (« Accès refu
 
 | Message | Que faire |
 |---|---|
-| Web Serial n'est pas disponible dans ce navigateur | Utilisez Chrome, Edge, Chromium ou Opera sur ordinateur ([détails](#browsers)). |
+| Web Serial n'est pas disponible dans ce navigateur | Utilisez Chrome, Edge, Chromium ou Opera sur ordinateur, ou Chrome sous Android ([détails](#browsers)). |
 | Web Serial nécessite une page sécurisée | Ouvrez le flasheur en `https://`. |
 ::: if hosted
 | Le firmware n'a pas pu être téléchargé | Vérifiez votre connexion internet et cliquez sur **Obtenir le firmware**. Si l'échec persiste, utilisez **Utiliser mon propre fichier** avec le ZIP de la page de l'auteur. |
@@ -663,9 +664,21 @@ La **ROM de démarrage** de l'ESP32-S3 **ne peut pas être effacée** : une radi
 6. **Le disque USB n'apparaît plus.** La procédure de réparation de l'auteur utilise une image spéciale, `targetDRIVE.bin`, disponible sur sa page : effacer toute la flash, écrire `targetDRIVE.bin` en 0x0, allumer et laisser tourner plus de 10 secondes, éteindre, puis allumer encodeur enfoncé (le disque apparaît, vide), éteindre et rallumer, puis allumer encore une fois encodeur enfoncé : un fichier `test.txt` doit maintenant être présent. Réinstallez ensuite le firmware. Cette image n'est pas dans notre catalogue : le flasheur l'affichera comme fichier inconnu.
 7. **Revenir à une version précédente.** L'auteur propose aussi sur sa page un firmware précédent comme solution de repli, et un firmware historique de mai 2025. Ils ne sont pas non plus dans notre catalogue.
 
-## Flasher depuis un téléphone Android (autre méthode) {#android}
+## Flasher depuis un téléphone Android {#android}
 
-Ce flasheur demande un ordinateur. L'auteur décrit une autre méthode qui fonctionne depuis un téléphone ou une tablette **Android**, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
+Le flasheur fonctionne aussi sur un téléphone ou une tablette **Android**, dans **Chrome**, sans application à installer. Sur téléphone, il dialogue avec la radio par **WebUSB** au lieu de Web Serial, avec les mêmes vérifications : puce, taille de la flash et MD5.
+
+1. Reliez la radio au téléphone avec un adaptateur **USB-C OTG** ou un câble USB-C vers USB-C qui transporte les **données**, puis allumez la radio.
+2. Ouvrez le flasheur dans **Chrome**. La pastille en haut indique **USB disponible (Android)**.
+3. Suivez les mêmes étapes que sur ordinateur. Quand vous touchez **Connecter**, Chrome liste les appareils USB : choisissez la radio (**USB JTAG/serial debug unit**) et autorisez l'accès.
+4. Les sauvegardes sont enregistrées dans le dossier **Téléchargements** du téléphone.
+
+> [!NOTE]
+> Testé avec un ATS Mini V4 (version sans Bluetooth) et, par l'auteur, avec un V3S (version Bluetooth) sur un Redmi Note 13 sous Android 14. Les autres navigateurs Android n'ont pas été testés. Sur iPhone ou iPad, il n'y a aucun moyen de flasher la radio.
+
+### Sans internet : la méthode de l'auteur avec deux applications {#android-apps}
+
+Le flasheur a besoin d'une connexion internet pour ouvrir la page et récupérer le firmware. L'auteur décrit une autre méthode qui fonctionne partout une fois les applications et le fichier sur le téléphone, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
 
 1. Installez **Serial USB Terminal** (Kai Morich) et **ESP32_Flash** depuis le Play Store.
 2. Récupérez le ZIP dans la section de téléchargement de l'auteur et décompressez le `.bin` dans le dossier que Serial USB Terminal a créé dans Téléchargements (un gestionnaire de fichiers comme Total Commander le fait).
@@ -675,7 +688,7 @@ Ce flasheur demande un ordinateur. L'auteur décrit une autre méthode qui fonct
 6. Appuyez sur **Flash** et lisez patiemment les messages. Éteignez puis rallumez ensuite la radio.
 
 > [!IMPORTANT]
-> N'utilisez que l'adresse **0x0000**, comme pour toute installation de ce firmware. Sur iPhone ou iPad, il n'y a aucun moyen de flasher la radio.
+> N'utilisez que l'adresse **0x0000**, comme pour toute installation de ce firmware.
 
 ## Livre d'or {#guestbook}
 
@@ -789,11 +802,11 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 - **Seulement le bon fichier, au bon endroit.** Il n'installe qu'une **image fusionnée**, et uniquement à l'adresse **0x0** (voir [Ce qui se passe pendant l'installation](#what-happens)).
 - **Chaque fichier vérifié.** Taille et SHA-256 sont comparées à un catalogue relu, et la structure de l'image est inspectée (voir [Les vérifications expliquées](#file-checks)). Chaque écriture est relue et vérifiée par **MD5**.
 - **Rien sans vous.** Rien n'est écrit sans votre confirmation explicite. L'effacement complet n'a lieu que si vous demandez une [installation propre](#standard-vs-clean).
-- **Rien de personnel ne quitte votre ordinateur.** Pas de pistage, pas de cookies, pas de scripts tiers (voir [Confidentialité et sécurité](#privacy)).
+- **Rien de personnel ne quitte votre appareil.** Pas de pistage, pas de cookies, pas de scripts tiers (voir [Confidentialité et sécurité](#privacy)).
 
 ## Confidentialité et sécurité {#privacy}
 
-- **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur.
+- **Rien de personnel n'est envoyé.** Archives, firmware, sauvegardes et journaux restent dans votre navigateur et sur votre ordinateur ou téléphone.
 - La page n'a **ni statistiques, ni cookies, ni scripts tiers, ni polices externes**. Votre langue, votre thème et, après une installation vérifiée, la version installée (pour la [pastille de nouvelle version](#notifications)) sont stockés uniquement dans votre navigateur (localStorage, jamais envoyés).
 - Une **Content Security Policy** stricte n'autorise que le code de la page elle-même et interdit son intégration dans un cadre.
 ::: if hosted
@@ -808,7 +821,7 @@ Les adresses ne sont que dans les réglages de Netlify, jamais dans le dépôt. 
 
 ## Fonctionnement {#how-it-works}
 
-Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial, et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
+Le flasheur est une page web statique écrite en TypeScript. Il utilise [esptool-js](https://github.com/espressif/esptool-js), le portage JavaScript d'esptool par Espressif, pour dialoguer avec le bootloader ROM de l'ESP32-S3 via Web Serial (sous Android : via WebUSB, grâce à un petit adaptateur maison pour le port série USB de la puce), et [fflate](https://github.com/101arrowz/fflate) pour ouvrir les ZIP dans le navigateur.
 ::: if hosted
 
 Les archives de l'auteur ne sont pas stockées dans le dépôt Git du projet : la construction du site les télécharge depuis ses liens et ne les déploie que si leur taille et leur SHA-256 correspondent au catalogue. Une petite fonction serveur (une Netlify Function qui garde un seul nombre dans Netlify Blobs) tient le compteur anonyme d'installations, et quatre autres font tourner le [livre d'or](#guestbook) (messages, modération, alertes du modérateur, e-mail hebdomadaire facultatif). Ce sont les seules parties qui ne sont pas statiques.
@@ -915,7 +928,7 @@ Oui, elle est proposée, mais personne ne l'a encore testée sur un V4. [À lire
 Sur le conseil de l'auteur : son firmware fonctionne sur tous ces appareils et ne demande aucune distinction de taille de flash, alors que beaucoup de gens ne savent pas quelle version ils ont achetée. Le flasheur vérifie lui-même la puce et la flash à la connexion. Voir [Faut-il connaître le modèle de sa radio ?](#identify-your-radio).
 
 **Est-ce que ça marche sur téléphone ?**
-Pas ce flasheur : Web Serial est une fonction des navigateurs de bureau. Sous Android, il existe [une autre méthode avec deux applications](#android). Un iPhone ne peut pas flasher la radio.
+Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Sans internet, la [méthode de l'auteur avec deux applications](#android-apps) fonctionne aussi. Un iPhone ne peut pas flasher la radio.
 
 ## Crédits et licences {#credits}
 
@@ -936,6 +949,7 @@ Pas ce flasheur : Web Serial est une fonction des navigateurs de bureau. Sous An
 | NVS | Stockage non volatil : là où vivent les réglages et les mémoires. |
 | FAT / FFat | La partition que la radio présente comme disque USB. |
 | Web Serial | La fonction du navigateur qui permet à une page de dialoguer avec un appareil série après votre accord. |
+| WebUSB | La fonction du navigateur qui permet à une page de dialoguer avec un appareil USB après votre accord ; utilisée par le flasheur sous Android. |
 | MD5 / SHA-256 | Empreintes d'un fichier, utilisées pour vérifier que rien n'a changé. |
 | esptool | L'outil officiel d'Espressif pour flasher en ligne de commande. |
 | BLE | Bluetooth Low Energy. |

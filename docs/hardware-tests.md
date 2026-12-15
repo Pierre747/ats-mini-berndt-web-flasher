@@ -48,3 +48,15 @@ On 2026-12-13 the maintainer marked the November 2026 release without Bluetooth 
 - Compare the web backup with a command-line backup (`esptool read-flash 0 ALL`) of the same unit.
 - Confirm individually the remaining checks of the validation protocol (settings reset, drive files kept, CW/RTTY, USB serial).
 - Test the Bluetooth build on a V4 (now offered to every radio, on the author's advice; marked "Not tested" until then).
+
+## 2026-12-14/15 — Android phones (WebUSB), test address `?android`
+
+| Item | Maintainer (2026-12-14) | Firmware author (2026-12-15) |
+|---|---|---|
+| Radio | ATS Mini V4 | ATS Mini V3S |
+| Phone / system | Android phone, Chrome | Redmi Note 13, Android 14, Chrome |
+| Link | WebUSB, the flasher's own CDC adapter (`303a:1001`) | same |
+| Firmware | Without Bluetooth | Bluetooth build |
+| Result | Reported "works perfectly" | Reported working (install counter showed no. 9) |
+
+Phone model, Android version and timings of the maintainer's test, and the backup duration on a phone, were not recorded. Other Android browsers are not tested. After these two reports, Android was opened to everyone (no `?android` needed).

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  🖥️ Chrome, Edge ou Opera sur ordinateur &nbsp;·&nbsp; 🔌 un câble USB-C <b>de données</b> &nbsp;·&nbsp; 📻 n'importe quel ATS Mini
+  🖥️ Chrome, Edge ou Opera sur ordinateur, 📱 ou Chrome sous Android &nbsp;·&nbsp; 🔌 un câble USB-C <b>de données</b> &nbsp;·&nbsp; 📻 n'importe quel ATS Mini
 </p>
 
 <p align="center"><sub><a href="README.md">🇺🇸 Read in English</a></sub></p>

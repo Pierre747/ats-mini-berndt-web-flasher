@@ -12,10 +12,10 @@ export interface SerialSupport {
 }
 
 /**
- * The WebUSB path (Android) is still being tested on real phones: it is only offered when the page is
- * opened with `?android` in its address. Set to true once validated.
+ * The WebUSB path (Android) is offered to everyone since it was validated on real phones (ATS Mini V4,
+ * and V3S on Android 14). Set to false to hide it again behind `?android` in the page address.
  */
-export const USB_LINK_PUBLIC = false;
+export const USB_LINK_PUBLIC = true;
 
 export function isAndroid(ua: string): boolean {
   return /Android/i.test(ua);
