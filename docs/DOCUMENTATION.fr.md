@@ -1026,6 +1026,8 @@ Chaque jour, un workflow GitHub (`.github/workflows/watch-upstream.yml`) lit la 
 
 Une fois fusionnée, un second workflow (`.github/workflows/firmware-releases.yml`) publie une Release GitHub avec les notes, le flux Atom est reconstruit avec le site, et les visiteurs habituels voient la pastille : voir [Être prévenu des nouvelles versions](#notifications).
 
+La branche `main` est protégée : tout changement passe par une pull request et exige que la vérification `test` (de `.github/workflows/tests.yml`) réussisse. Une pull request ouverte par un workflow ne lance pas les autres workflows, donc le veilleur lance lui-même les tests sur sa branche juste après avoir ouvert la pull request. Si une ancienne proposition affiche encore « Expected — Waiting for status to be reported », ouvrez **Actions > tests > Run workflow** et choisissez sa branche `upstream/firmware-…`.
+
 ## Pour les développeurs {#developers}
 
 Le flasheur est un projet Vite + TypeScript. Il vous faut [Node.js](https://nodejs.org) 22.12 ou plus récent et Git. Les commandes sont les mêmes sur tous les systèmes ; seul le terminal change.
@@ -1069,6 +1071,7 @@ npm run build        # site statique dans dist/
 - `npm run build` lance aussi `npm run firmware`, qui télécharge les archives de l'auteur dans `public/firmware/` (ignoré par Git) et ne les garde que si leur taille et leur SHA-256 correspondent au catalogue. Pour ne pas les télécharger (comme en CI), définissez `FETCH_FIRMWARE=skip`.
 - Sources de cette documentation : `docs/DOCUMENTATION.md` et `docs/DOCUMENTATION.fr.md`, rendues par `scripts/build-docs.mjs`.
 - Les animations du README sont des SVG générés par `scripts/readme-art/gen.py` (voir le fichier pour l'utilisation).
+- `main` est protégée par un ruleset : pas de push direct, pas de force push, pas de suppression ; les changements arrivent par pull request une fois la vérification `test` au vert. Le workflow de release (releases, kit hors ligne, appli Android signée) tourne sur main après une fusion et ne crée que des tags et des releases, que cette règle ne couvre pas ; la compilation de l'appli Android sur les pull requests (`android.yml`, job `build`) n'est pas une vérification obligatoire car elle ne tourne que si l'appli ou le flasheur change.
 - `npm run kit` construit le [kit hors ligne](#offline-kit) dans `dist-kit/` et `npm run apk` l'[appli Android](#android-app) dans `dist-apk/` (`android/` : une WebView plus un petit pont USB en Java, sans aucune dépendance en dehors d'Android).
 - Voir [CONTRIBUTING.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/CONTRIBUTING.md) et [SECURITY.md](https://github.com/Pierre747/ats-mini-berndt-web-flasher/blob/main/SECURITY.md).
 

@@ -12,6 +12,7 @@ permissions:
   contents: write # push the proposal branch
   pull-requests: write # open the pull request
   issues: write # report problems that need a human
+  actions: write # start the "test" check on the proposal branch (required by main's ruleset)
 
 concurrency:
   group: watch-upstream
@@ -36,7 +37,8 @@ jobs:
           WATCH_PR_BODY: ${{ runner.temp }}/pr.md
           WATCH_ISSUE_BODY: ${{ runner.temp }}/issue.md
 
-      # Pull requests opened with this workflow's token do not start other workflows, so the tests run here.
+      # Pull requests opened with this workflow's token do not start other workflows: the tests run here first,
+      # then the "tests" workflow is started by hand on the branch so that the PR gets the required "test" check.
       - name: Test the proposed catalogue
         if: steps.watch.outputs.changed == 'true'
         run: npm test
@@ -62,6 +64,8 @@ jobs:
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "$TITLE" --body-file "$BODY" --assignee "${{ github.repository_owner }}" \
             || gh pr create --base main --head "$branch" --title "$TITLE" --body-file "$BODY"
+          # workflow_dispatch is the one event a workflow token may trigger; its "test" job reports on the PR's commit.
+          gh workflow run tests.yml --ref "$branch"
 
       - name: Report problems
         if: steps.watch.outputs.problems == 'true'
