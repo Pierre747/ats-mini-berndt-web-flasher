@@ -123,6 +123,8 @@ STR = {
         noble="Without Bluetooth", ble="With Bluetooth", rec="Recommended", exp="Experimental",
         noble_t="Every ATS Mini · validated on V4", ble_t="Author-tested on V1/V3",
         choose="Choose", cont="Continue",
+        why="Bluetooth: what is it for?", sstv="SSTV · I2S mod", wefax="WeFAX · I2S mod", spec="Audio spectrum · I2S mod", btr="Bluetooth remote",
+        rib=["Every ATS Mini", "3 clicks", "Zero cookies", "Works offline", "Android too", "Verified", "Backup", "Bluetooth set up", "Berndt's decoders", "I2S microphone"],
         fw_title="Your firmware", fw_sub="Without Bluetooth · November 2026",
         fetching="Downloading and checking…",
         c1="Archive opened safely", c2="Merged ESP32-S3 image", c3="SHA-256 matches the catalogue", c4="Will be written at 0x0 only",
@@ -139,6 +141,8 @@ STR = {
         noble="Sans Bluetooth", ble="Avec Bluetooth", rec="Recommandée", exp="Expérimentale",
         noble_t="Tous les ATS Mini · validé sur V4", ble_t="Testé par l'auteur sur V1/V3",
         choose="Choisir", cont="Continuer",
+        why="Le Bluetooth, pour quels usages ?", sstv="SSTV · mod I2S", wefax="WeFAX · mod I2S", spec="Spectre audio · mod I2S", btr="Contrôle Bluetooth",
+        rib=["Toutes les ATS Mini", "3 clics", "Zéro cookie", "Hors ligne", "Android aussi", "Vérifié", "Sauvegarde", "Bluetooth configuré", "Décodeurs de Berndt", "Micro I2S"],
         fw_title="Votre firmware", fw_sub="Sans Bluetooth · novembre 2026",
         fetching="Téléchargement et vérification…",
         c1="Archive ouverte en toute sécurité", c2="Image ESP32-S3 fusionnée", c3="SHA-256 conforme au catalogue", c4="Sera écrit en 0x0 uniquement",
@@ -272,56 +276,115 @@ def pill(t, x_right, y, label, color, size=13):
 
 
 # ---------------------------------------------------------------- scene 1: choose the firmware
+RIB_ICONS = ["radio", "mouse-pointer-click", "shield-check", "plane", "smartphone", "fingerprint-pattern", "rotate-ccw-clock",
+             "bluetooth", "audio-waveform", "mic"]
+RIB_COLORS = ["accent", "pink", "ok", "blue"]
+
+
+def ribbon(t, s, w, y, uid, theme):
+    """The strengths ribbon of the first screen: chips scroll slowly in a loop, faded at both ends."""
+    pink, blue = ("#f0abfc", "#93c5fd") if theme == "dark" else ("#a21caf", "#1d4ed8")
+    cols = {"accent": t["accent"], "pink": pink, "ok": t["ok"], "blue": blue}
+    chips, x = [], 0.0
+    for i, (lab, ic) in enumerate(zip(s["rib"], RIB_ICONS)):
+        cw = W(lab, 13, "semibold") + 52
+        col = cols[RIB_COLORS[i % 4]]
+        chips.append(f'<rect x="{num(x)}" y="{y}" width="{num(cw)}" height="34" rx="17" fill="{t["card2"]}" stroke="{t["border"]}"/>'
+                     f'<circle cx="{num(x+17)}" cy="{y+17}" r="12" fill="{col}" fill-opacity=".16"/>'
+                     + icon(ic, x + 10, y + 10, 14, col, 2.2)
+                     + T(lab, x + 36, y + 21.6, 13, "semibold", t["text"]))
+        x += cw + 10
+    loop = x
+    row = "".join(chips)
+    defs = (f'<linearGradient id="{uid}rf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+            f'<stop offset=".1" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+            f'<mask id="{uid}rm"><rect x="0" y="{y-4}" width="{w}" height="42" fill="url(#{uid}rf)"/></mask>')
+    body = f'<g mask="url(#{uid}rm)"><g class="rib">{row}<g transform="translate({num(loop)} 0)">{row}</g></g></g>'
+    css = f".rib{{animation:rib 30s linear infinite}}@keyframes rib{{to{{transform:translateX(-{num(loop)}px)}}}}"
+    return defs, body, css
+
+
 def scene1(lang, theme):
     t, s = THEMES[theme], STR[lang]
     uid = "s1"
-    D = 9
-    w, h = 880, 440
+    D = 10
+    w, h = 880, 480
     fdefs, fcss, fbody = frame(w, h, t, uid)
-    defs = fdefs + btn_grad(uid, t) + (
-        f'<filter id="{uid}glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>')
-    st, stcss = stepper(t, s, 0, uid, done_at=56, D=D)
-    body = [fbody, st]
-    cy, ch, cw = 122, 290, 370
-    cards = [(60, "radio", s["noble"], s["rec"], t["ok"], s["noble_t"], ["CW", "RTTY", "SSTV", "WeFAX"]),
-             (450, "bluetooth", s["ble"], s["exp"], t["warn"], s["ble_t"], ["CW", "RTTY", "Bluetooth"])]
-    for i, (cx, ic, name, badge, bcol, tested, chips) in enumerate(cards):
-        if i == 0:
-            body.append(f'<rect class="selglow fb" x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="20" fill="{t["accent2"]}" opacity="0" filter="url(#{uid}glow)"/>')
-        body.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="20" fill="{t["bg"]}" stroke="{t["border"]}" stroke-width="1.5"/>')
-        if i == 0:
-            body.append(f'<rect class="sel" x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="20" fill="none" stroke="{t["accent"]}" stroke-width="2.5" opacity="0"/>')
-        body.append(f'<rect x="{cx+24}" y="{cy+24}" width="52" height="52" rx="14" fill="{t["card2"]}"/>')
-        body.append(icon(ic, cx + 37, cy + 37, 26, t["accent"], 2))
-        body.append(pill(t, cx + cw - 24, cy + 36, badge, bcol))
-        body.append(T(name, cx + 24, cy + 116, 24, "bold", t["text"]))
-        body.append(icon("circle-check" if "circle-check" in ICONS else "check", cx + 24, cy + 132, 16, t["muted"], 2))
-        body.append(T(tested, cx + 46, cy + 145, 14, "regular", t["muted"]))
-        body.append(chip_row(t, cx + 24, cy + 164, chips))
-        by = cy + ch - 24 - 50
-        body.append(f'<rect x="{cx+24}" y="{by}" width="{cw-48}" height="50" rx="13" fill="{t["btn"]}" stroke="{t["border"]}"/>')
-        body.append(T(s["choose"], cx + cw / 2, by + 32, 17, "semibold", t["text"], "middle"))
-        if i == 0:
-            bw = W(s["cont"], 17, "bold")
-            tx = cx + cw / 2 - (bw + 28) / 2
-            body.append(f'<g class="cont"><g class="press fb"><rect x="{cx+24}" y="{by}" width="{cw-48}" height="50" rx="13" fill="url(#{uid}btn)"/>'
-                        + T(s["cont"], tx, by + 32, 17, "bold", t["ink"])
-                        + icon("arrow-right", tx + bw + 8, by + 15, 20, t["ink"], 2.4, cls="arr") + "</g></g>")
+    rdefs, rbody, rcss = ribbon(t, s, w, 22, uid, theme)
+    defs = fdefs + rdefs + btn_grad(uid, t)
+    st, stcss = stepper(t, s, 0, uid, done_at=62, D=D)
+    body = [fbody, rbody, f'<g transform="translate(0 66)">{st}</g>']
+    # the switch: one side per build, badges always shown
+    cy = 246  # centre line of the switch
+    bw_, bh_ = 250, 78
+    lx, rx = 440 - 44 - bw_, 440 + 44
+    for x0, cls in ((lx, "sA"), (rx, "sB")):
+        body.append(f'<rect class="{cls}" x="{x0}" y="{cy-bh_/2}" width="{bw_}" height="{bh_}" rx="16" fill="{t["card2"]}" stroke="{t["accent"]}" stroke-opacity=".55" stroke-width="1.5"/>')
+    nl = W(s["noble"], 18, "bold")
+    body.append(icon("radio", lx + bw_ - 16 - nl - 28, cy - 30, 20, t["accent"], 2))
+    body.append(T(s["noble"], lx + bw_ - 16, cy - 13, 18, "bold", t["text"], "end"))
+    body.append(pill(t, lx + bw_ - 16, cy + 2, s["rec"], t["ok"]))
+    body.append(icon("bluetooth", rx + 16, cy - 30, 20, t["accent"], 2))
+    body.append(T(s["ble"], rx + 44, cy - 13, 18, "bold", t["text"]))
+    ew = W(s["exp"], 13, "semibold") + 24
+    body.append(pill(t, rx + 16 + ew, cy + 2, s["exp"], t["warn"]))
+    body.append(f'<rect x="400" y="{cy-21}" width="80" height="42" rx="21" fill="{t["card2"]}" stroke="{t["border"]}" stroke-width="1.5"/>')
+    body.append(f'<rect class="sB" x="400" y="{cy-21}" width="80" height="42" rx="21" fill="none" stroke="{t["warn"]}" stroke-opacity=".6" stroke-width="1.5"/>')
+    body.append(f'<circle class="knob" cx="421" cy="{cy}" r="16" fill="url(#{uid}btn)"/>')
+    # "what is Bluetooth for?" pill
+    yw = cy + 58
+    ww = W(s["why"], 14, "semibold") + 70
+    body.append(f'<rect x="{num(440-ww/2)}" y="{yw}" width="{num(ww)}" height="34" rx="17" fill="{t["accent"]}" fill-opacity=".09" stroke="{t["accent"]}" stroke-opacity=".45"/>'
+                + icon("circle-question-mark", 440 - ww / 2 + 14, yw + 9, 16, t["accent"], 2)
+                + T(s["why"], 440 - ww / 2 + 38, yw + 22, 14, "semibold", t["accent"])
+                + icon("arrow-up-right", 440 + ww / 2 - 28, yw + 10, 14, t["accent"], 2.2))
+    # what differs, for each position of the switch
+    yd = yw + 52
+
+    def diff(items, cls):
+        parts, widths = [], [W(lab, 13, "medium") + 46 for _, lab in items]
+        x = 440 - (sum(widths) + 8 * (len(items) - 1)) / 2
+        for (plus, lab), cw in zip(items, widths):
+            if plus:
+                parts.append(f'<rect x="{num(x)}" y="{yd}" width="{num(cw)}" height="30" rx="15" fill="{t["okbg"]}" stroke="{t["ok"]}" stroke-opacity=".5"/>'
+                             + icon("plus", x + 12, yd + 8, 14, t["ok"], 2.4) + T(lab, x + 32, yd + 19.6, 13, "medium", t["ok"]))
+            else:
+                lw = W(lab, 13, "medium")
+                parts.append(f'<rect x="{num(x)}" y="{yd}" width="{num(cw)}" height="30" rx="15" fill="none" stroke="{t["border"]}"/>'
+                             + icon("minus", x + 12, yd + 8, 14, t["muted"], 2.4) + T(lab, x + 32, yd + 19.6, 13, "medium", t["muted"])
+                             + f'<path d="M{num(x+32)} {yd+15.5}h{num(lw)}" stroke="{t["muted"]}" stroke-width="1.2"/>')
+            x += cw + 8
+        return f'<g class="{cls}">{"".join(parts)}</g>'
+    body.append(diff([(1, s["sstv"]), (1, s["wefax"]), (1, s["spec"]), (0, s["btr"])], "sA"))
+    body.append(diff([(1, s["btr"]), (0, s["sstv"]), (0, s["wefax"]), (0, s["spec"])], "sB"))
+    # Continue
+    yc = yd + 46
+    bw = W(s["cont"], 17, "bold")
+    cw_ = bw + 84
+    tx = 440 - (bw + 28) / 2
+    body.append(f'<g class="press fb"><rect x="{num(440-cw_/2)}" y="{yc}" width="{num(cw_)}" height="48" rx="13" fill="url(#{uid}btn)"/>'
+                + T(s["cont"], tx, yc + 31, 17, "bold", t["ink"])
+                + icon("arrow-right", tx + bw + 8, yc + 14, 20, t["ink"], 2.4, cls="arr") + "</g>")
     # ripples + cursor
-    body.append(f'<circle class="rip1 fb" cx="300" cy="230" r="14" fill="none" stroke="{t["accent"]}" stroke-width="3" opacity="0"/>')
-    body.append(f'<circle class="rip2 fb" cx="245" cy="363" r="14" fill="none" stroke="{t["ink"] if theme=="light" else "#ffffff"}" stroke-width="3" opacity="0"/>')
+    white = t["ink"] if theme == "light" else "#ffffff"
+    body.append(f'<circle class="rip1 fb" cx="440" cy="{cy}" r="14" fill="none" stroke="{t["accent"]}" stroke-width="3" opacity="0"/>')
+    body.append(f'<circle class="rip2 fb" cx="440" cy="{cy}" r="14" fill="none" stroke="{t["accent"]}" stroke-width="3" opacity="0"/>')
+    body.append(f'<circle class="rip3 fb" cx="440" cy="{yc+24}" r="14" fill="none" stroke="{white}" stroke-width="3" opacity="0"/>')
     body.append(f'<g class="cur">{cursor_shape(t)}</g>')
-    css = fcss + stcss + kf_path("cur", [(0, 900, 470), (6, 900, 470), (24, 300, 230), (27, 300, 230, 0.86), (30, 300, 230), (34, 300, 230), (48, 245, 363), (51, 245, 363, 0.86), (54, 245, 363), (70, 262, 380), (84, 900, 470), (100, 900, 470)], D)
+    css = fcss + rcss + stcss + kf_path("cur", [(0, 900, 520), (6, 900, 520), (16, 440, cy), (18, 440, cy, 0.86), (20, 440, cy), (30, 520, cy + 40), (38, 440, cy), (40, 440, cy, 0.86), (42, 440, cy),
+                                            (54, 440, yc + 24), (56, 440, yc + 24, 0.86), (58, 440, yc + 24), (72, 470, yc + 40), (86, 900, 520), (100, 900, 520)], D)
     css += f"""
-.sel{{animation:sel {D}s infinite}}@keyframes sel{{0%,26%{{opacity:0}}30%,92%{{opacity:1}}100%{{opacity:0}}}}
-.selglow{{animation:selglow {D}s infinite}}@keyframes selglow{{0%,26%{{opacity:0}}30%,92%{{opacity:.35}}100%{{opacity:0}}}}
-.cont{{animation:cont {D}s infinite}}@keyframes cont{{0%,27%{{opacity:0}}31%,92%{{opacity:1}}100%{{opacity:0}}}}
-.press{{animation:press {D}s infinite}}@keyframes press{{0%,49%{{transform:scale(1)}}51%{{transform:scale(.96)}}54%,100%{{transform:scale(1)}}}}
+.sA{{animation:sA {D}s infinite}}@keyframes sA{{0%,19%{{opacity:1}}21%,40%{{opacity:0}}42%,100%{{opacity:1}}}}
+.sB{{opacity:0;animation:sB {D}s infinite}}@keyframes sB{{0%,19%{{opacity:0}}21%,40%{{opacity:1}}42%,100%{{opacity:0}}}}
+.knob{{animation:knob {D}s infinite cubic-bezier(.2,.7,.2,1)}}@keyframes knob{{0%,18%{{transform:translateX(0)}}22%,40%{{transform:translateX(38px)}}44%,100%{{transform:translateX(0)}}}}
+.press{{animation:press {D}s infinite}}@keyframes press{{0%,55%{{transform:scale(1)}}57%{{transform:scale(.95)}}60%,100%{{transform:scale(1)}}}}
 .arr{{animation:arr 1.2s ease-in-out infinite}}@keyframes arr{{50%{{transform:translateX(4px)}}}}
-.rip1{{animation:rip1 {D}s infinite}}@keyframes rip1{{0%,26%{{opacity:0;transform:scale(.3)}}27%{{opacity:.9;transform:scale(.3)}}36%,100%{{opacity:0;transform:scale(2.6)}}}}
-.rip2{{animation:rip2 {D}s infinite}}@keyframes rip2{{0%,50%{{opacity:0;transform:scale(.3)}}51%{{opacity:.9;transform:scale(.3)}}60%,100%{{opacity:0;transform:scale(2.6)}}}}
+.rip1{{animation:rip1 {D}s infinite}}@keyframes rip1{{0%,17%{{opacity:0;transform:scale(.3)}}18%{{opacity:.9;transform:scale(.3)}}27%,100%{{opacity:0;transform:scale(2.6)}}}}
+.rip2{{animation:rip2 {D}s infinite}}@keyframes rip2{{0%,39%{{opacity:0;transform:scale(.3)}}40%{{opacity:.9;transform:scale(.3)}}49%,100%{{opacity:0;transform:scale(2.6)}}}}
+.rip3{{animation:rip3 {D}s infinite}}@keyframes rip3{{0%,55%{{opacity:0;transform:scale(.3)}}56%{{opacity:.9;transform:scale(.3)}}65%,100%{{opacity:0;transform:scale(2.6)}}}}
 """
-    title = {"en": "Step 1: pick the firmware, without Bluetooth is recommended", "fr": "Étape 1 : choisir le firmware, sans Bluetooth est recommandé"}[lang]
+    title = {"en": "Step 1: the strengths scroll by; one switch picks the firmware, without Bluetooth is recommended",
+             "fr": "Étape 1 : les points forts défilent ; un interrupteur choisit le firmware, sans Bluetooth est recommandé"}[lang]
     return svg_doc(w, h, "".join(body), css, title, defs)
 
 

@@ -31,7 +31,7 @@ With Bluetooth, the flasher also creates the two files it needs (`ble` and `nose
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/step-1-en-dark.svg" />
-    <img src="docs/assets/readme/step-1-en-light.svg" width="760" alt="Step 1: two cards, Without Bluetooth (recommended) and With Bluetooth (experimental). The first one is picked, then Continue." />
+    <img src="docs/assets/readme/step-1-en-light.svg" width="760" alt="Step 1: the flasher's strengths scroll by; one switch between Without Bluetooth (recommended) and With Bluetooth (experimental) shows only what changes, then Continue." />
   </picture>
 </p>
 
