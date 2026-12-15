@@ -439,3 +439,11 @@ canvas.celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; point
 .why-ble { text-align: center; margin: 14px 0 0; }
 .why-ble a { display: inline-flex; align-items: center; gap: 6px; }
 .why-ble svg.lucide { width: 15px; height: 15px; }
+
+/* Discreet "back up first?" line under the connected radio */
+.backup-nudge { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; }
+.backup-nudge[hidden] { display: none; }
+.backup-nudge svg.lucide { width: 16px; height: 16px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--accent-strong); }
+#restore-block[hidden] { display: none; }

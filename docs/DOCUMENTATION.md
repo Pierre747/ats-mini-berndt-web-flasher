@@ -149,6 +149,8 @@ The flasher talks to the ESP32-S3 bootloader and shows the chip, its flash size 
 > [!NOTE]
 > When the flasher connects, the radio's **screen goes dark**. This is normal: the chip has switched to download mode. It comes back after the install, when you switch the radio off and on.
 
+Once connected, a discreet line under the radio's name offers **Keep a copy of your radio first** ([web backup](#web-backup)): optional, but the only way to go back to exactly what is on the radio today.
+
 4. Click **Install**. A confirmation window sums up what will be written and where. Tick **I understand that my settings will be reset**, then **Install now**.
 5. The progress bar shows the writing, then the verification. Do **not** unplug the radio during this time.
 6. When **Done!** appears, switch the radio off and on again.
@@ -432,11 +434,13 @@ Most readers also find it by themselves if you give them the flasher's address.
 
 ### Backup from the browser {#web-backup}
 
-At step 3, connect the radio, open **Advanced** and click **Back up the whole flash**. The flasher:
+At step 3, connect the radio. Under the radio's name, a discreet line offers **Keep a copy of your radio first** (it disappears once a backup is made or the install is done); the same backup is always in **Advanced → Back up the whole flash**. The flasher:
 
 1. reads the whole flash (4, 8 or 16 MB depending on your radio),
 2. asks the chip to compute the MD5 of the same range and compares it with what was received,
-3. saves the file to your **Downloads** folder as `ats-mini-backup-<MAC>-<date>.bin` and shows its SHA-256.
+3. saves the file to your **Downloads** folder as `ats-mini-backup-<MAC>-<date>.bin`, with a small `.sha256` file next to it (the same format as `sha256sum`), and shows its SHA-256.
+
+The browser may ask once whether this site may **download several files**: allow it, otherwise the `.sha256` file is not saved. Keep both files together, on your computer and on a second drive.
 
 The web backup is still marked **experimental**: a first test on an ATS Mini V4 was byte-exact on the known firmware areas, and the comparison with a command-line backup is in progress. Keep a [command-line backup](#cli-backup) as your reference.
 
@@ -581,11 +585,11 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # must st
 > [!CAUTION]
 > Restoring **rewrites the whole flash**. Only restore **your own** backup, taken from **this** radio.
 
-Open a terminal in which `ATS_PORT` and `ATS_BACKUP` are set (steps 2 and 4), or set them again to your port and backup file.
+Open a terminal in which `ATS_PORT` and `ATS_BACKUP` are set (steps 2 and 4), or set them again to your port and backup file. For a backup made in the browser, first go to the folder that holds it (`cd` to your Downloads folder): its `.sha256` file names the backup without a folder.
 
 ::: os
 ```powershell windows
-$expected = (Get-Content "$env:ATS_BACKUP.sha256").Trim()
+$expected = ((Get-Content "$env:ATS_BACKUP.sha256" -Raw).Trim() -split '\s+')[0].ToLower()
 $actual = (Get-FileHash -Algorithm SHA256 $env:ATS_BACKUP).Hash.ToLower()
 if ($expected -eq $actual) { "OK" } else { "MISMATCH - do not restore" }   # must print "OK"
 esptool --chip esp32s3 --port $env:ATS_PORT write-flash --flash-size keep 0 $env:ATS_BACKUP
