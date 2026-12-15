@@ -53,10 +53,18 @@ describe("published releases (GitHub Releases, Atom feed)", () => {
     expect(n.tag).toBe("firmware-2026-11-19");
     expect(n.body).toContain("https://example.org/");
     expect(n.body).toContain("7c030d59130c7e09107bb736eb5756b038799a1bd453173ca62c8dc5c8d18906");
-    expect(n.body).toContain("No firmware file is attached");
+    expect(n.body).toContain("never attached on their own");
+    expect(n.body).not.toContain(".apk");
     const c = clone();
     newBuild(c, "no-ble", "2027-01-05", "validated");
-    expect(releaseNotes(c).map((x) => x.tag)).toEqual(["firmware-2026-11-19", "firmware-2027-01-05"]); // newest last = Latest
+    const all = releaseNotes(c);
+    expect(all.map((x) => x.tag)).toEqual(["firmware-2026-11-19", "firmware-2027-01-05"]); // newest last = Latest
+    // only the newest carries the offline kit and the Android app, with links to their docs
+    expect(all[0].body).not.toContain("ats-mini-berndt-flasher.apk");
+    expect(all[1].body).toContain("`ats-mini-berndt-flasher.apk`");
+    expect(all[1].body).toContain("documentation/#android-app");
+    expect(all[1].body).toContain("documentation/fr/#android-app");
+    expect(all[1].body).toContain("documentation/#offline-kit");
     const feed = atomFeed(c, "https://example.org/");
     const doc = new DOMParser().parseFromString(feed, "application/xml");
     expect(doc.getElementsByTagName("parsererror")).toHaveLength(0);

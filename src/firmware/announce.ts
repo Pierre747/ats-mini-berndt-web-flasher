@@ -3,7 +3,9 @@
  * (scripts/build-feed.mjs) and the GitHub Releases of this repository (scripts/publish-releases.mjs).
  * Both are generated from firmware/catalog.json, so they always say what the flasher really offers.
  *
- * No firmware file is ever attached: the author's files are only served by the flasher, with his permission.
+ * No firmware file is ever attached on its own: the author's files are only served by the flasher, or embedded
+ * unmodified in the offline kit and the Android app, with his permission. Those two are attached to the newest
+ * release (scripts/publish-offline.mjs), so its notes say how to install and use them.
  */
 import { publishedReleases, type Catalog, type PublishedRelease } from "./catalog";
 
@@ -44,7 +46,20 @@ export interface ReleaseNote {
   body: string;
 }
 
-export function releaseNote(c: Catalog, r: PublishedRelease, siteUrl = DEFAULT_SITE_URL): ReleaseNote {
+/** Notes for the newest release, which carries the offline kit and the Android app. */
+function offlineFiles(site: string): string[] {
+  return [
+    "**Without internet**, files attached below (the author's firmware is inside, unmodified, with his permission):",
+    "",
+    `- 📱 \`ats-mini-berndt-flasher.apk\`: the Android app, fully offline. [How to install and use it](${site}documentation/#android-app) · [en français](${site}documentation/fr/#android-app)`,
+    `- 💾 \`ats-mini-berndt-flasher-offline.html\`: the one-file kit for a computer (Chrome/Edge). [How to use it](${site}documentation/#offline-kit) · [en français](${site}documentation/fr/#offline-kit)`,
+    "",
+    "Each file comes with its `.sha256`; the `.apk.txt` gives the app's version, commit and signing certificate.",
+    "",
+  ];
+}
+
+export function releaseNote(c: Catalog, r: PublishedRelease, siteUrl = DEFAULT_SITE_URL, withOffline = false): ReleaseNote {
   const site = withSlash(siteUrl);
   const rows = r.entries.map(
     ({ variant, release }) =>
@@ -61,18 +76,18 @@ export function releaseNote(c: Catalog, r: PublishedRelease, siteUrl = DEFAULT_S
     ...rows,
     "",
     ...(changes.length ? ["**What's new** (see the author's page for details)", "", ...changes, ""] : []),
+    ...(withOffline ? offlineFiles(site) : []),
     `> 🇫🇷 Nouvelle version du firmware de ${c.upstream.author} (${variantList(r, VARIANT_FR)}, version du ${dateFr(r.date)}). [Installez-la depuis votre navigateur](${site}) · [Documentation](${site}documentation/fr/)`,
     "",
-    "<sub>No firmware file is attached here: the author's files are served only by the flasher, with his permission, and checked by size and SHA-256 before use. This repository is not affiliated with the author.</sub>",
+    "<sub>The author's firmware files are never attached on their own: they are served only by the flasher, or embedded unmodified in the offline kit and the Android app, with his permission, and checked by size and SHA-256 before use. This repository is not affiliated with the author.</sub>",
   ].join("\n");
   return { tag: releaseTag(r), name: `Firmware ${longDate(r.date)} · ${r.label}`, body };
 }
 
 /** Oldest first, so that the newest one is created last and becomes "Latest". */
 export function releaseNotes(c: Catalog, siteUrl = DEFAULT_SITE_URL): ReleaseNote[] {
-  return publishedReleases(c)
-    .reverse()
-    .map((r) => releaseNote(c, r, siteUrl));
+  const all = publishedReleases(c).reverse();
+  return all.map((r, i) => releaseNote(c, r, siteUrl, i === all.length - 1));
 }
 
 /* ---------------- Atom feed ---------------- */
