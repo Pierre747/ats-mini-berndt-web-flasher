@@ -72,7 +72,7 @@ Everything you need to install **H. J. Berndt's alternative firmware** on an **A
 
 Your model only matters in two cases:
 
-- **The Bluetooth build**: the author tested it on **V1 and V3**. Nobody has tested it on a **V4** yet. See [Bluetooth on the ATS Mini V4](#ble-on-v4).
+- **The Bluetooth build**: the author tested it on **V1 and V3**. On a **V4**, the maintainer reports that it works (first test, December 2026). See [Bluetooth on the ATS Mini V4](#ble-on-v4).
 - **Hardware modifications** for the decoders: the author documents them for the open V1 design. See [Hardware modifications](#hardware-mods).
 
 If you want to know: "ATS MINI V4" is usually printed on the front of a V4; the box or the listing of a V3 says V3; the V1 is the original open-hardware design. Other compatible receivers are listed in [Which radios it runs on](#other-radios).
@@ -94,7 +94,7 @@ The flasher opens directly on this step: there is no question about your radio. 
 Each card shows the latest known release, its build date, its features and on which radios it has been tested:
 
 - **Without Bluetooth**: every ATS Mini; validated on a V4 with this flasher, tested by the author on V1 and V3.
-- **With Bluetooth**: tested by the author on V1 and V3, **not tested on the V4**.
+- **With Bluetooth**: tested by the author on V1 and V3; **works on a V4** according to a first test by the maintainer, not yet validated.
 
 The full table is in [Compatibility by radio](#compatibility).
 
@@ -265,7 +265,7 @@ The author does **not** publish a list of brands or models. What he does say abo
 |---|---|---|
 | The original **ESP32-S3 + SI4732 pocket multiband receiver** (open-hardware design by Sunnygold, also called "Mini-Radio", the ATS Mini V1) | His **reference platform**: the firmware is written for this open V1 hardware, with the modifications described in [Hardware modifications](#hardware-mods). | both builds, by the author |
 | **ATS Mini V2 and V3**, including AMNVOLT V3 units | He owns versions **V1 to V3**. He also decoded RTTY on a V3 with a modified high-impedance (hi-Z) antenna input. | both builds on the V3, by the author |
-| **ATS Mini V4** | He has **no V4** and no official schematic. His firmware runs on it like on the others. | without Bluetooth: validated with this flasher; with Bluetooth: **not tested** |
+| **ATS Mini V4** | He has **no V4** and no official schematic. His firmware runs on it like on the others. | without Bluetooth: validated with this flasher; with Bluetooth: **works** according to a first test by the maintainer, not yet validated |
 | **Compatible copies** of the open V1 hardware | The firmware is meant for the V1 hardware "and compatibles". He warns that long-term support for the commercial (AMNVOLT) iterations is not guaranteed. | not tested |
 
 Another receiver is a reasonable candidate only if it matches the open V1 design:
@@ -280,7 +280,7 @@ Another receiver is a reasonable candidate only if it matches the open V1 design
 
 ### Bluetooth on the ATS Mini V4 {#ble-on-v4}
 
-The Bluetooth build is offered on every radio, the V4 included, because the author's firmware runs on all of them. But it has been developed and tested **on V1 and V3 only**: the author has never had a V4, and the maintainers have not tested it on one yet. It also leaves very little free memory. On a V4 you are among the first to try it:
+The Bluetooth build is offered on every radio, the V4 included, because the author's firmware runs on all of them. It has been developed and tested by the author **on V1 and V3**: he has never had a V4. On 15 December 2026 the maintainer installed it on his V4 with this flasher (`ble` and `noserial` created by the flasher), and **Bluetooth works**. That is a single first test: the other features of this build were not checked one by one, so it is not marked validated yet. It also leaves very little free memory. On a V4:
 
 - [back up](#backup) first;
 - follow [After installing the Bluetooth build](#ble-setup);
@@ -992,7 +992,10 @@ Settings and memories in NVS are reset by every install. Files on the radio's US
 No. It has no I2S, so none of them, even with the microphone mod. Choose the build without Bluetooth if you need them. See [Variants](#variants).
 
 **Can I use the Bluetooth build on my V4?**
-Yes, it is offered, but nobody has tested it on a V4 yet. [Read this first](#ble-on-v4).
+Yes. A first test on the maintainer's V4 works (Bluetooth on), but it is not validated yet. [Read this first](#ble-on-v4).
+
+**Do I have to create `ble` and `noserial` myself for the Bluetooth build?**
+No: the flasher adds them to the radio's USB drive right after the install and says so on the success screen. Only if it could not (for example after a clean install) does it ask you to [create them by hand](#ble-files).
 
 **Why does the flasher not ask which radio I have?**
 On the author's advice: his firmware runs on all these devices and needs no flash-size distinction, while many people do not know which version they bought. The flasher checks the chip and the flash itself when you connect. See [Do I need to know my radio model?](#identify-your-radio).

@@ -18,7 +18,8 @@ describe("catalog.json (single source of truth)", () => {
   it("follows the author's advice: both builds for every radio, BLE marked untested where nobody tested it", () => {
     for (const h of catalog.hardware) expect(Object.keys(h.variants).sort()).toEqual(["ble", "no-ble"]);
     const v4 = catalog.hardware.find((h) => h.id === "ats-mini-v4")!;
-    expect(v4.variants.ble.status).toBe("untested");
+    // a first report from the maintainer's V4 (2026-12-15): works, not validated yet
+    expect(v4.variants.ble.status).toBe("user-reported");
     expect(v4.variants["no-ble"].status).toBe("validated");
     for (const id of ["ats-mini-v1", "ats-mini-v3"]) expect(catalog.hardware.find((h) => h.id === id)!.variants.ble.status).toBe("author-tested");
   });

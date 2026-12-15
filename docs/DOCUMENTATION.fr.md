@@ -72,7 +72,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 
 Le modèle ne compte que dans deux cas :
 
-- **La version Bluetooth** : l'auteur l'a testée sur **V1 et V3**. Personne ne l'a encore testée sur un **V4**. Voir [Bluetooth sur l'ATS Mini V4](#ble-on-v4).
+- **La version Bluetooth** : l'auteur l'a testée sur **V1 et V3**. Sur un **V4**, le mainteneur indique qu'elle fonctionne (premier test, décembre 2026). Voir [Bluetooth sur l'ATS Mini V4](#ble-on-v4).
 - **Les modifications matérielles** pour les décodeurs : l'auteur les décrit pour la conception V1 libre. Voir [Modifications matérielles](#hardware-mods).
 
 Si vous voulez savoir : « ATS MINI V4 » est généralement imprimé sur la façade d'un V4 ; la boîte ou l'annonce d'un V3 indique V3 ; le V1 est le modèle d'origine en matériel libre. Les autres récepteurs compatibles sont dans [Sur quelles radios il fonctionne](#other-radios).
@@ -94,7 +94,7 @@ Le flasheur s'ouvre directement sur cette étape : aucune question sur votre rad
 Chaque carte montre la dernière version connue, sa date de compilation, ses fonctions et les radios sur lesquelles elle a été testée :
 
 - **Sans Bluetooth** : fonctionne sur tous les ATS Mini ; validée sur un V4 avec ce flasheur, testée par l'auteur sur V1 et V3.
-- **Avec Bluetooth** : testée par l'auteur sur V1 et V3, **non testée sur le V4**.
+- **Avec Bluetooth** : testée par l'auteur sur V1 et V3 ; **fonctionne sur un V4** d'après un premier test du mainteneur, pas encore validée.
 
 Le tableau complet est dans [Compatibilité par radio](#compatibility).
 
@@ -265,7 +265,7 @@ L'auteur **ne publie pas** de liste de marques ou de modèles. Voici ce qu'il di
 |---|---|---|
 | Le **récepteur de poche multibande ESP32-S3 + SI4732** d'origine (conception en matériel libre de Sunnygold, aussi appelé « Mini-Radio », l'ATS Mini V1) | Sa **plateforme de référence** : le firmware est écrit pour ce matériel V1 libre, avec les modifications décrites dans [Modifications matérielles](#hardware-mods). | les deux versions, par l'auteur |
 | **ATS Mini V2 et V3**, y compris les V3 d'AMNVOLT | Il possède les versions **V1 à V3**. Il a aussi décodé du RTTY sur une V3 à l'entrée d'antenne modifiée en haute impédance (hi-Z). | les deux versions sur la V3, par l'auteur |
-| **ATS Mini V4** | Il n'a **pas de V4** ni de schéma officiel. Son firmware y fonctionne comme sur les autres. | sans Bluetooth : validée avec ce flasheur ; avec Bluetooth : **non testée** |
+| **ATS Mini V4** | Il n'a **pas de V4** ni de schéma officiel. Son firmware y fonctionne comme sur les autres. | sans Bluetooth : validée avec ce flasheur ; avec Bluetooth : **fonctionne** d'après un premier test du mainteneur, pas encore validée |
 | **Copies compatibles** du matériel V1 libre | Le firmware vise le matériel V1 « et les compatibles ». Il prévient que le support à long terme des itérations commerciales (AMNVOLT) n'est pas garanti. | non testé |
 
 Un autre récepteur n'est un candidat raisonnable que s'il reprend la conception V1 libre :
@@ -280,7 +280,7 @@ Un autre récepteur n'est un candidat raisonnable que s'il reprend la conception
 
 ### Bluetooth sur l'ATS Mini V4 {#ble-on-v4}
 
-La version Bluetooth est proposée sur toutes les radios, V4 comprise, car le firmware de l'auteur fonctionne sur toutes. Mais elle a été développée et testée **sur V1 et V3 uniquement** : l'auteur n'a jamais eu de V4, et les mainteneurs ne l'ont pas encore testée sur un V4. Elle laisse aussi très peu de mémoire libre. Sur un V4, vous faites partie des premiers à l'essayer :
+La version Bluetooth est proposée sur toutes les radios, V4 comprise, car le firmware de l'auteur fonctionne sur toutes. L'auteur l'a développée et testée **sur V1 et V3** : il n'a jamais eu de V4. Le 15 décembre 2026, le mainteneur l'a installée sur son V4 avec ce flasheur (`ble` et `noserial` créés par le flasheur), et **le Bluetooth fonctionne**. C'est un premier test unique : les autres fonctions de cette version n'ont pas été vérifiées une à une, elle n'est donc pas encore marquée validée. Elle laisse aussi très peu de mémoire libre. Sur un V4 :
 
 - [sauvegardez](#backup) d'abord ;
 - suivez [Après l'installation de la version Bluetooth](#ble-setup) ;
@@ -992,7 +992,10 @@ Les réglages et mémoires en NVS sont réinitialisés à chaque installation. L
 Non. Elle n'a pas d'I2S, donc aucun des trois, même avec le mod micro. Choisissez la version sans Bluetooth si vous en avez besoin. Voir [Variantes](#variants).
 
 **Puis-je mettre la version Bluetooth sur mon V4 ?**
-Oui, elle est proposée, mais personne ne l'a encore testée sur un V4. [À lire avant](#ble-on-v4).
+Oui. Un premier test sur le V4 du mainteneur fonctionne (Bluetooth actif), mais elle n'est pas encore validée. [À lire avant](#ble-on-v4).
+
+**Dois-je créer `ble` et `noserial` moi-même pour la version Bluetooth ?**
+Non : le flasheur les ajoute sur le disque USB de la radio juste après l'installation, et l'écran de réussite le confirme. Seulement s'il n'a pas pu (par exemple après une installation propre), il vous invite à [les créer à la main](#ble-files).
 
 **Pourquoi le flasheur ne demande-t-il pas quelle radio j'ai ?**
 Sur le conseil de l'auteur : son firmware fonctionne sur tous ces appareils et ne demande aucune distinction de taille de flash, alors que beaucoup de gens ne savent pas quelle version ils ont achetée. Le flasheur vérifie lui-même la puce et la flash à la connexion. Voir [Faut-il connaître le modèle de sa radio ?](#identify-your-radio).
