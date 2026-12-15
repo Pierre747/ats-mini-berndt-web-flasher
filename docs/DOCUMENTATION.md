@@ -89,7 +89,7 @@ The author specifically recommends saving the firmware the radio came with, beca
 
 ![Step 1: choose the firmware variant](assets/flasher-1-en.webp)
 
-The flasher opens directly on this step: there is no question about your radio. The build **without Bluetooth**, recommended by the author, is **preselected**: click **Continue**. You can choose the experimental **Bluetooth** build instead; its card has a **Read first** link to [what to do after installing it](#ble-setup).
+The flasher opens directly on this step: there is no question about your radio. The build **without Bluetooth**, recommended by the author, is **preselected**: click **Continue**. You can choose the experimental **Bluetooth** build instead; its card has a **Read first** link to [what to do after installing it](#ble-setup). Not sure? Under the cards, **Why choose Bluetooth?** leads to [the three uses it is made for](#why-ble).
 
 Each card shows the latest known release, its build date, its features and on which radios it has been tested:
 
@@ -250,6 +250,28 @@ Berndt publishes two builds of the same firmware:
 | TinySA integration (experimental) | yes | yes |
 | Free RAM | normal | very low, may be unstable |
 | Power use | normal | higher while BLE is active |
+
+### Why choose the Bluetooth build? {#why-ble}
+
+The build **without Bluetooth** suits most people: keep it unless one of these three uses is the reason you want the radio.
+
+| Use | What Bluetooth gives you |
+|---|---|
+| **Control the radio from a phone or tablet** | Send the radio the same serial commands as over USB, from a Bluetooth LE serial terminal app (the radio appears as a "Nordic UART" device), without a cable. |
+| **Send command sequences** | Paste several commands at once (several lines) and the radio runs them one after the other, again without a cable. |
+| **Rescue a radio with a worn or broken encoder** | Keep using the radio when its knob no longer works. **This is the author's main purpose for this build**: he calls it a rescue program for such radios. |
+
+A bonus in all three cases: with no USB cable plugged in, reception is **not disturbed** by the computer while you control the radio.
+
+What you give up in exchange (the author's own list):
+
+- **No I2S**: no SSTV, no WeFAX, no audio spectrum, even with the [microphone mod](#i2s-mod).
+- **Very little free memory**: the radio may be less stable, and the incoming command buffer is small (about 2,000 characters).
+- **Higher power use** while Bluetooth is on (the radio's **Slow** mode still works).
+- **Probably no further development**: the author says this build will likely not be developed further, because Bluetooth and future features may not fit together.
+- Bluetooth LE is meant for small amounts of data and is easily disturbed with such small antennas: keep a USB cable at hand.
+
+**In short:** choose Bluetooth only if you need wireless control or have a radio with a failing encoder. Otherwise keep the build without Bluetooth. You can switch at any time by installing the other build (settings and memories are reset each time, see [What gets erased](#what-is-erased)).
 
 ### Compatibility by radio {#compatibility}
 

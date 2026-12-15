@@ -205,6 +205,7 @@
   "status.pending_validation": "Validierung ausstehend",
   "status.validated": "Validiert",
   "step2.title": "Wähle deine Firmware",
+  "step2.why_ble": "Warum Bluetooth wählen?",
   "step3.checking": "Datei wird geprüft…",
   "step3.download": "{archive} herunterladen",
   "step3.drop": "ZIP hier ablegen oder klicken",

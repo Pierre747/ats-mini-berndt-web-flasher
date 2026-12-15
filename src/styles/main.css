@@ -425,3 +425,8 @@ canvas.celebrate { position: fixed; inset: 0; width: 100vw; height: 100vh; point
 .ble-files p { margin: 6px 0; }
 .ble-files.ok { width: fit-content; margin-left: auto; margin-right: auto; display: flex; align-items: center; gap: 8px; justify-content: center; border-color: color-mix(in srgb, #22c55e 50%, var(--border)); }
 #result .ble-files.ok svg.lucide { width: 18px; height: 18px; color: #22c55e; flex: none; }
+
+/* Step 1: discreet link to "Why choose Bluetooth?" */
+.why-ble { text-align: center; margin: 14px 0 0; }
+.why-ble a { display: inline-flex; align-items: center; gap: 6px; }
+.why-ble svg.lucide { width: 15px; height: 15px; }

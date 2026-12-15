@@ -65,6 +65,9 @@ describe("user interface", () => {
     const pill = ble.querySelector<HTMLAnchorElement>("a.read-first")!;
     expect(pill.textContent).toBe("Read first");
     expect(pill.getAttribute("href")).toBe("./documentation/#ble-setup");
+    // under the cards, a discreet link explains when Bluetooth is worth it
+    expect(q<HTMLAnchorElement>("#why-ble-link").getAttribute("href")).toBe("./documentation/#why-ble");
+    expect(q("#why-ble-link").textContent).toBe("Why choose Bluetooth?");
     expect(noble.querySelector("a.read-first")).toBeNull();
     ble.querySelector<HTMLButtonElement>("button")!.click();
     expect(q("#panel-3").hidden).toBe(false);
