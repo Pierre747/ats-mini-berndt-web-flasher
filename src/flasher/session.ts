@@ -6,10 +6,13 @@
  *  - refuses non ESP32-S3 chips and flash smaller than the image requires,
  *  - writes with flash mode/frequency/size set to "keep" (the binary is never patched),
  *  - verifies the written range with the ROM/stub MD5 command.
+ * The only other write is `prepareBleFiles()` (opt-in, experimental): one root-directory sector of the
+ * radio's USB drive, read first, verified after, restored if the check fails.
  */
 import { ESPLoader, Transport, type IEspLoaderTerminal } from "esptool-js";
 import type { MergedImageReport } from "../firmware/image";
-import { md5Hex } from "../firmware/image";
+import { md5Hex, parsePartitionTable, PARTITION_TABLE_OFFSET } from "../firmware/image";
+import { BleFilesError, findFatPartition, parseBootSector, planBleFiles, type BleFilesPlan } from "./ble-files";
 import { UsbCdcSerialPort } from "./webusb-cdc";
 
 /** A Web Serial port, or the radio's USB port driven over WebUSB (Android). */
@@ -270,6 +273,68 @@ export class FlasherSession {
       if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
       throw classify(e);
     }
+  }
+
+  /**
+   * Experimental: add empty `ble` and `noserial` files to the radio's USB drive (see ble-files.ts).
+   * Reads the partition table, the drive's boot sector and its root directory; writes only the 4 KB flash
+   * sector(s) of the root directory that change, checks each one by MD5 and puts the original back on mismatch.
+   * Throws BleFilesError when the drive is not something we can safely change (nothing is written then).
+   */
+  async prepareBleFiles(now = new Date()): Promise<BleFilesPlan> {
+    const FLASH_SECTOR = 0x1000;
+    this.checkAlive();
+    try {
+      const pt = await this.loader.readFlash(PARTITION_TABLE_OFFSET, 0xc00);
+      const table = parsePartitionTable(pt, 0);
+      if (table.md5Present && !table.md5Valid) throw new BleFilesError("unexpected_layout", "Partition table MD5 does not match");
+      const ffat = findFatPartition(table.entries);
+      if (ffat.offset % FLASH_SECTOR !== 0) throw new BleFilesError("unexpected_layout", "FAT partition not sector aligned");
+
+      const boot = await this.loader.readFlash(ffat.offset, FLASH_SECTOR);
+      const geo = parseBootSector(boot, ffat.size);
+
+      const rootStart = ffat.offset + geo.rootOffset;
+      const blockStart = Math.floor(rootStart / FLASH_SECTOR) * FLASH_SECTOR;
+      const blockEnd = Math.ceil((rootStart + geo.rootSize) / FLASH_SECTOR) * FLASH_SECTOR;
+      const before = await this.loader.readFlash(blockStart, blockEnd - blockStart);
+      const rel = rootStart - blockStart;
+      const plan = planBleFiles(before.slice(rel, rel + geo.rootSize), geo, now);
+      if (plan.created.length === 0) return plan;
+
+      const after = before.slice();
+      after.set(plan.root, rel);
+      for (let off = 0; off < after.length; off += FLASH_SECTOR) {
+        const next = after.subarray(off, off + FLASH_SECTOR);
+        const prev = before.subarray(off, off + FLASH_SECTOR);
+        if (next.every((b, i) => b === prev[i])) continue;
+        const address = blockStart + off;
+        if (!(await this.writeSectorChecked(address, next))) {
+          // Put the original sector back, so the drive is exactly as it was.
+          await this.writeSectorChecked(address, prev);
+          throw new FlashError("verify_failed", `USB drive sector at 0x${address.toString(16)} did not verify; original restored`);
+        }
+      }
+      return plan;
+    } catch (e) {
+      if (e instanceof BleFilesError) throw e;
+      if (this.lost) throw new FlashError("disconnected", "The USB device was disconnected", e);
+      throw classify(e);
+    }
+  }
+
+  private async writeSectorChecked(address: number, data: Uint8Array): Promise<boolean> {
+    this.checkAlive();
+    await this.loader.writeFlash({
+      fileArray: [{ data: data.slice(), address }],
+      flashMode: "keep",
+      flashFreq: "keep",
+      flashSize: "keep",
+      eraseAll: false,
+      compress: true,
+      calculateMD5Hash: (image) => md5Hex(image),
+    });
+    return (await this.loader.flashMd5sum(address, data.length)) === md5Hex(data);
   }
 
   /** Try to restart the radio. The user is still asked to power-cycle it. */

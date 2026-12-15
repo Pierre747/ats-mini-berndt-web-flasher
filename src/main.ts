@@ -40,13 +40,14 @@ import { ImageError, sha256Hex } from "./firmware/image";
 import { HostedFetchError, fetchHostedArchive, installBlockers, loadFirmwareFile, type LoadedFirmware, type SelectionState } from "./firmware/load";
 import { FlashError, FlasherSession, type ProgressEvent, type RadioPort } from "./flasher/session";
 import { UsbCdcSerialPort } from "./flasher/webusb-cdc";
-import { detectSerialSupport } from "./flasher/support";
+import { bleFilesAllowed, detectSerialSupport } from "./flasher/support";
 import { LOCALES, applyTranslations, formatBytes, formatDate, getLang, t } from "./i18n/i18n";
 import { $, h, icon } from "./ui/dom";
 import { radioArt } from "./ui/art";
 import { celebrate } from "./ui/celebrate";
 import { initLang, initTheme } from "./ui/chrome";
 import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
+import { BleFilesError } from "./flasher/ble-files";
 import { newVersionSince, readLastFlash, rememberFlash } from "./ui/updates";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
@@ -407,6 +408,7 @@ async function startOver(): Promise<void> {
   finished = false;
   ($("file-input") as HTMLInputElement).value = "";
   ($("clean-install") as HTMLInputElement).checked = false;
+  ($("ble-files") as HTMLInputElement).checked = false;
   $("file-report").replaceChildren();
   $("result").replaceChildren();
   hideProgress();
@@ -422,6 +424,30 @@ function renderInstallState(): void {
   btn.disabled = blockers.length > 0 || state.busy;
   $("install-hint").hidden = blockers.length === 0 || state.busy;
   ($("connect-btn") as HTMLButtonElement).disabled = state.busy || !detectSerialSupport().supported;
+  $("ble-files-opt").hidden = !bleFilesOffered();
+  ($("ble-files") as HTMLInputElement).disabled = state.busy;
+}
+
+/** Test option (?ble-files): offered only for the Bluetooth build. */
+function bleFilesOffered(): boolean {
+  const variant = state.firmware?.known?.variant.id ?? state.variantId;
+  return bleFilesAllowed() && variant === "ble";
+}
+
+type BleFilesOutcome = { ok: true } | { ok: false; reason: string } | null;
+
+/** After a verified install: add ble + noserial to the drive if asked. Never fails the install itself. */
+async function maybePrepareBleFiles(s: FlasherSession): Promise<BleFilesOutcome> {
+  if (!bleFilesOffered() || !($("ble-files") as HTMLInputElement).checked) return null;
+  try {
+    const plan = await s.prepareBleFiles();
+    log(`USB drive: created [${plan.created.join(", ")}], already present [${plan.present.join(", ")}]`);
+    return { ok: true };
+  } catch (e) {
+    log(`USB drive: ble/noserial not created: ${e instanceof Error ? e.message : String(e)}`);
+    const reason = e instanceof BleFilesError ? t(`blefiles.${e.code}`) : e instanceof FlashError && e.code === "verify_failed" ? t("blefiles.failed") : errorText(e);
+    return { ok: false, reason };
+  }
 }
 
 function docsUrl(anchor = ""): string {
@@ -548,6 +574,7 @@ async function install(): Promise<void> {
     warmUpCounter();
     const { md5 } = await session.install(state.firmware.report, state.firmware.data, { cleanInstall: clean, onProgress });
     hideProgress();
+    const bleFiles = await maybePrepareBleFiles(session);
     await session.reset();
     const imageSha = state.firmware.report.sha256;
     finished = true;
@@ -563,6 +590,7 @@ async function install(): Promise<void> {
         h("h3", {}, t("progress.done_title")),
         h("p", {}, t("progress.restart")),
         h("p", { class: "small muted mono" }, t("progress.done", { md5 })),
+        installedVariant === "ble" ? bleFilesCard(bleFiles) : null,
         h(
           "p",
           { class: "done-links" },
@@ -599,6 +627,19 @@ async function install(): Promise<void> {
     state.busy = false;
     renderAll();
   }
+}
+
+/** Success screen, Bluetooth build: the files the build needs, created for you or to create by hand. */
+function bleFilesCard(outcome: BleFilesOutcome): HTMLElement {
+  if (outcome?.ok) return h("p", { class: "ble-files ok" }, icon(CircleCheck), h("span", {}, t("done.ble_files_done")));
+  return h(
+    "div",
+    { class: "ble-files" },
+    h("strong", {}, icon(Bluetooth), t("done.ble_files_title")),
+    h("p", {}, t("done.ble_files_text")),
+    outcome ? h("p", { class: "small muted" }, t("done.ble_files_refused", { reason: outcome.reason })) : null,
+    h("a", { href: docsUrl("ble-files"), target: "_blank", rel: "noopener" }, t("done.ble_files_how")),
+  );
 }
 
 async function backup(): Promise<void> {

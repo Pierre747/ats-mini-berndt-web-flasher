@@ -304,13 +304,48 @@ Remember what this build cannot do: it has **no I2S**, so **no SSTV, no WeFAX an
 
 It needs a few extra steps, otherwise it will seem not to work:
 
-1. On the radio's USB drive, create two empty files (no extension) named **`noserial`** and **`ble`**. The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
+1. On the radio's USB drive, create two empty files (no extension) named **`noserial`** and **`ble`** ([how](#ble-files)). The author strongly recommends `noserial`, and found that after a fresh install Bluetooth could only be activated once **both** files were present, because so little memory is left.
 2. With `ble` present, Bluetooth switches on by itself **30 seconds** after power-on, as long as you do not touch the encoder.
 3. To switch it manually: **Backlight 43**, then a **long press on Freeze**. A grey BLE symbol appears and turns blue when a device is connected.
 4. Connect with a Bluetooth LE serial terminal app (the radio behaves like a Nordic UART device). The usual serial commands work over Bluetooth.
 
 > [!WARNING]
 > Bluetooth LE is meant for small amounts of data and is easily disturbed with such small antennas. If you rely on it to control a radio with a broken encoder, keep a USB cable at hand: you can lock yourself out otherwise.
+
+#### Create `ble` and `noserial` {#ble-files}
+
+Switch the radio on and plug it in: its USB drive appears on the computer (about 1.4 MB, often called **NO NAME**). Create the two empty files at the top of the drive, then eject the drive before unplugging. Files already there are not changed.
+
+::: os
+```powershell windows
+# replace E: with the radio's drive letter (see File Explorer)
+$d = "E:"
+New-Item -ItemType File -Path "$d\ble", "$d\noserial" -Force
+Get-ChildItem $d
+```
+```zsh macos
+# the drive usually shows up as "NO NAME" in Finder; adjust if yours has another name
+touch "/Volumes/NO NAME/ble" "/Volumes/NO NAME/noserial"
+ls -l "/Volumes/NO NAME"
+diskutil eject "/Volumes/NO NAME"
+```
+```fish linux
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS   # the radio's drive is the ~1.4 MB one
+set d /run/media/$USER/XXXX-XXXX       # its mount point from the list (/media/$USER/… on Ubuntu)
+touch $d/ble $d/noserial
+ls -l $d
+sync
+```
+```bash linux
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS   # the radio's drive is the ~1.4 MB one
+d=/run/media/$USER/XXXX-XXXX           # its mount point from the list (/media/$USER/… on Ubuntu)
+touch "$d/ble" "$d/noserial"
+ls -l "$d"
+sync
+```
+:::
+
+Without a terminal: in the file manager, create a new empty text file, name it `ble` (remove the `.txt`), then do the same for `noserial`. On Windows, turn on **View → File name extensions** first, so the hidden `.txt` does not stay.
 
 ## Firmware releases {#releases}
 

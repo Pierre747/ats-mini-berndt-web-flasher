@@ -28,6 +28,16 @@ export function usbLinkAllowed(win: Win): boolean {
   return new URLSearchParams(win.location?.search ?? "").has("android");
 }
 
+/**
+ * Creating `ble` and `noserial` on the radio's drive (flasher/ble-files.ts) is still being tested on a real V4:
+ * the option is only shown when the page is opened with `?ble-files`. Set to true once validated.
+ */
+export const BLE_FILES_PUBLIC = false;
+
+export function bleFilesAllowed(search: string = typeof location === "undefined" ? "" : location.search): boolean {
+  return BLE_FILES_PUBLIC || new URLSearchParams(search).has("ble-files");
+}
+
 export function detectBrowserFamily(ua: string): BrowserFamily {
   if (/Edg\//.test(ua)) return "edge";
   if (/OPR\//.test(ua)) return "opera";

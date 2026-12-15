@@ -304,13 +304,48 @@ Rappel de ce que cette version ne fait pas : elle n'a **pas d'I2S**, donc **ni S
 
 Elle demande quelques étapes en plus, sinon elle semblera ne pas fonctionner :
 
-1. Sur le disque USB de la radio, créez deux fichiers vides (sans extension) nommés **`noserial`** et **`ble`**. L'auteur recommande vivement `noserial`, et a constaté qu'après une installation neuve le Bluetooth ne pouvait être activé qu'une fois **les deux** fichiers présents, faute de mémoire.
+1. Sur le disque USB de la radio, créez deux fichiers vides (sans extension) nommés **`noserial`** et **`ble`** ([comment](#ble-files)). L'auteur recommande vivement `noserial`, et a constaté qu'après une installation neuve le Bluetooth ne pouvait être activé qu'une fois **les deux** fichiers présents, faute de mémoire.
 2. Avec `ble`, le Bluetooth s'active tout seul **30 secondes** après l'allumage, tant que vous ne touchez pas à l'encodeur.
 3. Pour l'activer à la main : **Backlight 43**, puis un **appui long sur Freeze**. Un symbole BLE gris apparaît et devient bleu quand un appareil est connecté.
 4. Connectez-vous avec une application de terminal série Bluetooth LE (la radio se comporte comme un périphérique UART Nordic). Les commandes série habituelles fonctionnent en Bluetooth.
 
 > [!WARNING]
 > Le Bluetooth LE est fait pour de petites quantités de données et se perturbe facilement avec de si petites antennes. Si vous comptez dessus pour piloter une radio à l'encodeur défaillant, gardez un câble USB sous la main : sinon vous pouvez vous retrouver bloqué.
+
+#### Créer `ble` et `noserial` {#ble-files}
+
+Allumez la radio et branchez-la : son disque USB apparaît sur l'ordinateur (environ 1,4 Mo, souvent nommé **NO NAME**). Créez les deux fichiers vides à la racine du disque, puis éjectez-le avant de débrancher. Les fichiers déjà présents ne sont pas modifiés.
+
+::: os
+```powershell windows
+# remplacez E: par la lettre du disque de la radio (voir l'Explorateur de fichiers)
+$d = "E:"
+New-Item -ItemType File -Path "$d\ble", "$d\noserial" -Force
+Get-ChildItem $d
+```
+```zsh macos
+# le disque s'appelle en général « NO NAME » dans le Finder ; adaptez si le vôtre a un autre nom
+touch "/Volumes/NO NAME/ble" "/Volumes/NO NAME/noserial"
+ls -l "/Volumes/NO NAME"
+diskutil eject "/Volumes/NO NAME"
+```
+```fish linux
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS   # le disque de la radio est celui d'environ 1,4 Mo
+set d /run/media/$USER/XXXX-XXXX       # son point de montage dans la liste (/media/$USER/… sous Ubuntu)
+touch $d/ble $d/noserial
+ls -l $d
+sync
+```
+```bash linux
+lsblk -o NAME,SIZE,LABEL,MOUNTPOINTS   # le disque de la radio est celui d'environ 1,4 Mo
+d=/run/media/$USER/XXXX-XXXX           # son point de montage dans la liste (/media/$USER/… sous Ubuntu)
+touch "$d/ble" "$d/noserial"
+ls -l "$d"
+sync
+```
+:::
+
+Sans terminal : dans le gestionnaire de fichiers, créez un nouveau fichier texte vide, nommez-le `ble` (sans le `.txt`), puis faites de même pour `noserial`. Sous Windows, activez d'abord **Affichage → Extensions de noms de fichiers**, pour que le `.txt` caché ne reste pas.
 
 ## Versions du firmware {#releases}
 
