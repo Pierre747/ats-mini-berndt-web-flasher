@@ -57,10 +57,10 @@ export function detectSerialSupport(win: Win = window): SerialSupport {
 }
 
 /**
- * Restoring a backup from the browser is hidden behind `?restore` in the page address until it has been
- * tested on a real radio (protocol in docs/hardware-tests.md). Set to true to offer it to everyone.
+ * Restoring a backup from the browser: offered to everyone since the maintainer's V4 test (2026-12-15,
+ * docs/hardware-tests.md). Set to false to hide it again behind `?restore` in the page address.
  */
-export const RESTORE_PUBLIC = false;
+export const RESTORE_PUBLIC = true;
 
 export function restoreAllowed(win: { location?: Pick<Location, "search"> }): boolean {
   if (RESTORE_PUBLIC) return true;

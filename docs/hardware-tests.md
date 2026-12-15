@@ -68,9 +68,20 @@ Phone model, Android version and timings of the maintainer's test, and the backu
 - Not recorded individually: the listing of the drive after the test, whether the flasher reconnected without the BOOT button with `noserial` present, and whether a second run changed nothing (covered by unit tests only).
 - After this report the creation became automatic for every install of the Bluetooth build (no option, mentioned in the confirmation dialog).
 
-## Pending — restore from the browser, test address `?restore`
+## 2026-12-15 — restore from the browser (test address `?restore`, now open to all)
 
-Built 2026-12-15, **not yet tested on hardware**. Hidden behind `?restore` (`RESTORE_PUBLIC = false` in `src/flasher/support.ts`) until this protocol passes on a real radio.
+Built 2026-12-15 and tested the same day on the maintainer's ATS Mini V4 (16 MB flash), with Chrome on Linux, through the test address `?restore`.
+
+| Item | Result |
+|---|---|
+| Backup | Web backup of the radio, then a different build installed |
+| Restore | Whole 16 MB backup written at 0x0; success screen with the MD5 checked over the whole flash |
+| After power cycle | Maintainer's report: "the restore worked, my radio works, everything is fine" |
+| Duration | Not recorded |
+
+Seen during the test: the progress bar stayed at 100 % while the chip checked the whole flash, with no visible message; fixed the same day (a "Checking the whole flash" message, then a clear success screen). Settings and USB-drive files were not checked one by one in the report.
+
+After this test the restore was opened to everyone (`RESTORE_PUBLIC = true` in `src/flasher/support.ts`).
 
 What the flasher does: checks that the file is exactly the size of the detected flash, starts with a valid ESP32-S3 bootloader and partition table, and matches its `.sha256` file when one is picked with it; warns (tick box) when the MAC in the file name is another radio's; asks for an explicit "everything is replaced" confirmation; writes the whole file at 0x0 with flash mode, frequency and size kept; compares the MD5 computed by the chip over the whole flash with the file's; resets the radio.
 

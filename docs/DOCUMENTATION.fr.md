@@ -16,7 +16,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 ::: tiles
 - zap | [Installer le firmware](#install) | Les trois étapes du flasheur, une par une.
 - hard-drive | [Sauvegarder ma radio d'abord](#backup) | Une copie complète de la flash, depuis le navigateur ou avec esptool.
-- undo | [Revenir à mon ancien firmware](#restore) | Restaurer une sauvegarde faite sur cette radio.
+- undo | [Revenir à mon ancien firmware](#restore) | Restaurer une sauvegarde faite sur cette radio, depuis le navigateur ou avec esptool.
 - radio | [Savoir quelle version choisir](#variants) | Avec ou sans Bluetooth, et ce qui est testé sur quelle radio.
 - terminal | [Faire fonctionner le port de la radio](#serial-port) | Windows, macOS ou Linux : trouver le port, l'ouvrir, régler l'accès.
 - usb | [Flasher depuis un téléphone Android](#android) | Dans Chrome, avec un adaptateur USB-C OTG. Sans application ni ordinateur.
@@ -585,6 +585,20 @@ esptool --chip esp32s3 image-info "$ATS_BACKUP"                        # doit co
 
 > [!CAUTION]
 > La restauration **réécrit toute la flash**. Ne restaurez que **votre propre** sauvegarde, faite sur **cette** radio.
+
+#### Depuis le navigateur {#web-restore}
+
+1. Sur le premier écran, cliquez sur **Restaurer une sauvegarde** sous les cartes de firmware (c'est aussi dans **Avancé** à l'étape d'installation).
+2. Branchez et allumez la radio, cliquez sur **Connecter** et choisissez son port.
+3. Cliquez sur **Choisir la sauvegarde** et sélectionnez le `.bin` **et** son `.sha256` ensemble (maintenez Ctrl, ou ⌘ sur Mac).
+4. Le flasheur refuse le fichier s'il n'a pas exactement la taille de la flash de cette radio, s'il ne commence pas par un bootloader et une table de partitions ESP32-S3 valides, ou s'il ne correspond pas à son `.sha256`. Si le nom indique l'adresse MAC d'une autre radio, il vous prévient et demande de cocher une case.
+5. Une fenêtre de confirmation montre le fichier, son SHA-256 et la radio. Cochez **Je comprends que tout ce qui est sur la radio sera remplacé**, puis **Restaurer maintenant**.
+6. La barre montre l'écriture, puis **Vérification de toute la flash (MD5)** : cela peut durer jusqu'à deux minutes sans progression visible. Ne débranchez **pas** la radio.
+7. **Sauvegarde restaurée** s'affiche avec le MD5 vérifié sur toute la flash. Éteignez puis rallumez la radio.
+
+Testé sur un ATS Mini V4 (16 Mo) le 15 décembre 2026 depuis un ordinateur ; pas encore testé depuis un téléphone. La ligne de commande ci-dessous reste une solution de secours.
+
+#### Avec esptool (ligne de commande) {#cli-restore}
 
 Ouvrez un terminal où `ATS_PORT` et `ATS_BACKUP` sont définis (étapes 2 et 4), ou redéfinissez-les avec votre port et votre fichier de sauvegarde. Pour une sauvegarde faite dans le navigateur, placez-vous d'abord dans son dossier (`cd` vers vos Téléchargements) : son fichier `.sha256` nomme la sauvegarde sans dossier.
 

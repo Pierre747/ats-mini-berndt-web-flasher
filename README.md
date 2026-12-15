@@ -58,7 +58,7 @@ Plug the radio in, switch it on, click **Connect**, then **Install**. Two minute
 </p>
 
 > [!IMPORTANT]
-> Installing resets the radio's settings and memories. [Back up first](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#backup) if you care about them.
+> Installing resets the radio's settings and memories. [Back up first](https://ats-mini-berndt-web-flasher.netlify.app/documentation/#backup) if you care about them: backup and restore are built into the flasher.
 
 <br/>
 
