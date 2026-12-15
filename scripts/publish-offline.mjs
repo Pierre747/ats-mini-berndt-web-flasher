@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Attaches the offline files (dist-kit/: the single-file kit and its .sha256; later the Android app) to the
+ * Attaches the offline files (dist-kit/: the single-file kit and its .sha256; dist-apk/: the
+ * Android app, its .sha256 and a .txt with the commit and the signing certificate's SHA-256) to the
  * GitHub Release of the newest firmware offered by the flasher, replacing older copies with the same name.
  * The download links of the docs use .../releases/latest/download/<name>, so they always get these files.
  *
@@ -21,7 +22,7 @@ const tag = notes.at(-1)?.tag;
 if (!tag) throw new Error("no firmware release to attach the offline files to");
 
 const dirs = ["dist-kit", "dist-apk"].map((d) => join(root, d)).filter(existsSync);
-const files = dirs.flatMap((d) => readdirSync(d).map((f) => join(d, f))).filter((f) => /\.(html|apk|sha256)$/.test(f));
+const files = dirs.flatMap((d) => readdirSync(d).map((f) => join(d, f))).filter((f) => /\.(html|apk|sha256|txt)$/.test(f));
 if (!files.length) throw new Error("nothing to publish: run npm run kit first");
 
 if (process.argv.includes("--dry-run")) {

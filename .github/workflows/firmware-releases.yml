@@ -86,13 +86,19 @@ jobs:
           rm -f "$ATS_KEYSTORE_FILE"
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           "$apksigner" verify --verbose --print-certs dist-apk/ats-mini-berndt-flasher.apk | tee "$RUNNER_TEMP/certs.txt"
+          cert="$(grep -m1 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt" | sed 's/.*digest: //')"
+          # Everything a user needs to check this APK, published next to it.
           {
-            echo "### Android app"
-            echo '```'
-            cat dist-apk/ats-mini-berndt-flasher.apk.sha256
-            grep -i "SHA-256 digest" "$RUNNER_TEMP/certs.txt"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "ATS Mini Berndt Web Flasher - Android app"
+            echo "Version:                         $(git rev-list --count HEAD)"
+            echo "Built from commit:               $GITHUB_SHA"
+            echo "APK SHA-256:                     $(cut -d' ' -f1 dist-apk/ats-mini-berndt-flasher.apk.sha256)"
+            echo "Signing certificate SHA-256:     $cert"
+            echo
+            echo "Rebuild and compare: https://ats-mini-berndt-web-flasher.netlify.app/documentation/#apk-build"
+          } > dist-apk/ats-mini-berndt-flasher.apk.txt
+          cat dist-apk/ats-mini-berndt-flasher.apk.txt
+          { echo "### Android app"; echo '```'; cat dist-apk/ats-mini-berndt-flasher.apk.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - run: node scripts/publish-offline.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
