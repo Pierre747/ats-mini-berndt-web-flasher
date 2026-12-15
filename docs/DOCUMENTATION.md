@@ -420,7 +420,7 @@ Three ways, all optional. Pick the one that suits you, or none: the flasher work
 | Atom feed | Your feed reader checks the list from time to time | Any RSS/Atom reader | Nothing: the reader fetches a public file |
 | Badge on the page | Shown when you come back to the flasher | Nothing | Nothing: the note stays in your browser |
 
-**On GitHub.** On the [project page](https://github.com/Pierre747/ats-mini-berndt-web-flasher), click **Watch**, then **Custom**, tick **Releases** and click **Apply**. GitHub then tells you about each new version (by e-mail or in its app, depending on your GitHub notification settings). You need a free GitHub account. Each [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) lists the builds, their SHA-256 and a link to the flasher. The firmware files are never attached on their own; the newest release also carries the [Android app](#android-app) and the [offline kit](#offline-kit), with links to how to use them.
+**On GitHub.** On the [project page](https://github.com/Pierre747/ats-mini-berndt-web-flasher), click **Watch**, then **Custom**, tick **Releases** and click **Apply**. GitHub then tells you about each new version (by e-mail or in its app, depending on your GitHub notification settings). You need a free GitHub account. Each [release](https://github.com/Pierre747/ats-mini-berndt-web-flasher/releases) lists the builds, their SHA-256 and a link to the flasher. The firmware files are never attached on their own. The [Android app](#android-app) and the [offline kit](#offline-kit) have releases of their own, named **Android app & offline kit**, one for each new build (new firmware or new flasher), with links to how to use them: watching Releases also tells you about those.
 
 **In a feed reader.** Add this address to your RSS/Atom reader (Feedly, Inoreader, NetNewsWire, Thunderbird…):
 
@@ -824,7 +824,7 @@ Android protects you from apps found on the internet, so it asks you to confirm 
 > [!NOTE]
 > The app does not update itself (it has no internet). A new version is published for every new firmware and every change of the flasher: download it again and install it over the old one. Android refuses an update signed by anybody else, which protects you from a fake.
 >
-> To be told about new versions and install them in one tap, you can use **Obtainium**, a free open-source app that follows GitHub Releases directly (no store, no account). Add `https://github.com/Pierre747/ats-mini-berndt-web-flasher` in Obtainium; it then tells you when a new release is published.
+> To be told about new versions and install them in one tap, use **Obtainium**: see [Updates with Obtainium](#android-app-updates).
 
 > [!TIP]
 > To check the download on a computer, compare its SHA-256 with the `.sha256` file of the release, as for the [offline kit](#offline-kit) (`Get-FileHash`, `shasum -a 256` or `sha256sum` on `ats-mini-berndt-flasher.apk`). On the phone, the free app **AppVerifier** (F-Droid) shows the signing certificate's SHA-256. It must be, for every version:
@@ -833,6 +833,19 @@ Android protects you from apps found on the internet, so it asks you to confirm 
 
 > [!IMPORTANT]
 > Google has announced that certified Android phones will gradually refuse apps from developers not registered with Google (from September 2026 in Brazil, Indonesia, Singapore and Thailand, worldwide from 2027). Where this applies, Android offers an **advanced flow** for experienced users (a one-time setting, with a waiting time) and installing from a computer with **ADB** keeps working. The web flasher in Chrome is not affected.
+
+#### Updates with Obtainium {#android-app-updates}
+
+**Obtainium** is a free, open-source app that follows GitHub releases directly: no store, no account, no Google. Every new build of the app (new firmware or new flasher) is published as a release of its own, named **Android app & offline kit · r…**, where the number is the app's version code (also shown in **App info**, at the end of the version, for example `0.1.0-r101`). Obtainium sees each one.
+
+1. Install Obtainium from [its GitHub page](https://github.com/ImranR98/Obtainium) (or from IzzyOnDroid).
+2. In Obtainium, tap **Add App**, paste `https://github.com/Pierre747/ats-mini-berndt-web-flasher` and tap **Add**.
+3. If Obtainium asks which file to install, pick `ats-mini-berndt-flasher.apk`.
+
+Obtainium then checks for new releases from time to time, tells you when one is out, and installs it over the old one in one tap. Android still checks that the update is signed with the same key as the installed app.
+
+> [!NOTE]
+> The repository also publishes one release per **firmware** version (named **Firmware …**), without any file. The app releases are always published after them, so the newest release is always the app's. If your Obtainium version lets you filter releases by title, `Android app` keeps only those.
 
 ### Another way: the author's two-app method {#android-apps}
 

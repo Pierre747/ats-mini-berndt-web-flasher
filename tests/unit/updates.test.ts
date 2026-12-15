@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { catalog, publishedReleases, releaseToOffer, validateCatalog, type Catalog, type Release } from "../../src/firmware/catalog";
 import { LAST_FLASH_KEY, newVersionSince, readLastFlash, rememberFlash } from "../../src/ui/updates";
-import { atomFeed, releaseNote, releaseNotes } from "../../src/firmware/announce";
+import { appReleaseNote, atomFeed, releaseNote, releaseNotes } from "../../src/firmware/announce";
 
 const clone = (): Catalog => JSON.parse(JSON.stringify(catalog));
 const memStore = () => {
@@ -59,12 +59,22 @@ describe("published releases (GitHub Releases, Atom feed)", () => {
     newBuild(c, "no-ble", "2027-01-05", "validated");
     const all = releaseNotes(c);
     expect(all.map((x) => x.tag)).toEqual(["firmware-2026-11-19", "firmware-2027-01-05"]); // newest last = Latest
-    // only the newest carries the offline kit and the Android app, with links to their docs
-    expect(all[0].body).not.toContain("ats-mini-berndt-flasher.apk");
-    expect(all[1].body).toContain("`ats-mini-berndt-flasher.apk`");
+    // the firmware releases carry no file; only the newest points to the app releases and their docs
+    expect(all[0].body).not.toContain("Android app & offline kit");
+    expect(all[1].body).not.toContain(".apk");
+    expect(all[1].body).toContain("**Android app & offline kit**");
     expect(all[1].body).toContain("documentation/#android-app");
-    expect(all[1].body).toContain("documentation/fr/#android-app");
     expect(all[1].body).toContain("documentation/#offline-kit");
+    // one release per build of the app: a new tag each time, which Obtainium can see
+    const app = appReleaseNote(c, "0.1.0-r101", 101, "5aa543e969330000000000000000000000000000", "https://example.org");
+    expect(app.tag).toBe("app-r101");
+    expect(app.name).toBe("Android app & offline kit · r101");
+    expect(app.body).toContain("Version `0.1.0-r101` (version code 101), built from commit `5aa543e96933`");
+    expect(app.body).toContain("Firmware inside: Without Bluetooth");
+    expect(app.body).toContain("`ats-mini-berndt-flasher.apk`");
+    expect(app.body).toContain("documentation/fr/#android-app");
+    expect(app.body).toContain("documentation/#android-app-updates");
+    expect(appReleaseNote(c, "0.1.0-r102", 102, "x").tag).not.toBe(app.tag);
     const feed = atomFeed(c, "https://example.org/");
     const doc = new DOMParser().parseFromString(feed, "application/xml");
     expect(doc.getElementsByTagName("parsererror")).toHaveLength(0);
