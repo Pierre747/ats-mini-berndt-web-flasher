@@ -20,6 +20,7 @@ Tout ce qu'il faut pour installer le **firmware alternatif de H. J. Berndt** sur
 - radio | [Savoir quelle version choisir](#variants) | Avec ou sans Bluetooth, et ce qui est testé sur quelle radio.
 - terminal | [Faire fonctionner le port de la radio](#serial-port) | Windows, macOS ou Linux : trouver le port, l'ouvrir, régler l'accès.
 - usb | [Flasher depuis un téléphone Android](#android) | Dans Chrome, avec un adaptateur USB-C OTG. Sans application ni ordinateur.
+- plane | [Flasher sans internet](#offline) | Le préparer une fois, puis flasher partout, même en mode avion.
 - life-buoy | [Résoudre un problème](#troubleshooting) | Chaque message d'erreur, sa signification et la solution.
 - shield | [Savoir ce que deviennent mes données](#privacy) | Rien de personnel n'est envoyé. Jamais.
 - list | [Voir les versions connues](#releases) | Dates, statuts et SHA-256 de chaque version.
@@ -712,9 +713,9 @@ Le flasheur fonctionne aussi sur un téléphone ou une tablette **Android**, dan
 > [!NOTE]
 > Testé avec un ATS Mini V4 (version sans Bluetooth) et, par l'auteur, avec un V3S (version Bluetooth) sur un Redmi Note 13 sous Android 14. Les autres navigateurs Android n'ont pas été testés. Sur iPhone ou iPad, il n'y a aucun moyen de flasher la radio.
 
-### Sans internet : la méthode de l'auteur avec deux applications {#android-apps}
+### Autre possibilité : la méthode de l'auteur avec deux applications {#android-apps}
 
-Le flasheur a besoin d'une connexion internet pour ouvrir la page et récupérer le firmware. L'auteur décrit une autre méthode qui fonctionne partout une fois les applications et le fichier sur le téléphone, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
+Une fois [préparé pour une utilisation hors ligne](#offline), le flasheur marche aussi sans internet sur un téléphone. L'auteur décrit une autre méthode, qui marche aussi partout une fois les applications et le fichier sur le téléphone, avec deux applications et un câble **USB-C OTG**. Elle n'a pas les vérifications de ce flasheur : lisez d'abord [Ce qui est effacé](#what-is-erased).
 
 1. Installez **Serial USB Terminal** (Kai Morich) et **ESP32_Flash** depuis le Play Store.
 2. Récupérez le ZIP dans la section de téléchargement de l'auteur et décompressez le `.bin` dans le dossier que Serial USB Terminal a créé dans Téléchargements (un gestionnaire de fichiers comme Total Commander le fait).
@@ -725,6 +726,39 @@ Le flasheur a besoin d'une connexion internet pour ouvrir la page et récupérer
 
 > [!IMPORTANT]
 > N'utilisez que l'adresse **0x0000**, comme pour toute installation de ce firmware.
+
+## L'utiliser sans internet {#offline}
+
+Une fois préparé, le flasheur marche **sans aucun réseau** : sur le terrain, en mode avion, au milieu du Nevada. La page et cette documentation sont gardées dans votre navigateur.
+
+::: if hosted
+Les deux fichiers de firmware de l'auteur, déjà vérifiés par SHA-256, sont gardés aussi : environ 3 Mo en tout.
+::: endif
+::: if user-supplied
+> [!NOTE]
+> Le firmware n'est pas gardé par le flasheur : conservez le ZIP de l'auteur sur votre ordinateur ou votre téléphone, puis déposez-le à l'étape 2 comme d'habitude.
+::: endif
+
+### Le préparer tant que vous avez internet {#offline-prepare}
+
+1. Ouvrez le flasheur une fois dans **Chrome, Edge, Chromium ou Opera** sur ordinateur, ou dans **Chrome** sous Android.
+2. Attendez quelques secondes : tout s'enregistre en arrière-plan.
+3. Conseillé : cliquez sur le bouton **Installer l'appli hors ligne** sous les pastilles, sur ordinateur comme sous Android. S'il n'apparaît pas, passez par le menu du navigateur : **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**). Le flasheur a alors sa propre icône et sa propre fenêtre, et le navigateur garde ses fichiers pour de bon.
+4. Vérifiez : passez en mode avion et ouvrez le flasheur depuis son icône. La pastille **Marche hors ligne** montre que tout est enregistré.
+
+> [!TIP]
+> Faites-le **avant** de partir, tant que vous avez internet.
+
+### Mises à jour {#offline-updates}
+
+Chaque fois que vous ouvrez le flasheur avec internet, il récupère discrètement la dernière version et le dernier firmware, tout ensemble, puis les utilise dès l'ouverture suivante. L'ancienne version est gardée jusque-là : une mise à jour ne vous laisse jamais sans flasheur qui marche.
+
+### Bon à savoir {#offline-limits}
+
+- Le **livre d'or** et le **compteur d'installations** ont besoin d'internet. Hors ligne, le lien du livre d'or vous ramène au flasheur, et l'installation n'est simplement pas comptée.
+- Effacer les données du navigateur pour ce site supprime les fichiers enregistrés. Un flasheur installé est protégé du nettoyage automatique.
+- Un fichier que vous choisissez vous-même (**Utiliser mon propre fichier**) marche aussi hors ligne : de toute façon, il ne quitte jamais votre appareil.
+- Firefox, Safari et l'iPhone ne peuvent pas flasher la radio, avec ou sans internet (voir [Navigateurs et ordinateurs](#browsers)).
 
 ## Livre d'or {#guestbook}
 
@@ -964,7 +998,7 @@ Oui, elle est proposée, mais personne ne l'a encore testée sur un V4. [À lire
 Sur le conseil de l'auteur : son firmware fonctionne sur tous ces appareils et ne demande aucune distinction de taille de flash, alors que beaucoup de gens ne savent pas quelle version ils ont achetée. Le flasheur vérifie lui-même la puce et la flash à la connexion. Voir [Faut-il connaître le modèle de sa radio ?](#identify-your-radio).
 
 **Est-ce que ça marche sur téléphone ?**
-Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Sans internet, la [méthode de l'auteur avec deux applications](#android-apps) fonctionne aussi. Un iPhone ne peut pas flasher la radio.
+Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Il marche aussi [sans internet](#offline), et la [méthode de l'auteur avec deux applications](#android-apps) est une autre possibilité. Un iPhone ne peut pas flasher la radio.
 
 ## Crédits et licences {#credits}
 

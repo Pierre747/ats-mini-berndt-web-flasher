@@ -22,6 +22,7 @@ import {
   LifeBuoy,
   LoaderCircle,
   PartyPopper,
+  Plane,
   RotateCcw,
   Sparkles,
   Power,
@@ -49,6 +50,7 @@ import { initLang, initTheme } from "./ui/chrome";
 import { reportVerifiedInstall, warmUpCounter } from "./ui/counter";
 import { BleFilesError } from "./flasher/ble-files";
 import { newVersionSince, readLastFlash, rememberFlash } from "./ui/updates";
+import { initOffline, offlineState, promptInstall } from "./ui/offline";
 
 const DEFAULT_VARIANT = catalog.variants.find((v) => v.channel === "recommended")?.id ?? null;
 const state: SelectionState & { busy: boolean } = {
@@ -146,6 +148,19 @@ function renderUpdatePill(): void {
   pill.replaceChildren(h("span", { class: "spark", "aria-hidden": "true" }), t("update.pill"));
   pill.title = t("update.title", { variant: variantName(upd.variant), date: formatDate(upd.release.buildDate) });
   pill.disabled = state.busy;
+}
+
+/* ---------------- offline mode (ui/offline.ts) ---------------- */
+function renderOffline(): void {
+  const o = offlineState();
+  // A real button while the app can be installed; once installed (or if the browser never offers it), a quiet badge.
+  $("app-install").hidden = !o.installable;
+  const pill = $("offline-pill") as HTMLAnchorElement;
+  pill.hidden = !o.ready || o.installable;
+  if (pill.hidden) return;
+  pill.replaceChildren(icon(Plane), t("offline.ready"));
+  pill.title = t("offline.ready_title");
+  pill.href = docsUrl("offline");
 }
 
 /* ---------------- step 2: variants ---------------- */
@@ -700,6 +715,7 @@ function renderAll(): void {
   if (!canReach(step)) step = ([4, 3, 2] as Step[]).find((s) => s < step && canReach(s)) ?? 2;
   renderSerialStatus();
   renderUpdatePill();
+  renderOffline();
   renderStepper();
   renderVariants();
   renderDownloadHint();
@@ -722,6 +738,7 @@ function init(): void {
   $("back-btn").addEventListener("click", () => goTo((step > 2 ? step - 1 : 2) as Step));
   $("to-step-4").addEventListener("click", () => goTo(4));
   $("fetch-btn").addEventListener("click", () => void fetchHosted());
+  $("app-install").addEventListener("click", () => void promptInstall(renderOffline));
   $("update-pill").addEventListener("click", () => {
     const upd = pendingUpdate();
     if (!upd || state.busy) return;
@@ -737,6 +754,7 @@ function init(): void {
   });
   initLang(() => renderAll());
   applyTranslations(document);
+  initOffline(renderOffline);
 }
 
 init();

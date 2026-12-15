@@ -127,6 +127,15 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px) 48px;
 .pill.new { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); cursor: pointer; font: inherit; font-size: 0.86rem; }
 .pill.new:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .pill.new .spark { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: ping 2.4s ease-out infinite; }
+/* Offline mode: "Install" in the top bar (only when the browser offers it) and a quiet "works offline" pill. */
+.btn.offline-cta {
+  margin-top: 14px; color: var(--accent); border: 1.5px solid var(--accent); font-weight: 650;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.btn.offline-cta:hover:not(:disabled) { color: var(--text); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+a.pill { text-decoration: none; }
+a.pill.ok:hover { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
 
 /* Radio illustration */
@@ -370,7 +379,7 @@ dialog #confirm-summary, dialog #confirm-target { text-align: center; }
   body.started .hero { grid-template-columns: 110px 1fr; text-align: left; padding: 14px 0 6px; gap: 14px; }
   body.started .hero-art { margin: 0; }
   body.started .hero h1 { font-size: 1.5rem; }
-  body.started .lead, body.started .hero-meta { display: none; }
+  body.started .lead, body.started .hero-meta, body.started .offline-cta { display: none; }
   .step-dot .label { font-size: 0.75rem; }
   .ritual { grid-template-columns: 1fr; }
   .ritual li { flex-direction: row; text-align: left; }

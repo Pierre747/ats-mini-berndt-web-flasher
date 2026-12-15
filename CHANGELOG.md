@@ -4,6 +4,9 @@ All notable changes to the flasher (not to Berndt's firmware) are listed here.
 
 ## [Unreleased]
 
+### Added
+- Offline mode (after the author noted that the flasher needed internet, while his own method works "in the middle of Nevada"): the flasher is now an installable app. Opened once with internet in Chrome/Edge (computer) or Chrome (Android), it stores the page, the documentation and the author's two verified archives (about 3 MB) in the browser, and then opens and flashes with no network at all. An obvious "Install the offline app" button appears under the badges when the browser offers it (computer and Android); once installed, a quiet "Works offline" badge takes its place. Updates arrive in the background as one consistent set, and the previous set is kept until then. The guestbook and the install counter still need internet. Service worker generated at build time from `src/offline/sw.template.js` with the list of `dist/` files (`src/offline/precache.ts`); new docs section "Use it without internet" (EN/FR).
+
 ### Changed
 - Bluetooth build: the flasher now creates the empty files `ble` and `noserial` on the radio's USB drive after every verified install (validated on a V4 on 2026-12-15; the `?ble-files` option is gone). The confirmation dialog says so. If the drive cannot be changed safely, nothing is written and the success screen shows the manual procedure with the reason.
 - Bluetooth build: the success screen now shows the last step (create the empty files `ble` and `noserial` on the radio's USB drive) with a link to a new docs section giving the commands for Windows, macOS and Linux. Experimental, hidden behind `?ble-files` until tested on a V4: the flasher can create both files itself right after the install. It reads the drive first, accepts only a plain FAT layout, writes a single 4 KB root-directory sector (no data, no FAT change), verifies it by MD5 and puts the original back on mismatch; existing files are never touched.

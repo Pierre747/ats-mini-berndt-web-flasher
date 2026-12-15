@@ -1,5 +1,9 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vitest/config";
+import { buildPrecache, renderServiceWorker } from "./src/offline/precache.ts";
 
 // Strict Content-Security-Policy for the production build only (the dev server needs websockets for HMR).
 // No third-party origins: everything, including icons and fonts, is bundled.
@@ -24,10 +28,33 @@ function cspPlugin(): Plugin {
   };
 }
 
+// Offline mode: once dist/ is complete (pages, documentation, verified archives), writes dist/sw.js
+// with the list of files to keep. See src/offline/.
+function offlinePlugin(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "offline-service-worker",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
+      const walk = (dir: string): string[] =>
+        readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+      const files = walk(outDir).map((abs) => ({ path: relative(outDir, abs).split(sep).join("/"), sha256: sha256(readFileSync(abs)) }));
+      const template = readFileSync(fileURLToPath(new URL("./src/offline/sw.template.js", import.meta.url)), "utf8");
+      const { version, urls } = buildPrecache(files, sha256, template);
+      writeFileSync(join(outDir, "sw.js"), renderServiceWorker(template, version, urls));
+      console.log(`[offline] sw.js ${version}: ${urls.length} files kept for offline use`);
+    },
+  };
+}
+
 // Relative base so the build works from GitHub Pages sub-paths and from a local file server.
 export default defineConfig({
   base: "./",
-  plugins: [cspPlugin()],
+  plugins: [cspPlugin(), offlinePlugin()],
   build: {
     target: "es2022",
     sourcemap: true,
