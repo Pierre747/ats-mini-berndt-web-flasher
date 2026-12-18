@@ -60,6 +60,13 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
+# Unlisted page showing the install counter's totals (documentation/stats/index.html).
+[[headers]]
+  for = "/documentation/stats/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
 # Anonymous counter of verified installs (netlify/functions/flash-count.mts, stored in Netlify Blobs).
 [functions]
   node_bundler = "esbuild"
