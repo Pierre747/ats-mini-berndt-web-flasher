@@ -177,7 +177,9 @@ L'écran de réussite remplace les étapes : une courte pluie de confettis (abse
 ### Après l'installation {#after-install}
 
 - Éteignez et rallumez la radio. Le premier démarrage peut prendre quelques secondes de plus.
-- Vos réglages sont revenus aux valeurs par défaut : réglez à nouveau le volume, les bandes et les options, ou réimportez vos mémoires exportées.
+- Vos réglages sont revenus aux valeurs par défaut : réglez à nouveau le volume, les bandes et les options, ou [remettez vos mémoires exportées](#import-memories).
+- **Vérifiez quelle version tourne.** Le firmware n'a pas de numéro de version, seulement une date de compilation. Ouvrez le menu **10 BAND** et allez à sa dernière entrée : elle affiche **SW** sur la version de novembre 2026 et **ALL** sur celle de février 2026. Sur la console série USB, `?` répond aussi par une ligne d'état (versions d'octobre 2026 et après).
+- **Les fichiers d'import restés sur le disque s'appliquent à nouveau.** Un `mem.txt`, `setting.txt` ou `user.txt` encore présent sur le disque USB de la radio est relu au premier démarrage après l'installation. C'est pratique pour retrouver ses mémoires, mais retirez ces fichiers une fois appliqués ([détails](#import-memories)).
 - Les fichiers du disque USB de la radio sont normalement toujours là (voir plus bas). Avec la version Bluetooth, `ble` et `noserial` y ont été ajoutés.
 - **Câble de charge simple au quotidien.** Le firmware envoie de lui-même des données série. Un câble USB de **données** branché sur une batterie externe peut fortement ralentir le firmware (décodeurs inutilisables, interface qui saccade). Pour recharger, utilisez un simple câble de charge.
 - **USB et parasites en ondes courtes.** Quand un ordinateur est branché en USB, la réception en ondes courtes est souvent perturbée. Un isolateur USB (par exemple un isolateur USB-USB ADUM3160) supprime l'essentiel de ces parasites.
@@ -197,14 +199,52 @@ L'écran de réussite remplace les étapes : une courte pluie de confettis (abse
 | app1 (0x150000) | second emplacement inutilisé | laissé tel quel | effacé |
 | Disque FAT (0x290000) | fichiers du disque USB de la radio | **normalement conservés** (version Bluetooth : `ble` et `noserial` ajoutés) | **supprimés** |
 
+### Le disque USB de la radio {#usb-drive}
+
+Le firmware transforme une partie de la flash (environ 1,3 à 1,4 Mo) en petit disque USB, où il range ses fichiers.
+
+1. **Éteignez** la radio.
+2. **Maintenez la molette** (l'encodeur) enfoncée et allumez la radio : un symbole de disque apparaît à l'écran.
+3. Branchez un câble de **données**. L'ordinateur affiche un nouveau disque amovible (souvent **NO NAME**). Si rien n'apparaît, débranchez et rebranchez le câble, radio allumée. Un téléphone ou une tablette marche aussi, avec un câble USB-C vers USB-C (OTG).
+4. Copiez les fichiers à la **racine** du disque, avec un éditeur de texte brut pour les `.txt`.
+5. **Éjectez** le disque, puis éteignez et rallumez la radio **sans** tenir la molette pour l'utiliser comme radio.
+
+> [!TIP]
+> Sur Mac, les fichiers supprimés vont dans un dossier caché `.Trashes` sur le disque, et le Finder ajoute des fichiers compagnons `._` de 4 Ko chacun. Sur un disque aussi petit, ils le remplissent vite : videz la Corbeille avant d'éjecter.
+
 ### Exporter mémoires et réglages d'abord {#export-memories}
 
-Le firmware peut exporter ses données avant l'installation (commandes tirées de la documentation de l'auteur) :
+Le firmware écrit lui-même ses exports sur son disque USB. Faites-le en **marche normale** (radio allumée sans tenir la molette), pas en mode disque :
 
-- Envoyez `4` sur la console série USB pour afficher les mémoires, ou utilisez Backlight 51 puis un appui long sur « Freeze » pour écrire `memo.txt` sur le disque USB de la radio.
-- Backlight 54 écrit les réglages dans `settings.txt`.
+1. Vérifiez que le menu **07 SoftMute** n'est **pas à 0** (1 par défaut). À 0, les étapes ci-dessous ne font qu'**afficher** le fichier à l'écran et n'écrivent rien : c'est la cause la plus fréquente d'un export manquant.
+2. Réglez le menu **12 Backlight** sur le numéro de l'export voulu, puis **maintenez la molette** jusqu'à ce que **Freeze** apparaisse (environ 3,5 s). Aucun message ne le confirme.
 
-Copiez ces fichiers sur votre ordinateur avant d'installer.
+| Backlight | Fichier écrit | Contenu |
+|---|---|---|
+| 51 | `memo.txt` | les 64 mémoires |
+| 52 | `stations.txt` | la liste des stations AM (utile si vous aviez chargé la vôtre) |
+| 54 | `settings.txt` | les réglages (expérimental) |
+
+3. Remettez Backlight et SoftMute à vos valeurs habituelles.
+4. Redémarrez en [mode disque](#usb-drive) et copiez les fichiers sur votre ordinateur avant l'installation.
+
+Sur la console série USB, `4` affiche aussi les mémoires.
+
+### Remettre vos mémoires après l'installation {#import-memories}
+
+La radio lit trois fichiers d'**import** à chaque démarrage normal. Chacun est une copie d'un export, renommée, dont la première ligne est un nombre fixe :
+
+| Export | Renommer la copie en | Première ligne | Effet |
+|---|---|---|---|
+| `memo.txt` | `mem.txt` | `9999` | réécrit les emplacements de mémoire qu'il liste |
+| `stations.txt` | `user.txt` | `9998` | remplace la liste de stations AM intégrée |
+| `settings.txt` | `setting.txt` | `9997` | impose les réglages qu'il liste (expérimental) |
+
+1. En [mode disque](#usb-drive), copiez par exemple `memo.txt` à la racine du disque sous le nom `mem.txt`.
+2. Éjectez, puis allumez la radio normalement : les mémoires sont revenues.
+3. **Retirez ensuite `mem.txt`** du disque. Sinon il réécrit les mêmes emplacements à **chaque** démarrage, et vos changements suivants sont perdus. Le retirer n'annule pas ce qu'il a déjà écrit.
+
+Retirer `user.txt` rétablit la liste de stations intégrée.
 
 ### Installation standard ou propre {#standard-vs-clean}
 
@@ -264,7 +304,7 @@ Berndt publie deux versions du même firmware :
 | | Sans Bluetooth (recommandée) | Avec Bluetooth (expérimentale) |
 |---|---|---|
 | Archive / binaire | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
-| Décodeurs CW et RTTY | oui, **avec le [fil GPIO 11](#hardware-mods)** | oui, **avec le [fil GPIO 11](#hardware-mods)** |
+| Décodeurs CW et RTTY | oui, **avec une liaison audio vers la GPIO 11** (d'usine sur le V4b, sinon un [fil](#hardware-mods)) | oui, **avec une liaison audio vers la GPIO 11** (d'usine sur le V4b, sinon un [fil](#hardware-mods)) |
 | Décodeurs SSTV et WeFAX | oui, **avec le mod micro I2S** | non |
 | Spectre audio et cascade avec pics (I2S) | oui, **avec le mod micro I2S** | **non** (pas d'I2S dans cette version) |
 | Contrôle à distance par USB série | oui | oui |
@@ -334,11 +374,31 @@ La version Bluetooth est proposée sur toutes les radios, V4 comprise, car le fi
 
 Le firmware fonctionne sur une radio non modifiée, mais deux fonctions demandent une petite modification matérielle. L'auteur développe et teste avec les deux, sur V1 et V3, compilé avec un ancien cœur Arduino ESP32-S3 ; les réglages sont optimisés pour exactement cette configuration, et un autre chemin audio peut demander d'autres paramètres.
 
-- **Décodeurs CW et RTTY : un fil vers la GPIO 11.** Pour que l'ESP32-S3 entende le son, un simple fil doit relier la **broche 8 du circuit amplificateur audio** à l'**IO11** de l'ESP32-S3. Sans lui, les décodeurs ne reçoivent rien. Avec lui, les tons autour de 1 kHz sont détectés à partir du volume **30**.
+- **Décodeurs CW et RTTY : un fil vers la GPIO 11.** Pour que l'ESP32-S3 entende le son, un simple fil doit relier la **broche 8 du circuit amplificateur audio** à l'**IO11** de l'ESP32-S3. Sans lui, les décodeurs ne reçoivent rien. Avec lui, les tons autour de 1 kHz sont détectés à partir du volume **30**. L'**ATS Mini V4b** a déjà cette liaison d'usine : voir [V4, V4a et V4b](#v4-revisions).
 - **SSTV, WeFAX, le spectre audio et sa cascade rapide : le micro I2S** (section suivante, version sans Bluetooth uniquement).
 
 > [!WARNING]
 > Ce sont des modifications à l'intérieur de la radio, à vos risques. L'auteur les documente pour le matériel ouvert V1. Il n'a ni V4 ni schéma officiel du V4, et il indique que le support à long terme des variantes commerciales (AMNVOLT) n'est pas garanti.
+
+### ATS Mini V4, V4a et V4b {#v4-revisions}
+
+Le V4 existe en trois révisions de carte. Elles font tourner le même firmware ; elles ne diffèrent que par la liaison audio dont ont besoin les décodeurs CW et RTTY. D'après Peter Neufeld (repris par [Wellenplan](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/check-on-your-radio)) :
+
+| Révision | Liaison audio vers la GPIO 11 | Décodeurs CW et RTTY |
+|---|---|---|
+| V4 | aucune | demandent une modification matérielle |
+| V4a | résistance seule | non documenté |
+| V4b | résistance et condensateur, d'usine | marchent sans modification |
+
+Les annonces des vendeurs mentionnent le V4a à partir de décembre 2025 et le V4b à partir de janvier 2026, mais d'anciens stocks peuvent être vendus sous un nom plus récent. Le boîtier métallique cache la carte : le plus simple pour savoir est un **test à 1 kHz**, sans rien ouvrir :
+
+1. Allumez la radio normalement et réglez une station AM puissante (par exemple vers 17490 kHz en journée).
+2. Passez en mode **USB** et descendez de **1 kHz**.
+3. Ouvrez le menu **20 Decoder** et choisissez **Tune/BL**, volume à **30** ou plus. Affinez avec le BFO.
+4. Si le **rétroéclairage clignote ou s'éclaircit** avec le ton, la liaison audio existe : les décodeurs peuvent marcher. S'il ne réagit jamais, votre radio n'a pas de liaison.
+
+> [!WARNING]
+> Ne modifiez pas un V4 d'après le câblage du V1/V3 : les cartes diffèrent. Un autre guide affirme que le V4 décode d'origine, ce qui contredit le tableau de Neufeld. Fiez-vous au test à 1 kHz sur votre propre radio.
 
 ### Le mod micro I2S {#i2s-mod}
 
@@ -742,6 +802,9 @@ Un seul programme peut utiliser le port à la fois, sous Windows (« Accès refu
 | Les étapes restent sur « Allumez la radio » | La radio n'est pas encore connectée. Allumez-la, cliquez sur **Connecter** et choisissez son port ; la mise en avant passe à la suite dès que la puce répond. |
 | Pas de numéro d'installation sous « C'est fait ! » | Le compteur n'a pas pu être joint (hors ligne, bloqué par une extension). La console du navigateur (F12, onglet Console) en donne la raison, sur une ligne qui commence par « Install counter ». Cela ne change rien à l'installation, vérifiée par MD5. |
 
+> [!TIP]
+> **Ne réinstallez pas pour régler un problème de réglages.** Si la radio se comporte bizarrement après une installation réussie (mémoires qui reviennent, réglages qui changent tout seuls), la cause est souvent un fichier d'import resté sur son disque USB. Retirez `mem.txt`, `setting.txt` ou `user.txt` ([détails](#import-memories)) et redémarrez normalement.
+
 ### Le port n'apparaît pas du tout {#no-port}
 
 1. Vérifiez que la radio est **allumée** après avoir branché le câble.
@@ -758,8 +821,8 @@ La **ROM de démarrage** de l'ESP32-S3 **ne peut pas être effacée** : une radi
 3. Restaurez votre [sauvegarde](#restore), ou réinstallez le firmware.
 4. Si le disque USB de la radio se comporte mal après une installation, l'auteur conseille de le formater depuis l'ordinateur. Ses fichiers sont perdus mais le firmware n'est pas touché.
 5. **Pas de boutons BOOT/RESET ?** L'ESP32-S3 n'a pas de puce série séparée : si le firmware ne démarre pas, le port peut ne pas répondre. Vous pouvez tenter de forcer un redémarrage ou le mode téléchargement sans ouvrir le boîtier en basculant les lignes **DTR** et **RTS** depuis un programme de terminal série (par exemple Serial USB Terminal sous Android, ou tout terminal sur ordinateur qui permet de commuter DTR/RTS).
-6. **Le disque USB n'apparaît plus.** La procédure de réparation de l'auteur utilise une image spéciale, `targetDRIVE.bin`, disponible sur sa page : effacer toute la flash, écrire `targetDRIVE.bin` en 0x0, allumer et laisser tourner plus de 10 secondes, éteindre, puis allumer encodeur enfoncé (le disque apparaît, vide), éteindre et rallumer, puis allumer encore une fois encodeur enfoncé : un fichier `test.txt` doit maintenant être présent. Réinstallez ensuite le firmware. Cette image n'est pas dans notre catalogue : le flasheur l'affichera comme fichier inconnu.
-7. **Revenir à une version précédente.** L'auteur propose aussi sur sa page un firmware précédent comme solution de repli, et un firmware historique de mai 2025. Ils ne sont pas non plus dans notre catalogue.
+6. **Le disque USB n'apparaît plus.** La procédure de réparation de l'auteur utilise une image spéciale, `targetDRIVE.bin`, disponible sur sa page : effacer toute la flash, écrire `targetDRIVE.bin` en 0x0, allumer et laisser tourner plus de 10 secondes, éteindre, puis allumer encodeur enfoncé (l'écran affiche **USB DRIVE no files**), éteindre et rallumer, puis allumer encore une fois encodeur enfoncé : l'écran affiche maintenant **USB DRIVE test.txt file present**. Réinstallez ensuite le firmware. Cette image n'est pas dans notre catalogue : le flasheur l'affichera comme fichier inconnu.
+7. **Revenir à une version précédente.** L'auteur propose aussi sur sa page la version précédente comme solution de repli (`targetSEEK.zip`, compilée le 21 février 2026), et un firmware historique de mai 2025. Ils ne sont pas non plus dans notre catalogue.
 
 ## Flasher depuis un téléphone Android {#android}
 
@@ -1257,7 +1320,7 @@ L'auteur n'a pas donné l'autorisation de redistribuer ses fichiers, ce projet n
 Oui, avec votre [sauvegarde](#restore). Sans sauvegarde, il vous faut le fichier d'origine fourni par le fabricant.
 
 **Vais-je perdre mes listes de stations ?**
-Les réglages et mémoires en NVS sont réinitialisés à chaque installation. Les fichiers du disque USB de la radio sont normalement conservés par une installation standard. [Exportez vos mémoires](#export-memories) par précaution.
+Les réglages et mémoires en NVS sont réinitialisés à chaque installation. Les fichiers du disque USB de la radio sont normalement conservés par une installation standard. [Exportez vos mémoires](#export-memories) par précaution, puis [remettez-les](#import-memories) après l'installation.
 
 **La version Bluetooth a-t-elle le spectre audio, le SSTV ou le WeFAX ?**
 Non. Elle n'a pas d'I2S, donc aucun des trois, même avec le mod micro. Choisissez la version sans Bluetooth si vous en avez besoin. Voir [Variantes](#variants).
@@ -1273,6 +1336,17 @@ Sur le conseil de l'auteur : son firmware fonctionne sur tous ces appareils et n
 
 **Est-ce que ça marche sur téléphone ?**
 Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depuis un téléphone Android](#android). Il marche aussi [sans internet](#offline), il existe une [appli Android](#android-app) avec le firmware à l'intérieur et sans permission internet, et la [méthode de l'auteur avec deux applications](#android-apps) est une autre possibilité. Un iPhone ne peut pas flasher la radio.
+
+## Pour aller plus loin {#further-reading}
+
+Cette page traite de l'installation du firmware. Pour l'**utiliser** (menus, molette, scans, décodeurs, fichiers, commandes série, liaison TinySA) :
+
+- [Journal de développement de H. J. Berndt](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html) : la page de l'auteur, la référence (en allemand).
+- [Wellenplan : ATS Mini avec le firmware de H. J. Berndt](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/) : un guide communautaire détaillé en anglais, construit à partir du journal de l'auteur, avec une [liste de vérifications à faire sur votre propre radio](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/check-on-your-radio). Plusieurs parties de cette page en viennent : les conditions d'export, les fichiers d'import, la vérification de la version, les révisions V4 et le test à 1 kHz, les messages de réparation du disque.
+- [1c3d : guide détaillé du firmware de Berndt sur l'ATS Mini V4](https://1c3d.com/howtos/hjberndt-firmware-ats-mini-v4-indepth-guide) (en anglais).
+- Peter Neufeld : [WeFax et SSTV pour la MiniRadio V1 à V4b](https://peterneufeld.wordpress.com/2026/06/08/wefax-sstv-for-ats-miniradio-v1-to-v4b/) et [le mod micro I2S sur un V4](https://peterneufeld.wordpress.com/2026/07/15/miniradio-v4-i2s-mic-mod/) (en anglais).
+
+Ces sites sont indépendants de ce flasheur et entre eux.
 
 ## Crédits et licences {#credits}
 
@@ -1292,6 +1366,8 @@ Oui sous Android, dans Chrome, avec un adaptateur USB-C OTG : voir [Flasher depu
 | Image fusionnée | Un fichier unique contenant bootloader, table de partitions et application, écrit en 0x0. |
 | NVS | Stockage non volatil : là où vivent les réglages et les mémoires. |
 | FAT / FFat | La partition que la radio présente comme disque USB. |
+| Mode disque | Allumer la radio en tenant la molette enfoncée : elle présente alors ses fichiers à l'ordinateur comme un disque USB ([comment](#usb-drive)). |
+| Backlight, SoftMute, Freeze | Deux numéros de menu qui choisissent aussi une fonction, et l'appui long (environ 3,5 s) qui la lance, par exemple un [export](#export-memories). |
 | Web Serial | La fonction du navigateur qui permet à une page de dialoguer avec un appareil série après votre accord. |
 | WebUSB | La fonction du navigateur qui permet à une page de dialoguer avec un appareil USB après votre accord ; utilisée par le flasheur sous Android. |
 | MD5 / SHA-256 | Empreintes d'un fichier, utilisées pour vérifier que rien n'a changé. |

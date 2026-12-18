@@ -177,7 +177,9 @@ The success screen replaces the steps: a short confetti burst (skipped if your s
 ### After the install {#after-install}
 
 - Switch the radio off and on. The first start may take a few seconds longer.
-- Your settings are back to defaults: set the volume, bands and options again, or re-import exported memories.
+- Your settings are back to defaults: set the volume, bands and options again, or [put your exported memories back](#import-memories).
+- **Check which build is running.** The firmware has no version number, only a build date. Open menu **10 BAND** and go to its last entry: it reads **SW** on the November 2026 build and **ALL** on the February 2026 build. Over the USB serial console, `?` also answers with a status line (builds from October 2026 on).
+- **Import files left on the drive apply again.** A `mem.txt`, `setting.txt` or `user.txt` still on the radio's USB drive is read again at the first start after the install. That is handy to get your memories back, but remove these files once they are applied ([details](#import-memories)).
 - Files on the radio's USB drive are normally still there (see below). With the Bluetooth build, `ble` and `noserial` have been added.
 - **Charge-only cable for everyday use.** The firmware sends serial data on its own. A USB **data** cable plugged into a power bank can slow the firmware down a lot (decoders give garbage, the interface stutters). For charging, use a simple charge-only cable.
 - **USB and shortwave noise.** While a computer is connected by USB, shortwave reception is often disturbed. A USB isolator (for example an ADUM3160 USB-to-USB isolator) removes most of that noise.
@@ -197,14 +199,52 @@ The success screen replaces the steps: a short confetti burst (skipped if your s
 | app1 (0x150000) | unused second slot | left as is | erased |
 | FAT drive (0x290000) | files on the radio's USB drive | **normally kept** (Bluetooth build: `ble` and `noserial` added) | **deleted** |
 
+### The radio's USB drive {#usb-drive}
+
+The firmware turns part of the flash (about 1.3 to 1.4 MB) into a small USB drive, where it keeps its files.
+
+1. Switch the radio **off**.
+2. **Hold the knob** (the encoder) down and switch the radio on: a drive symbol appears on the screen.
+3. Plug in a **data** cable. The computer shows a new removable drive (often **NO NAME**). If nothing appears, unplug and plug the cable back in while the radio stays on. A phone or tablet works too, with a USB-C to USB-C (OTG) cable.
+4. Copy files at the **root** of the drive, using a plain-text editor for `.txt` files.
+5. **Eject** the drive, then switch the radio off and on **without** holding the knob to use it as a radio.
+
+> [!TIP]
+> On a Mac, deleted files go to a hidden `.Trashes` folder on the drive, and Finder adds `._` companion files of 4 KB each. On such a small drive they fill it quickly: empty the Trash before ejecting.
+
 ### Export your memories and settings first {#export-memories}
 
-The firmware can export its data before you install (commands from the author's documentation):
+The firmware writes its own exports to its USB drive. Do it in **normal use** (radio started without holding the knob), not in drive mode:
 
-- Send `4` over the USB serial console to print the memories, or use Backlight 51 and a long press on "Freeze" to write `memo.txt` to the radio's USB drive.
-- Backlight 54 writes the settings to `settings.txt`.
+1. Check that menu **07 SoftMute** is **not 0** (1 is the default). At 0, the steps below only **show** the file on the screen and write nothing: this is the most common reason for a missing export.
+2. Set menu **12 Backlight** to the number of the export you want, then **hold the knob** until **Freeze** appears (about 3.5 s). No message confirms it.
 
-Copy those files to your computer before installing.
+| Backlight | File written | Content |
+|---|---|---|
+| 51 | `memo.txt` | the 64 memories |
+| 52 | `stations.txt` | the AM station list (useful if you loaded your own) |
+| 54 | `settings.txt` | the settings (experimental) |
+
+3. Put Backlight and SoftMute back to your usual values.
+4. Restart in [drive mode](#usb-drive) and copy the files to your computer before installing.
+
+Over the USB serial console, `4` also prints the memories.
+
+### Put your memories back after the install {#import-memories}
+
+The radio reads three **import** files at every normal start. Each one is a copy of an export, renamed, whose first line is a fixed number:
+
+| Export | Rename the copy to | First line | Effect |
+|---|---|---|---|
+| `memo.txt` | `mem.txt` | `9999` | overwrites the memory slots it lists |
+| `stations.txt` | `user.txt` | `9998` | replaces the built-in AM station list |
+| `settings.txt` | `setting.txt` | `9997` | overrides the settings it lists (experimental) |
+
+1. In [drive mode](#usb-drive), copy for example `memo.txt` to the root of the drive under the name `mem.txt`.
+2. Eject, then start the radio normally: the memories are back.
+3. **Remove `mem.txt`** from the drive afterwards. Otherwise it overwrites the same slots at **every** start, and your later changes are lost. Removing it does not undo what it already wrote.
+
+Removing `user.txt` brings back the built-in station list.
 
 ### Standard install or clean install {#standard-vs-clean}
 
@@ -264,7 +304,7 @@ Berndt publishes two builds of the same firmware:
 | | Without Bluetooth (recommended) | With Bluetooth (experimental) |
 |---|---|---|
 | Archive / binary | `targetTinySA.zip` / `targetRemoteNoBLE.bin` | `targetBLEtest.zip` / `targetBLEtest.bin` |
-| CW and RTTY decoders | yes, **with the [GPIO 11 wire](#hardware-mods)** | yes, **with the [GPIO 11 wire](#hardware-mods)** |
+| CW and RTTY decoders | yes, **with an audio link to GPIO 11** (built in on the V4b, a [wire](#hardware-mods) otherwise) | yes, **with an audio link to GPIO 11** (built in on the V4b, a [wire](#hardware-mods) otherwise) |
 | SSTV and WeFAX decoders | yes, **with the I2S microphone mod** | no |
 | Audio spectrum and waterfall with peaks (I2S) | yes, **with the I2S microphone mod** | **no** (no I2S in this build) |
 | USB serial remote control | yes | yes |
@@ -334,11 +374,31 @@ The Bluetooth build is offered on every radio, the V4 included, because the auth
 
 The firmware runs on an unmodified radio, but two features need a small hardware change. The author develops and tests with both, on V1 and V3, built with an older ESP32-S3 Arduino core; settings are tuned for exactly this setup, and a different sound path may need different parameters.
 
-- **CW and RTTY decoders: a wire to GPIO 11.** So that the ESP32-S3 can hear the audio, a simple wire must connect **pin 8 of the audio amplifier IC** to **IO11** of the ESP32-S3. Without it, the decoders receive nothing. With it, tones around 1 kHz are detected from volume **30** upwards.
+- **CW and RTTY decoders: a wire to GPIO 11.** So that the ESP32-S3 can hear the audio, a simple wire must connect **pin 8 of the audio amplifier IC** to **IO11** of the ESP32-S3. Without it, the decoders receive nothing. With it, tones around 1 kHz are detected from volume **30** upwards. The **ATS Mini V4b** already has this link from the factory: see [V4, V4a and V4b](#v4-revisions).
 - **SSTV, WeFAX, the audio spectrum and its fast waterfall: the I2S microphone** (next section, build without Bluetooth only).
 
 > [!WARNING]
 > These are modifications inside the radio, at your own risk. The author documents them for the open V1 hardware. He has no V4 and no official V4 schematic, and he states that long-term support for the commercial (AMNVOLT) variants is not guaranteed.
+
+### ATS Mini V4, V4a and V4b {#v4-revisions}
+
+The V4 exists in three board revisions. They run the same firmware; they only differ in the audio link the CW and RTTY decoders need. According to Peter Neufeld (relayed by [Wellenplan](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/check-on-your-radio)):
+
+| Revision | Audio link to GPIO 11 | CW and RTTY decoders |
+|---|---|---|
+| V4 | none | need a hardware change |
+| V4a | resistor only | not documented |
+| V4b | resistor and capacitor, from the factory | work without any change |
+
+Sellers' listings mention the V4a from December 2025 and the V4b from January 2026, but old stock may ship under a newer name. The metal case hides the board, so the simplest way to know is a **1 kHz test**, without opening anything:
+
+1. Start the radio normally and tune a strong AM station (for example around 17490 kHz in the daytime).
+2. Switch to **USB** mode and tune **1 kHz lower**.
+3. Open menu **20 Decoder** and choose **Tune/BL**, with the volume at **30** or more. Fine-tune with the BFO.
+4. If the **backlight blinks or brightens** with the tone, the audio link exists: the decoders can work. If it never reacts, your radio has no link.
+
+> [!WARNING]
+> Do not modify a V4 based on the V1/V3 wiring: the boards differ. Another guide says the V4 decodes out of the box, which contradicts Neufeld's table. Trust the 1 kHz test on your own radio.
 
 ### The I2S microphone mod {#i2s-mod}
 
@@ -742,6 +802,9 @@ Only one program can use the port at a time, on Windows ("Access denied"), macOS
 | The steps stay highlighted on "Switch the radio ON" | The radio is not connected yet. Switch it on, click **Connect** and pick its port; the highlight moves on once the chip answers. |
 | No install number under "Done!" | The counter could not be reached (offline, blocked by an extension). The browser console (F12, Console tab) says why, on a line starting with "Install counter". This does not affect the install, which was verified by MD5. |
 
+> [!TIP]
+> **Do not reinstall to fix a settings problem.** If the radio behaves oddly after a correct install (memories that keep coming back, settings that change on their own), the cause is usually an import file left on its USB drive. Remove `mem.txt`, `setting.txt` or `user.txt` ([details](#import-memories)) and restart normally.
+
 ### The port does not appear at all {#no-port}
 
 1. Make sure the radio is **switched on** after plugging the cable.
@@ -758,8 +821,8 @@ The ESP32-S3 **boot ROM cannot be overwritten**: a radio that no longer starts a
 3. Restore your [backup](#restore), or install the firmware again.
 4. If the radio's USB drive misbehaves after an install, the author recommends formatting it from the computer. Its files are lost but the firmware is not affected.
 5. **No BOOT/RESET buttons?** The ESP32-S3 has no separate serial chip, so if the firmware does not start, the port may not answer. You can try to force a reset or download mode without opening the case by toggling the **DTR** and **RTS** lines from a serial terminal program (for example Serial USB Terminal on Android, or any terminal on a computer that lets you switch DTR/RTS).
-6. **The USB drive no longer appears.** The author's repair procedure uses a special image, `targetDRIVE.bin`, from his page: erase the whole flash, write `targetDRIVE.bin` at 0x0, switch on and let the radio run more than 10 seconds, switch off, then hold the encoder while switching on (the drive appears, empty), switch off and on again, then hold the encoder while switching on once more: a `test.txt` file should now be on the drive. Then install the firmware again. This image is not in our catalogue, so the flasher will show it as an unknown file.
-7. **Going back to an earlier build.** The author also offers a previous firmware as a fallback and a legacy firmware from May 2025 on his page. They are not in our catalogue either.
+6. **The USB drive no longer appears.** The author's repair procedure uses a special image, `targetDRIVE.bin`, from his page: erase the whole flash, write `targetDRIVE.bin` at 0x0, switch on and let the radio run more than 10 seconds, switch off, then hold the encoder while switching on (the screen reads **USB DRIVE no files**), switch off and on again, then hold the encoder while switching on once more: the screen now reads **USB DRIVE test.txt file present**. Then install the firmware again. This image is not in our catalogue, so the flasher will show it as an unknown file.
+7. **Going back to an earlier build.** The author also offers the previous build as a fallback (`targetSEEK.zip`, built on 21 February 2026) and a legacy firmware from May 2025 on his page. They are not in our catalogue either.
 
 ## Flash from an Android phone {#android}
 
@@ -1257,7 +1320,7 @@ The author has not given permission to redistribute his files, so this project d
 Yes, with your [backup](#restore). Without a backup, you need the stock firmware file from its maker.
 
 **Will I lose my station lists?**
-Settings and memories in NVS are reset by every install. Files on the radio's USB drive are normally kept by a standard install. [Export your memories](#export-memories) to be safe.
+Settings and memories in NVS are reset by every install. Files on the radio's USB drive are normally kept by a standard install. [Export your memories](#export-memories) to be safe, then [put them back](#import-memories) after the install.
 
 **Does the Bluetooth build have the audio spectrum, SSTV or WeFAX?**
 No. It has no I2S, so none of them, even with the microphone mod. Choose the build without Bluetooth if you need them. See [Variants](#variants).
@@ -1273,6 +1336,17 @@ On the author's advice: his firmware runs on all these devices and needs no flas
 
 **Does it work on a phone?**
 Yes on Android, in Chrome, with a USB-C OTG adapter: see [Flash from an Android phone](#android). It also works [without internet](#offline), there is an [Android app](#android-app) with the firmware inside and no internet permission, and the author's [two-app method](#android-apps) is another option. An iPhone cannot flash the radio.
+
+## Further reading {#further-reading}
+
+This page covers installing the firmware. To **use** it (menus, knob, scans, decoders, files, serial commands, TinySA link):
+
+- [H. J. Berndt's development log](http://www.hjberndt.de/dvb/pocketSI4735DualCoreDecoder.html): the author's own page, the reference (in German).
+- [Wellenplan: ATS Mini with H. J. Berndt firmware](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/): a detailed community guide in English, built from the author's log, with a [list of checks to run on your own radio](https://valentinvieriu.github.io/wellenplan/receivers/ats-mini-berndt/check-on-your-radio). Several parts of this page come from it: the export conditions, the import files, the build check, the V4 revisions and the 1 kHz test, the drive repair messages.
+- [1c3d: in-depth guide to the Berndt firmware on the ATS Mini V4](https://1c3d.com/howtos/hjberndt-firmware-ats-mini-v4-indepth-guide).
+- Peter Neufeld: [WeFax and SSTV for the MiniRadio V1 to V4b](https://peterneufeld.wordpress.com/2026/06/08/wefax-sstv-for-ats-miniradio-v1-to-v4b/) and [the I2S microphone mod on a V4](https://peterneufeld.wordpress.com/2026/07/15/miniradio-v4-i2s-mic-mod/).
+
+These sites are independent from this flasher and from each other.
 
 ## Credits and licences {#credits}
 
@@ -1292,6 +1366,8 @@ Yes on Android, in Chrome, with a USB-C OTG adapter: see [Flash from an Android 
 | Merged image | One file containing bootloader, partition table and application, written at 0x0. |
 | NVS | Non-volatile storage: where settings and memories live. |
 | FAT / FFat | The partition the radio shows as a USB drive. |
+| Drive mode | Starting the radio with the knob held down: it then shows its files to the computer as a USB drive ([how](#usb-drive)). |
+| Backlight, SoftMute, Freeze | Two menu numbers that also choose a function, and the long press (about 3.5 s) that runs it, for example an [export](#export-memories). |
 | Web Serial | The browser feature that lets a page talk to a serial device after you allow it. |
 | WebUSB | The browser feature that lets a page talk to a USB device after you allow it; used by the flasher on Android. |
 | MD5 / SHA-256 | Fingerprints of a file, used to check that nothing changed. |
