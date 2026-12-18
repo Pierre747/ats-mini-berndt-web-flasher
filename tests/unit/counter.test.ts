@@ -58,7 +58,7 @@ describe("install counter (server)", () => {
   it("GET returns the total without counting", async () => {
     const store = memoryStore({ total: 41, byVariant: { "no-ble": 41 } });
     const res = await handleFlashCount(new Request("https://example.test/api/flash-count"), store, known);
-    expect(await res.json()).toEqual({ total: 41 });
+    expect(await res.json()).toEqual({ total: 41, byVariant: { "no-ble": 41 } });
     expect(store.value()?.total).toBe(41);
   });
 
@@ -130,5 +130,16 @@ describe("install counter (browser)", () => {
     expect(init.method).toBe("GET");
     expect(init.body).toBeUndefined();
     expect(() => warmUpCounter((() => Promise.reject(new Error("offline"))) as unknown as typeof fetch)).not.toThrow();
+  });
+});
+
+describe("install counter (unlisted stats page)", () => {
+  it("keeps only well-formed totals", async () => {
+    const { parseTotals } = await import("../../src/stats/page");
+    expect(parseTotals({ total: 12, byVariant: { "no-ble": 9, ble: 3 } })).toEqual({ total: 12, byVariant: { "no-ble": 9, ble: 3 } });
+    expect(parseTotals({ total: 5 })).toEqual({ total: 5, byVariant: {} });
+    expect(parseTotals({ total: 5, byVariant: { ble: "x", "no-ble": -1, other: 2 } })).toEqual({ total: 5, byVariant: { other: 2 } });
+    expect(parseTotals({ total: "lots" })).toBeNull();
+    expect(parseTotals(null)).toBeNull();
   });
 });

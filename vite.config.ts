@@ -79,12 +79,13 @@ export default defineConfig(({ mode }) =>
         build: {
           target: "es2022",
           sourcemap: true,
-          // Three pages: the flasher, the guestbook and its moderation page.
+          // Four pages: the flasher, the guestbook, its moderation page and the unlisted install-counter page.
           rollupOptions: {
             input: {
               main: fileURLToPath(new URL("./index.html", import.meta.url)),
               guestbook: fileURLToPath(new URL("./guestbook/index.html", import.meta.url)),
               moderation: fileURLToPath(new URL("./guestbook/admin/index.html", import.meta.url)),
+              stats: fileURLToPath(new URL("./documentation/stats/index.html", import.meta.url)),
             },
           },
         },

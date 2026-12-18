@@ -48,14 +48,14 @@ export async function increment(store: CounterStore, variant: string): Promise<C
 }
 
 /**
- * GET  -> { total }
+ * GET  -> { total, byVariant } (read-only; byVariant feeds the unlisted stats page /documentation/stats/)
  * POST { sha256 } -> { total } after counting one verified install of a catalogued image.
  * `knownImages` maps a binary SHA-256 to its variant id.
  */
 export async function handleFlashCount(req: Request, store: CounterStore, knownImages: ReadonlyMap<string, string>): Promise<Response> {
   if (req.method === "GET") {
     const current = await store.read();
-    return json(200, { total: current?.value.total ?? 0 });
+    return json(200, { total: current?.value.total ?? 0, byVariant: current?.value.byVariant ?? {} });
   }
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" }, { Allow: "GET, POST" });
 
